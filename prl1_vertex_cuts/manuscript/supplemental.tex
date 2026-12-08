@@ -1,0 +1,727 @@
+\pdfminorversion=7
+\RequirePackage{silence}
+\WarningFilter{revtex4-2}{No type size specified}
+\WarningFilter{nameref}{The definition of \label has changed}
+\documentclass[aps,prl,onecolumn,superscriptaddress,nofootinbib]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,array}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[bookmarks=false,colorlinks=true,linkcolor=prlblue,citecolor=prlblue,urlcolor=prlblue]{hyperref}
+
+\pdfsuppresswarningpagegroup=1
+\definecolor{prlblue}{HTML}{005A9C}
+\newcommand{\us}{\_\allowbreak}
+
+\setcounter{secnumdepth}{2}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\Roman{table}}
+
+\begin{document}
+
+\title{Supplemental Material for:\\
+``Directed Vertex Cuts and Linear Subadditivity in Open-System Biological Control''}
+
+\author{Druggable Target Formalization Working Group}
+\affiliation{Statistical Physics of Driven-Dissipative Living Control Networks}
+
+\date{November 29, 2026}
+
+\maketitle
+
+This Supplemental Material supplies complete mathematical derivations for all nine theorems (Theorems~0--8) and Corollary~6a, the machine-checked Lean~4 proof inventory, the full Boundary Inventory of Eq.~(1) (Table~SI, separating the untested in-operator linear feedback cutoff from cross-layer empirical boundaries \textbf{B1--B6}), Supplemental Figs.~S1--S5 (outer boundaries \textbf{B4}/\textbf{B6} in \texttt{RMC-7977} and acyclic parallel diamonds; BTK cross-family twin, distal Layer~1$\leftrightarrow$Layer~2 pullback, and KRAS four-combination mechanism audit; live-cell vs.\ bare test-tube collapse \textbf{B1} across $51$ kinase--PROTAC pairs and KRAS hydrolysis; endogenous dual-E3 \texttt{SMARCA4-HiBiT} single-pool $2$-sink test; and cross-class boundary/observable audits across \texttt{BRD9}, \texttt{p300}/\texttt{CBP}, \texttt{BCL-2}/\texttt{BCL-xL}, and GPCR GTACs), per-allele and per-target quantitative tables across KRAS, BTK, \texttt{SMARCA4}, and targeted protein degradation (Tables~SII--SXIV), an explicit cross-paper Symbol Reconciliation Table (Table~SXI), a self-audit note documenting why the reconstructed 42-trace BET fit was retracted, and end-to-end reproducibility commands via a one-click public data fetcher. The 4-page main text (Figs.~1--2) focuses tightly on the directed vertex-cut theorem, the universal finite-rate linear $2$-sink phase band and its three canonical topologies, and the causal live-cell KRAS movable-cut test (\texttt{+A59G} rate shift and OFF$\to$ON cut swap), while all outer-boundary, kinome, \texttt{SMARCA4-HiBiT}, clinical, and cross-class empirical audits are preserved in full here.
+
+% =============================================================================
+\section{Open-System Master Equation, Derivations, and Machine-Checked Lean~4 Kernel}
+\label{sec:s_proofs}
+% =============================================================================
+
+\subsection{General $N$-State Matrix Resolvent Well-Posedness and M-Matrix Positivity (Theorem~0)}
+
+Let $\iota$ be any finite set of molecular states, $\gamma > 0$ a uniform basal turnover rate, $\mathbf{W} \in \mathbb{R}^{\iota\times\iota}$ a column-conservative continuous-time Markov generator ($W_{ij}\ge 0$ for $i\neq j$ and $\sum_i W_{ij}=0$ for all $j$, hence $-W_{jj}=\sum_{i\neq j} W_{ij}\ge 0$), and $r_j \ge 0$ a nonnegative diagonal drug clearance vector. With synthesis flux $\mathbf{b}=s_{\mathrm{syn}}\mathbf{p}=\gamma S_{\mathrm{tot}}\mathbf{p}$, define the Eq.~(1) operator matrix
+\begin{equation}
+  \mathbf{M} \equiv \gamma\mathbf{I} - \mathbf{W} + \operatorname{diag}(\mathbf{r}),
+  \qquad
+  A(c) = \mathbf{a}^\top \mathbf{M}^{-1}\mathbf{b}
+  = \gamma S_{\mathrm{tot}}\,\mathbf{a}^\top \mathbf{M}^{-1}\mathbf{p}.
+  \label{eq:s_mother_mat}
+\end{equation}
+For every column $j$, $M_{jj} = \gamma - W_{jj} + r_j > 0$ and $\sum_{i\neq j}|M_{ij}| = \sum_{i\neq j}W_{ij} = -W_{jj}$, giving strict column diagonal dominance $M_{jj} - \sum_{i\neq j}|M_{ij}| = \gamma + r_j \ge \gamma > 0$. Applying the reverse triangle inequality row-by-row and swapping the off-diagonal double sum gives the exact $L^1$ coercive bound
+\begin{equation}
+  \gamma \sum_j |x_j| \;\le\; \sum_j (\gamma + r_j)|x_j| \;\le\; \sum_i |(\mathbf{M}\mathbf{x})_i|
+  \qquad (\forall\,\mathbf{x}\in\mathbb{R}^\iota),
+  \label{eq:s_l1}
+\end{equation}
+establishing $\|\mathbf{M}^{-1}\|_{1\to 1}\le 1/\gamma$, strict invertibility ($\det\mathbf{M}\neq 0$), and unique steady-state existence $\mathbf{x}=\mathbf{M}^{-1}\mathbf{b}$ for every synthesis source $\mathbf{b}$. Moreover, summing $(\mathbf{M}\mathbf{x})_i=b_i\ge 0$ over the negative set $N=\{i : x_i<0\}$ forces $0\le \sum_{i\in N} b_i \le \gamma\sum_{j\in N} x_j \implies N=\emptyset$, proving M-matrix inverse-positivity ($\mathbf{b}\ge 0 \implies \mathbf{x}\ge 0$), exact mass conservation $\sum_j(\gamma+r_j)x_j=\sum_i b_i$, total pool bound $\sum_j x_j\le (\sum_i b_i)/\gamma$ (so $\mathbf{W}=\mathbf{R}=0$ gives $A=S_{\mathrm{tot}}\mathbf{a}^\top\mathbf{p}$), and automatic injectivity of every principal dark subblock $\mathbf{M}_{UU}$ ($U=S^c$), directly discharging the uniqueness hypothesis of Theorem~4.
+
+\subsection{General $N$-State Directed Vertex-Cut Horizon Theorem (Theorem~6)}
+
+Let $\mathbf{r}(c)=c\bm{\kappa}$ ($\kappa_j\ge 0$), $S=\{j\in\iota : \kappa_j>0\}$, and $U=S^c$. Restricting $\gamma\mathbf{I}-\mathbf{W}$ to $U$ yields the truncated operator $\mathbf{M}_{UU}=\gamma\mathbf{I}_U - \mathbf{W}_{UU} = \gamma\mathbf{I}_U - \mathbf{W}_{\mathrm{sub}} + \operatorname{diag}(\mathbf{r}_{\mathrm{leak}})$, where $\mathbf{W}_{\mathrm{sub}}$ is column-conservative on $U$ and $r_{\mathrm{leak},j}=\sum_{k\in S} W_{kj}\ge 0$ collects outgoing transitions into $S$. Theorem~0 therefore applies directly to $\mathbf{M}_{UU}$, guaranteeing a unique nonnegative Schur steady state $\mathbf{x}_U^\infty=\mathbf{M}_{UU}^{-1}\mathbf{b}_U\ge 0$ and horizon $\mathcal{H}^\infty(S)=\mathbf{a}_U^\top\mathbf{x}_U^\infty\ge 0$.
+
+\emph{Schur projection limit and universal lower bound.}---For every $c\ge 0$, row balance of $(\gamma\mathbf{I}-\mathbf{W}+\operatorname{diag}(c\bm{\kappa}))\mathbf{x}(c)=\mathbf{b}$ on $U$ gives
+\begin{equation}
+  \mathbf{M}_{UU}\bigl(\mathbf{x}_U(c)-\mathbf{x}_U^\infty\bigr) = \mathbf{W}_{US}\mathbf{x}_S(c) \;\ge\; 0,
+  \label{eq:s_schur_res}
+\end{equation}
+because $W_{ik}\ge 0$ ($i\in U, k\in S$) and $\mathbf{x}(c)\ge 0$. M-matrix inverse-positivity of $\mathbf{M}_{UU}$ yields $\mathbf{x}_U(c)\ge \mathbf{x}_U^\infty$ componentwise and hence $A(c)\ge \mathcal{H}^\infty(S)$ for all finite $c\ge 0$. By Theorem~0 mass conservation, $\sum_{k\in S} c\kappa_k x_k(c)\le \sum_i b_i$, so $0\le x_k(c)\le (\sum_i b_i)/(c\kappa_k)\to 0$ for every $k\in S$ as $c\to\infty$. Applying $L^1$ coercivity~\eqref{eq:s_l1} of $\mathbf{M}_{UU}$ to Eq.~\eqref{eq:s_schur_res} forces $\|\mathbf{x}_U(c)-\mathbf{x}_U^\infty\|_1 \le \gamma^{-1}\|\mathbf{W}_{US}\mathbf{x}_S(c)\|_1 \to 0$, proving $\lim_{c\to\infty} A(c)=\mathcal{H}^\infty(S)$.
+
+\emph{Walk-gain lower bound and directed vertex-cut iff.}---From $(\mathbf{M}_{UU}\mathbf{x}_U^\infty)_v = b_v$, nonnegativity of off-diagonal entries $W_{vj}$ gives the birth bound $x_u^\infty \ge b_u/(\gamma-W_{uu})$ and one-step bound $x_v^\infty \ge \frac{W_{vu}}{\gamma-W_{vv}} x_u^\infty$ ($u,v\in U, u\neq v$). Iterating along any positive-rate directed walk $u=v_0\to v_1\to\dots\to v_m$ in $U$ gives
+\begin{equation}
+  \mathcal{H}^\infty(S) \;\ge\; a_{v_m}\,\frac{b_u}{\gamma - W_{uu}}\,\prod_{k=0}^{m-1}\frac{W_{v_{k+1},v_k}}{\gamma - W_{v_{k+1},v_{k+1}}}.
+  \label{eq:s_walk_gain}
+\end{equation}
+Each factor $W_{v_{k+1},v_k}/(\gamma-W_{v_{k+1},v_{k+1}})$ is a dimensionless destination-normalized Green's-function walk gain (\texttt{pathWalkGain} in Lean~4; individual factors can exceed~$1$ and are not Markov branching probabilities, though multiplying by $1/(\gamma-W_{uu})$ algebraically telescopes into source-normalized branching probabilities times terminal residence time $1/(\gamma-W_{v_m,v_m})$). If an uncut positive-rate path connects $u\in\operatorname{supp}\mathbf{b}$ to $w\in\operatorname{supp}\mathbf{a}$ (including $u=w\in U$), Eq.~\eqref{eq:s_walk_gain} forces $\mathcal{H}^\infty(S)>0$. Conversely, if $S$ is a directed vertex cut, let $R\subseteq U$ be the set of states reachable from $\operatorname{supp}\mathbf{b}$ in $U$. Then $b_i=0$ and $W_{ij}=0$ for all $i\in U\setminus R, j\in R$, so dark-block injectivity of $\mathbf{M}_{UU}$ (Theorem~0) forces $x_j^\infty=0$ on $U\setminus R$; meanwhile the cut hypothesis forces $a_j=0$ on $R$, giving $\mathcal{H}^\infty(S)=0$. Target-set enlargement $S_1\subseteq S_2$ satisfies $\mathbf{M}_{U_2U_2}(\mathbf{x}_{U_1}^\infty|_{U_2}-\mathbf{x}_{U_2}^\infty) = \mathbf{W}_{U_2,S_2\setminus S_1}\mathbf{x}_{U_1}^\infty|_{S_2\setminus S_1}\ge 0$, hence $\mathcal{H}^\infty(S_2)\le \mathcal{H}^\infty(S_1)$. Finally, under bounded clearance $0\le r_j\le r_{\max}$, row $u$ of $(\gamma\mathbf{I}-\mathbf{W}+\operatorname{diag}(\mathbf{r}))\mathbf{x}=\mathbf{b}$ yields $(\gamma-W_{uu}+r_{\max})x_u \ge b_u$, proving $A\ge a_u b_u/(\gamma-W_{uu}+r_{\max})>0$ for every vertex where synthesis and readout coincide ($b_u>0, a_u>0$), so finite-rate clearance cannot force $A=0$ when a nonzero active-birth overlap is present.
+
+\subsection{Rank-1 Schur Cut-Drop and Universal 2-Cut Submodularity on Linear Readouts $\mathbf{a}^\top\mathbf{x}$ (Corollary~6a)}
+
+\emph{Strict readout scope.}---Every identity and inequality in Corollary~6a applies \emph{exclusively} to linear nonnegative state readouts $A(c)=\mathbf{a}^\top\mathbf{x}(c)$ ($\mathbf{a}\ge 0, \mathbf{b}\ge 0$) on fixed-$\mathbf{W}$ open-system M-matrix operators $\mathbf{M}=\gamma\mathbf{I}-\mathbf{W}+\operatorname{diag}(\mathbf{r})$. Nonlinear downstream signaling cascades (e.g.\ \texttt{p-ERK}), multi-day cell viability, clinical \texttt{uMRD}, multiplicative Bliss null models, and state-dependent rewiring $\mathbf{W}(\mathbf{x},c)$ lie outside this linear scope.
+
+\emph{Automatic Green's-function positivity and exact rank-1 Schur cut-drop.}---Let $U=S^c$, $\mathbf{G}\equiv\mathbf{M}_{UU}^{-1}$, $\mathbf{x}^{(S)}\equiv\mathbf{G}\mathbf{b}_U$, and dual sensitivity $\mathbf{h}^{(S)\top}\equiv\mathbf{a}_U^\top\mathbf{G}$. Applying Theorem~0 and the birth bound to unit basis sources $\mathbf{e}_w$ ($w\in U$) directly establishes entrywise nonnegativity $G_{uw}\ge 0$ and strict diagonal positivity $G_{vv}\ge 1/(\gamma-W_{vv})>0$ for every $v\in U$, with zero auxiliary assumptions. Deleting a single vertex $v\in U$ ($U'=U\setminus\{v\}$) yields the exact rank-$1$ Schur inverse update on $U'$:
+\begin{equation}
+  (\mathbf{M}_{U'U'}^{-1})_{uw} = G_{uw} - \frac{G_{uv}\,G_{vw}}{G_{vv}}
+  \qquad (u,w\in U'),
+  \label{eq:s_rank1_inv}
+\end{equation}
+verified directly by left-multiplying by $\mathbf{M}_{U'U'}$ and using $(\mathbf{M}_{UU}\mathbf{G})_{uw}=\delta_{uw}$ and $(\mathbf{M}_{UU}\mathbf{G})_{uv}=0$. Extending the right-hand side of Eq.~\eqref{eq:s_rank1_inv} to $U\times U$ vanishes identically on row $v$ and column $v$, so contracting with arbitrary $\mathbf{a}_U,\mathbf{b}_U\ge 0$ (whether or not $a_v,b_v>0$) yields the exact single-cut drop
+\begin{equation}
+  \Delta_S(v) \equiv \mathcal{H}^\infty(S) - \mathcal{H}^\infty(S\cup\{v\})
+  = \frac{h_v^{(S)}\,x_v^{(S)}}{G_{vv}^{(S)}} \;\ge\; 0.
+  \label{eq:s_rank1_drop}
+\end{equation}
+Since $G_{vv}^{(S)}>0$, $\Delta_S(v)=0 \iff h_v^{(S)}=0 \text{ or } x_v^{(S)}=0$. Because $x_v^{(S)}=\mathcal{H}^\infty(S;\mathbf{b},\mathbf{e}_v)$ and $h_v^{(S)}=\mathcal{H}^\infty(S;\mathbf{e}_v,\mathbf{a})$, applying Theorem~6's directed vertex-cut criterion twice proves that $\Delta_S(v)=0$ \emph{if and only if} no positive-rate directed \emph{walk} inside $U$ connects $\operatorname{supp}\mathbf{b}_U\to v\to\operatorname{supp}\mathbf{a}_U$. On cyclic graphs this directed-walk criterion is strictly stronger than a simple-path criterion: a reversible side-loop $z\leftrightarrow v$ attached to a main chain $u\to z\to w$ places $v$ on no simple $u\to w$ path, yet $u\to z\to v\to z\to w$ is a positive-rate walk, so $x_v^{(S)},h_v^{(S)}>0$ and cutting $v$ strictly lowers $\mathcal{H}^\infty$ by converting a reversible buffer into an irreversible sink.
+
+\emph{Exact 2-cut synergy formula and universal linear submodularity ($\Sigma_S\le 0$).}---For any two distinct untargeted vertices $v_1\neq v_2\in U$, write $S_1\equiv S\cup\{v_1\}$, $S_2\equiv S\cup\{v_2\}$, subscripts $1,2$ for $v_1,v_2$, $\Delta_{12}\equiv\mathcal{H}^\infty(S)-\mathcal{H}^\infty(S\cup\{v_1,v_2\})$, and linear $2$-cut synergy $\Sigma_S(v_1,v_2)\equiv\Delta_{12}-(\Delta_1+\Delta_2)$. Evaluating Eq.~\eqref{eq:s_rank1_inv} at $(v_2,v_2)$ after deleting $v_1$ gives $G_{22}^{(S_1)}=(G_{11}G_{22}-G_{12}G_{21})/G_{11}$; because $G_{11}>0$ and $G_{22}^{(S_1)}>0$ by Theorem~0, the $2\times 2$ principal minor is automatically strictly positive:
+\begin{equation}
+  D \;\equiv\; G_{11}G_{22} - G_{12}G_{21} = G_{22}^{(S_1)}\,G_{11} \;>\; 0.
+  \label{eq:s_det2}
+\end{equation}
+Applying Eq.~\eqref{eq:s_rank1_inv} to $\mathbf{b}_U$ and $\mathbf{a}_U^\top$ gives the post-single-cut state and dual sensitivity updates $x_2^{(S_1)}=x_2-(G_{21}/G_{11})x_1\ge 0$, $x_1^{(S_2)}=x_1-(G_{12}/G_{22})x_2\ge 0$, $h_2^{(S_1)}=h_2-(G_{12}/G_{11})h_1\ge 0$, and $h_1^{(S_2)}=h_1-(G_{21}/G_{22})h_2\ge 0$ (all nonnegative by Theorem~0 applied to $S_1,S_2$). Telescoping $\Delta_{12}=\Delta_1+\Delta_{S_1}(v_2)$ via Eq.~\eqref{eq:s_rank1_drop} yields both the joint $2$-cut drop and exact primal/dual $2$-cut synergy identities:
+\begin{align}
+  \Delta_{12} &= \frac{G_{22}h_1 x_1 + G_{11}h_2 x_2 - G_{12}h_1 x_2 - G_{21}h_2 x_1}{D}, \label{eq:s_drop12}\\
+  \Sigma_S(v_1,v_2) &= -\frac{G_{12}\,h_1\,x_2^{(S_1)} + G_{21}\,h_2\,x_1^{(S_2)}}{D}
+  = -\frac{G_{12}\,h_1^{(S_2)}\,x_2 + G_{21}\,h_2^{(S_1)}\,x_1}{D} \;\le\; 0. \label{eq:s_synergy}
+\end{align}
+Because every factor in both numerators is nonnegative and $D>0$, $\Sigma_S(v_1,v_2)\le 0$ ($\Delta_{12}\le\Delta_1+\Delta_2$) holds universally on fixed-$\mathbf{W}$ linear nonnegative readouts $\mathbf{a}^\top\mathbf{x}$, ruling out linear superadditivity ($\Sigma_S>0$). Exact linear additivity ($\Sigma_S=0$) holds iff $G_{12}h_1 x_2^{(S_1)}=G_{21}h_2 x_1^{(S_2)}=0$ (equivalently, no positive-rate directed walk in $U$ from $\operatorname{supp}\mathbf{b}_U$ to $\operatorname{supp}\mathbf{a}_U$ visits both $v_1$ and $v_2$), whereas $\Sigma_S<0$ iff such a joint walk exists. In particular, whenever $v_1$ and $v_2$ are mutually unreachable in $U$, Theorem~6 forces $G_{12}=G_{21}=0$ and hence $\Sigma_S(v_1,v_2)=0$ identically (machine-checked in Lean~4, \texttt{rank1\us cut\us drop\us and\us universal\us submodularity}).
+
+\emph{Finite-rate extension.}---The exact matrix generalization of Eq.~\eqref{eq:s_synergy} to arbitrary finite diagonal sinks $\mathbf{r}_1,\mathbf{r}_2\ge 0$ (disjoint, overlapping, or on the same vertex, with no $c\to\infty$ limit) is proved and machine-checked in Lean~4 as Theorem~8 below.
+
+\begin{center}
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.18\textwidth}p{0.25\textwidth}p{0.26\textwidth}@{}}
+\toprule
+\textbf{Fixed-$\mathbf{W}$ Network Topology} & \textbf{Cross-Green's Entry} & \textbf{Linear 2-Cut $\Sigma_S(v_1,v_2)$} & \textbf{Structural Classification ($\mathbf{a}^\top\mathbf{x}$)} \\
+\midrule
+Uncoupled parallel blocks ($C_1\sqcup C_2$) & $G_{12}=G_{21}=0$ & $\Sigma_S = 0$ (exact additivity) & Independent channels ($\Delta_{12}=\Delta_1+\Delta_2$). \\
+Acyclic bypass diamond ($0\to\{v_1,v_2\}\to 3$) & $G_{12}=G_{21}=0$ & $\Sigma_S = 0$ (additive, \emph{not} $>0$) & Cutting $v_1$ does not reroute flux into $v_2$ at fixed $\mathbf{W}$. \\
+Pure unidirectional chain ($b\to v_1\to v_2\to a$) & $G_{12}=0,\;G_{21}>0$ & $\Sigma_S = -\mathcal{H}^\infty(S) < 0$ & Complete redundancy; either cut alone hits zero. \\
+Branched serial ($v_1\to v_2$, downstream $b_2>0$) & $G_{12}=0,\;G_{21}>0$ & $\Sigma_S = -\frac{G_{21}h_2 x_1}{G_{11}G_{22}} \in (-\mathcal{H}^\infty,0)$ & Partial redundancy equal to shared $v_1\to v_2$ flux. \\
+Feedback diamond ($0\to\{v_1,v_2\}\to 3\to 0$; $b_0,a_3>0$) & $G_{12}>0,\;G_{21}>0$ & $\Sigma_S < 0$ (strictly subadditive) & Active feedback generates walks hitting both $v_1,v_2$ (feedback off all $b\to a$ walks still gives $\Sigma_S=0$). \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Consequently, linear superadditivity is excluded inside fixed-$\mathbf{W}$ Eq.~(1) on $\mathbf{a}^\top\mathbf{x}$; cellular synthetic lethality or clinical combination gains (such as \texttt{uMRD} under BTK+BCL-2 inhibition in CLL or PDX regression under \texttt{eIF4Ai}, neither of which is a linear readout $\mathbf{a}^\top\mathbf{x}$ tested for $\Sigma_S$) cannot arise from linear flux reduction on a fixed graph alone and must originate outside Eq.~(1) via nonlinear fate thresholds (\textbf{B6}, e.g.\ $\mathbf{1}_{A<A_{\mathrm{crit}}^{\mathrm{death}}}$ turning an additive $0.5+0.5\to 0$ diamond into $0\%+0\%\to 100\%$ killing), multiplicative Bliss nulls, or state-dependent rewiring $\mathbf{W}(\mathbf{x},c)$.
+
+\subsection{Finite-Rate $N$-State Resolvent Submodularity, Shifted-Harmonic Ordering, Clearance Dissipation, and Exact CME Product-Poisson Persistence (Theorem~8)}
+
+\emph{(1) Exact finite-rate $N$-state 2-sink resolvent identity, subadditivity, and convexity.}---For any baseline clearance $\mathbf{r}_0\ge 0$ and any two finite nonnegative clearance perturbations $\mathbf{r}_1,\mathbf{r}_2\ge 0$ ($\mathbf{R}_k\equiv\operatorname{diag}(\mathbf{r}_k)$) on an arbitrary finite-state Markov network $(\iota,\gamma>0,\mathbf{W},\mathbf{b}\ge 0,\mathbf{a}\ge 0)$, write $\mathbf{G}_0=(\mathbf{M}(\mathbf{r}_0))^{-1}$, $\mathbf{G}_1=(\mathbf{M}(\mathbf{r}_0+\mathbf{r}_1))^{-1}$, $\mathbf{G}_2=(\mathbf{M}(\mathbf{r}_0+\mathbf{r}_2))^{-1}$, and $\mathbf{G}_{12}=(\mathbf{M}(\mathbf{r}_0+\mathbf{r}_1+\mathbf{r}_2))^{-1}$ (all entrywise nonnegative by Theorem~0 applied to basis sources). Applying the resolvent difference identity $\mathbf{G}_0-\mathbf{G}_1=\mathbf{G}_0\mathbf{R}_1\mathbf{G}_1\ge 0$ pairwise gives the exact symmetric noncommutative matrix identity
+\begin{equation}
+  \mathbf{G}_0 - \mathbf{G}_1 - \mathbf{G}_2 + \mathbf{G}_{12}
+  = \mathbf{G}_0\bigl(\mathbf{R}_1\mathbf{G}_1\mathbf{R}_2 + \mathbf{R}_2\mathbf{G}_2\mathbf{R}_1\bigr)\mathbf{G}_{12} \;\ge\; 0
+  \qquad (\text{entrywise}),
+  \label{eq:s_finrate_id}
+\end{equation}
+verified directly by expanding $(\mathbf{G}_0-\mathbf{G}_1)\mathbf{R}_2\mathbf{G}_{12}+(\mathbf{G}_0-\mathbf{G}_2)\mathbf{R}_1\mathbf{G}_{12} = (\mathbf{G}_0-\mathbf{G}_{12})-(\mathbf{G}_1-\mathbf{G}_{12})-(\mathbf{G}_2-\mathbf{G}_{12})$. Contracting Eq.~\eqref{eq:s_finrate_id} with $\mathbf{a}\ge 0$ and $\mathbf{b}\ge 0$ proves universal finite-rate 2-sink subadditivity on every linear readout $A(\mathbf{r})=\mathbf{a}^\top\mathbf{G}(\mathbf{r})\mathbf{b}$,
+\begin{equation}
+  \Sigma(\mathbf{r}_1,\mathbf{r}_2) \equiv \Delta(\mathbf{r}_1+\mathbf{r}_2) - \bigl[\Delta(\mathbf{r}_1)+\Delta(\mathbf{r}_2)\bigr]
+  = -\,\mathbf{h}^{(0)\top}\!\bigl(\mathbf{R}_1\mathbf{G}_1\mathbf{R}_2 + \mathbf{R}_2\mathbf{G}_2\mathbf{R}_1\bigr)\mathbf{x}^{(12)} \;\le\; 0,
+  \label{eq:s_finrate_sig}
+\end{equation}
+with $\mathbf{h}^{(0)\top}=\mathbf{a}^\top\mathbf{G}_0$ and $\mathbf{x}^{(12)}=\mathbf{G}_{12}\mathbf{b}$. Setting $\mathbf{r}_2=\mathbf{r}_1$ immediately yields midpoint convexity $2A(\mathbf{r}_0+\mathbf{r}_1)\le A(\mathbf{r}_0)+A(\mathbf{r}_0+2\mathbf{r}_1)$ along every nonnegative clearance ray.
+
+\emph{(2) Exact $N$-state single-vertex Sherman--Morrison law and four-step parallel-sink ordering chain.}---Applying scalar clearance $r\ge 0$ on a single vertex $s\in\iota$ ($\mathbf{r}_s=r\mathbf{e}_s$) yields the exact Sherman--Morrison inverse $(\mathbf{M}_0+r\mathbf{e}_s\mathbf{e}_s^\top)^{-1}=\mathbf{G}_0 - \frac{r}{1+r G_{0,ss}}\mathbf{G}_0\mathbf{e}_s\mathbf{e}_s^\top\mathbf{G}_0$ (well-posed because $G_{0,ss}\ge (\gamma-W_{ss}+r_{0,s})^{-1}>0$ by Theorem~0), giving
+\begin{equation}
+  A(\mathbf{r}_0+r\mathbf{e}_s) = A(\mathbf{r}_0) - \frac{r}{1+r G_{0,ss}}\,h_s^{(0)} x_s^{(0)}
+  = \mathcal{H}_{\mathbf{r}_0}^\infty(\{s\}) + \bigl(A(\mathbf{r}_0)-\mathcal{H}_{\mathbf{r}_0}^\infty(\{s\})\bigr)\frac{1}{1+r G_{0,ss}}.
+  \label{eq:s_sm_vertex}
+\end{equation}
+Normalizing by $A(\mathbf{r}_0)>0$ with uncut fractional floor $H_s\equiv\mathcal{H}_{\mathbf{r}_0}^\infty(\{s\})/A(\mathbf{r}_0)\in[0,1)$ and dimensionless drive $q_k\equiv r_k G_{0,ss}>0$ for two independent parallel sinks $r_1,r_2>0$ on vertex $s$ produces $u_k=H_s+(1-H_s)/(1+q_k)$ and $u_{12}(H_s)=H_s+(1-H_s)/(1+q_1+q_2)$. Let $u_{\mathrm{res}}\equiv(u_1^{-1}+u_2^{-1}-1)^{-1}$. For arbitrary $u_1,u_2\in(0,1)$, the left two inequalities $u_1+u_2-1 < u_1 u_2 < u_{\mathrm{res}}$ are purely algebraic; the physical open-system content for additive clearance on vertex $s$ is the right half of the chain,
+\begin{equation}
+  u_1 + u_2 - 1 \;<\; u_1 u_2 \;<\; u_{\mathrm{res}} \;\le\; u_{12}(H_s) \;<\; \min(u_1,u_2),
+  \label{eq:s_fourstep}
+\end{equation}
+with exact shifted-harmonic residual
+\begin{equation}
+  u_{12}(H_s) - u_{\mathrm{res}}
+  = \frac{H_s(1-H_s)\,q_1 q_2\,\bigl(2+H_s(q_1+q_2)\bigr)}{(1+q_1+q_2)\,\bigl(1+q_1+q_2+H_s(2-H_s)q_1 q_2\bigr)} \;\ge\; 0,
+  \label{eq:s_hs_gap}
+\end{equation}
+vanishing \emph{if and only if} $H_s=0$ and strictly positive iff $H_s>0$. Thus two non-interacting open-system parallel sinks on one vertex sit at $u_{\mathrm{res}}$ (strictly above Bliss $u_1 u_2$) when $H_s=0$, and are pushed upward into $(u_{\mathrm{res}},\min(u_1,u_2))$---never above the stronger single arm $\min(u_1,u_2)$---when $H_s>0$. More generally, across arbitrary finite-state fixed-$\mathbf{W}$ networks and nonnegative diagonal increments $\mathbf{r}_1,\mathbf{r}_2\ge 0$, combining Eq.~\eqref{eq:s_finrate_sig} ($\Sigma\le 0\iff u_{12}\ge u_1+u_2-1$) with M-matrix monotonicity ($0\le u_{12}\le\min(u_1,u_2)$) confines normalized joint survival to the exact allowed band $\max(0,u_1+u_2-1)\le u_{12}\le\min(u_1,u_2)$. Within this band, the three algebraic landmarks correspond to three canonical open-system topologies at arbitrary finite rates: (i)~mutually unreachable vertices in an acyclic parallel bypass ($G_{12}=G_{21}=0$) satisfy $u_{12}=u_1+u_2-1$ ($\Sigma=0$); (ii)~a $2$-stage unidirectional serial cascade ($b\to v_1\to v_2\to a$, no back-edge, $a_1=0$ or $b_2=0$) factorizes as $u_{12}=u_1 u_2$ (exact Bliss multiplication) by Theorem~7(1); and (iii)~additive sinks on one pool ($v_1=v_2, H_s=0$) yield $u_{12}=u_{\mathrm{res}}>u_1 u_2$, while reversible coupling $v_1\leftrightarrow v_2$ bridges $u_1 u_2$ ($w_{12}=0$) smoothly to $u_{\mathrm{res}}$ ($w_{12}\to\infty$), and uncut floors $H>0$ lift survival into $(u_{\mathrm{res}},\min(u_1,u_2))$. Crossing below $u_1+u_2-1$ ($\Sigma>0$) or above $\min(u_1,u_2)$ is strictly excluded inside fixed-$\mathbf{W}$ linear Eq.~(1) and requires external nonlinear thresholds (\textbf{B6}), state- or drug-modified edges $\mathbf{W}(\mathbf{x},c)$ (\textbf{B4}, \textbf{B5}), or machinery saturation/Hook rebound (\textbf{B4}).
+
+\emph{(3) Mass-balance clearance dissipation current and active-birth minimum drive.}---From Theorem~0 mass conservation $\sum_j(\gamma+r_j)x_j=\sum_i b_i$, the total drug-driven clearance current satisfies $J_{\mathrm{clear}}\equiv\sum_j r_j x_j = s_{\mathrm{syn}}-\gamma\sum_j x_j$. For any target residual fraction $\epsilon\in(0,1)$, suppressing the total pool below $\epsilon(s_{\mathrm{syn}}/\gamma)$ therefore enforces $J_{\mathrm{clear}}\ge(1-\epsilon)s_{\mathrm{syn}}$ for every internal generator $\mathbf{W}$. At any active synthesis vertex $u$ ($b_u>0$), row balance $(\gamma-W_{uu}+r_u)x_u=b_u+\sum_{j\neq u}W_{uj}x_j\ge b_u$ forces any suppression $x_u\le\epsilon(b_u/\gamma)$ ($\epsilon\in(0,1)$) to expend a minimum clearance rate $r_u\ge\gamma(\epsilon^{-1}-1)-(-W_{uu})$, diverging as $\epsilon^{-1}$ as $\epsilon\to 0$.
+
+\emph{(4) Classical monomolecular Chemical Master Equation (CME) product-Poisson corollary.}---Let $\mathbf{n}:\iota\to\mathbb{N}$ denote molecular copy numbers across states, with elementary synthesis ($n_i\mapsto n_i+1$ at rate $b_i$), basal+drug clearance ($n_i\mapsto n_i-1$ at rate $(\gamma+r_i)n_i$), and internal Markov hopping ($j\to i$, $i\neq j$, at rate $W_{ij}n_j$). As is classical for open monomolecular reaction networks~\cite{Gadgil2005,Anderson2010}, the normalized product-Poisson distribution $P_{\mathrm{ss}}(\mathbf{n})\equiv e^{-\sum_k x_k}\prod_k x_k^{n_k}/n_k!$ (written without dividing by $x_k$, including $x_k=0$ on cut vertices) satisfies $(\mathcal{L}_{\mathrm{CME}}P_{\mathrm{ss}})(\mathbf{n})=0$ identically for every $\mathbf{n}:\iota\to\mathbb{N}$ whenever $\mathbf{M}\mathbf{x}=\mathbf{b}$, via the factorial identities $(n_i+1)w(\mathbf{n}+\mathbf{e}_i)=x_i w(\mathbf{n})$, $x_i w(\mathbf{n}-\mathbf{e}_i)=n_i w(\mathbf{n})$ ($n_i\ge 1$), total mass balance, and row balance. For any active subset $\mathcal{A}\subseteq\iota$ (indicator readout $a_i=\mathbf{1}_{i\in\mathcal{A}}$, mean $A(c)=\sum_{i\in\mathcal{A}}x_i(c)$), $\mathbb{P}_{\mathrm{ss}}(N_{\mathcal{A}}=0)=e^{-A(c)}$, giving the monotone pushforward of Theorem~6:
+\begin{equation}
+  \mathbb{P}_{\mathrm{ss}}(N_{\mathcal{A}}\ge 1) = 1 - e^{-A(c)} \;\ge\; 1 - e^{-\mathcal{H}^\infty(S)}
+  \;\xrightarrow{c\to\infty}\; 1 - e^{-\mathcal{H}^\infty(S)},
+  \label{eq:s_cme_persist}
+\end{equation}
+vanishing iff $\mathcal{H}^\infty(S)=0$ iff $S$ is a directed $\operatorname{supp}\mathbf{b}\to\mathcal{A}$ vertex cut (machine-checked alongside parts (1)--(3) in Lean~4, \texttt{finite\us rate\us resolvent\us dissipation\us and\us poisson\us cme}). Because Eq.~\eqref{eq:s_cme_persist} is a direct monotone transform of Theorem~6 for classical monomolecular networks and no single-cell copy-number datasets are analyzed here, we keep it strictly as a supplementary corollary.
+
+\subsection{Network Composition, Linear Synthesis Feedback, and Scalar-Floor Sensitivity (Theorem~7)}
+
+\emph{(1) $(n+1)$-stage unidirectional series cascade.}---For $D_0 x_0 = b_0$ and $D_{k+1}x_{k+1} = b_{k+1}+w_k x_k$ ($D_j>0$, $w_k,b_j\ge 0$), induction on $n$ gives the exact Green's function $x_n = \sum_{j=0}^{n}(b_j/D_j)G(j)$ with $G(j)=\prod_{k=j}^{n-1}(w_k/D_{k+1})$. Setting $b_{j>0}=0$ yields pure multiplicative attenuation $x_n=(b_0/D_0)\prod_k(w_k/D_{k+1})$, whereas any downstream synthesis $b_m>0$ enforces $x_n\ge (b_m/D_m)G(m)>0$ independently of all upstream clearance rates $D_0,\dots,D_{m-1}$.
+
+\emph{(2) Uncoupled block-parallel decomposition.}---Given a partition $\mathrm{comp}:\iota\to\kappa$ with zero cross-channel transitions ($W_{ij}=0$ whenever $\mathrm{comp}(i)\neq\mathrm{comp}(j)$), each block generator $\mathbf{W}^{(\ell)}$ is column-conservative, the truncated steady state restricts identically to each block, and $\mathcal{H}^\infty(S)=\sum_{\ell\in\kappa}\mathcal{H}_\ell^\infty(S_\ell)$ with every summand nonnegative. Consequently $\mathcal{H}^\infty(S)=0 \iff \forall\ell,\,\mathcal{H}_\ell^\infty(S_\ell)=0 \iff$ every parallel channel simultaneously satisfies the directed vertex-cut criterion.
+
+\emph{(3) General $N$-state linear synthesis feedback and scalar blowup cutoff.}---Adding nonnegative linear synthesis feedback $\mathbf{F}\mathbf{x}$ ($F_{ij}\ge 0$) replaces $\mathbf{M}$ by $\mathbf{M}_F=\mathbf{M}-\mathbf{F}$. Under the subcritical column margin $\sum_i F_{ij}\le\theta(\gamma+r_j)$ ($0\le\theta<1$), define $\gamma_{\min}=(1-\theta)\gamma>0$, $W_{\mathrm{eff},ij}=W_{ij}+F_{ij}$ ($i\neq j$, diagonal adjusted to column sum zero), and $r_{\mathrm{eff},j}=(\gamma+r_j-\sum_i F_{ij})-(1-\theta)\gamma\ge (1-\theta)r_j\ge 0$. A direct entrywise check confirms the exact identity $\mathbf{M}-\mathbf{F}=\gamma_{\min}\mathbf{I}-\mathbf{W}_{\mathrm{eff}}+\operatorname{diag}(\mathbf{r}_{\mathrm{eff}})$. Theorem~0 immediately gives $(1-\theta)\sum_j(\gamma+r_j)|x_j|\le\|\mathbf{M}_F\mathbf{x}\|_1$, strict invertibility, and M-matrix positivity of $\mathbf{M}_F$; then $\mathbf{M}(\mathbf{x}_F-\mathbf{x}_0)=\mathbf{F}\mathbf{x}_F\ge 0$ forces elementwise amplification $\mathbf{x}_F\ge \mathbf{x}_0$. In the scalar $1$-channel limit, $u_f = \gamma p_O/(\gamma+k_--f) = \mathcal{H}^{\mathrm{ss}}/(1-f/(\gamma+k_-))$ for $0\le f<\gamma+k_-$, while at $f\ge \gamma+k_-$ no nonnegative steady state exists ($(\gamma+k_--f)u \le 0 < \gamma p_O$). This linear feedback cutoff is an in-operator stability boundary untested by the empirical datasets in Table~\ref{tab:s_boundaries}, and is strictly distinct from the cross-layer genotype-to-rate epistasis boundary \textbf{B5}.
+
+\emph{(4) Scalar-floor sensitivity calculus.}---Specific to the $1$-channel hyperbolic floor family $h(\mathrm{Da})=p_O/(1+\mathrm{Da})$ ($p_O>0$, $\mathrm{Da}=k/\gamma>0$), differentiating directly in $\mathrm{Da}$ and in log-coordinate $y=\ln\mathrm{Da}$ ($\mathrm{Da}=e^y$) separates two distinct dimensionless quantities:
+\begin{equation}
+  \varepsilon(\mathrm{Da}) \equiv -\frac{\mathrm{d}\ln h}{\mathrm{d}\ln\mathrm{Da}} = \frac{\mathrm{Da}}{1+\mathrm{Da}},
+  \qquad
+  S_{\mathrm{semi}}(\mathrm{Da}) \equiv -\frac{\mathrm{d}h}{\mathrm{d}\ln\mathrm{Da}} = \frac{p_O\,\mathrm{Da}}{(1+\mathrm{Da})^2} \le \frac{p_O}{4}.
+  \label{eq:s_sens}
+\end{equation}
+Logarithmic elasticity $\varepsilon(\mathrm{Da})$ is strictly increasing on $(0,\infty)$ with $\varepsilon(1)=1/2$ (not peaked), whereas semi-relative sensitivity $S_{\mathrm{semi}}(\mathrm{Da})$ is strictly increasing on $(0,1]$, strictly decreasing on $[1,\infty)$, and attains its unique global maximum $p_O/4$ if and only if $\mathrm{Da}=1$.
+
+\subsection{Exact Schur-Complement Solution of the 3-State Open Driven Switch (Theorem~1)}
+
+Consider an open macromolecular target continuously synthesized at rate $s_{\mathrm{syn}}>0$ into nascent active fraction $p_O\in[0,1]$ and inactive fraction $1-p_O$, degraded at uniform basal turnover rate $\gamma=\ln 2/t_{1/2}>0$ (steady-state pool $S_{\mathrm{tot}}=s_{\mathrm{syn}}/\gamma$), switching internally between active state $O$ and inactive state $C$ at effective cellular rates $k_-\ge 0$ ($O\to C$) and $k_+\ge 0$ ($C\to O$), and trapped on state $C$ into drug-bound state $B$ at concentration $c\ge 0$ via reversible association/dissociation $(k_{\mathrm{on}}c, k_{\mathrm{off}})$ plus optional irreversible covalent modification $k_{\mathrm{inact}}\ge 0$. Steady-state mass balance reads:
+\begin{align}
+  (\gamma + k_-)O - k_+ C &= \gamma S_{\mathrm{tot}} p_O, \label{eq:s_O}\\
+  -k_- O + (\gamma + k_+ + k_{\mathrm{on}}c)C - k_{\mathrm{off}}B &= \gamma S_{\mathrm{tot}}(1-p_O), \label{eq:s_C}\\
+  -k_{\mathrm{on}}c\,C + (\gamma + k_{\mathrm{off}} + k_{\mathrm{inact}})B &= 0. \label{eq:s_B}
+\end{align}
+Eliminating $B$ via Eq.~\eqref{eq:s_B} gives the exact effective steady-state drug sink on state $C$ with zero rapid-equilibrium assumption:
+\begin{equation}
+  r_{\mathrm{drug}}(c) = \frac{k_{\mathrm{on}}c(\gamma + k_{\mathrm{inact}})}{\gamma + k_{\mathrm{off}} + k_{\mathrm{inact}}}
+  = \frac{(\gamma + k_{\mathrm{inact}})c}{K_{\mathrm{eff}}},
+  \qquad K_{\mathrm{eff}} \equiv \frac{\gamma + k_{\mathrm{off}} + k_{\mathrm{inact}}}{k_{\mathrm{on}}}.
+  \label{eq:s_rdrug}
+\end{equation}
+Substituting Eq.~\eqref{eq:s_rdrug} into Eqs.~\eqref{eq:s_O}--\eqref{eq:s_C} yields the exact hyperbolic dose-response law for the active fraction $u_{\mathrm{ss}}(c)\equiv O_{\mathrm{ss}}(c)/S_{\mathrm{tot}}$:
+\begin{equation}
+  u_{\mathrm{ss}}(c) = \mathcal{H}^{\mathrm{ss}} + \bigl(O_0 - \mathcal{H}^{\mathrm{ss}}\bigr)\frac{\mathrm{IC}_{50}^{\mathrm{OFF}}}{\mathrm{IC}_{50}^{\mathrm{OFF}} + c},
+  \qquad
+  \chi_K(c) \equiv \left|\frac{\partial u_{\mathrm{ss}}}{\partial\ln \mathrm{IC}_{50}^{\mathrm{OFF}}}\right|
+  = \bigl(O_0 - \mathcal{H}^{\mathrm{ss}}\bigr)\frac{c\,\mathrm{IC}_{50}^{\mathrm{OFF}}}{(\mathrm{IC}_{50}^{\mathrm{OFF}} + c)^2},
+  \label{eq:s_hyperbolic}
+\end{equation}
+where $\chi_K(c)$ is the bell-shaped potency susceptibility peaking at $c=\mathrm{IC}_{50}^{\mathrm{OFF}}$ and vanishing as $c\to\infty$, $\mathrm{Da}_{\mathrm{cov}}\equiv k_{\mathrm{inact}}/\gamma$, and
+\begin{equation}
+  \mathcal{H}^{\mathrm{ss}} = \frac{\gamma p_O}{\gamma + k_-} = \frac{p_O}{1 + k_-/\gamma},
+  \qquad
+  O_0 = \frac{\gamma p_O + k_+}{\gamma + k_- + k_+},
+  \qquad
+  \mathrm{IC}_{50}^{\mathrm{OFF}} = \frac{K_{\mathrm{eff}}}{1 + \mathrm{Da}_{\mathrm{cov}}}\!\left(1 + \frac{k_+}{\gamma + k_-}\right).
+  \label{eq:s_params}
+\end{equation}
+At fixed microscopic $(k_{\mathrm{on}}, k_{\mathrm{off}})$ with $k_{\mathrm{off}}>0$ and $k_{\mathrm{inact}}>0$ (e.g.\ BTK \texttt{C481} vs.\ \texttt{C481S}), covalent inactivation amplifies potency by the exact factor
+\begin{equation}
+  \frac{\mathrm{IC}_{50}^{\mathrm{OFF}}(k_{\mathrm{inact}}=0)}{\mathrm{IC}_{50}^{\mathrm{OFF}}(k_{\mathrm{inact}}>0)}
+  = \frac{(\gamma + k_{\mathrm{off}})(\gamma + k_{\mathrm{inact}})}{\gamma(\gamma + k_{\mathrm{off}} + k_{\mathrm{inact}})} > 1,
+  \label{eq:s_cov_gain}
+\end{equation}
+which reduces to $1+\mathrm{Da}_{\mathrm{cov}}$ in the rapid-equilibrium limit $k_{\mathrm{off}}\gg k_{\mathrm{inact}}$ while leaving $\mathcal{H}^{\mathrm{ss}}$ strictly invariant. Setting $p_O=1$ and identifying $k_-$ with catalytic degradation rate $k_{\mathrm{deg}}^{\max}(\mathbf{E}_{\mathrm{mach}})$ maps Eq.~\eqref{eq:s_params} symbol-for-symbol onto the PROTAC degradation horizon $\mathcal{H}_{\mathrm{deg}}^{\mathrm{ss}}=(1+\mathrm{Da}_{\mathrm{deg}})^{-1}$ ($\mathrm{Da}_{\mathrm{deg}}=k_{\mathrm{deg}}^{\max}/\gamma$).
+
+\subsection{Finite-Time Flow (Theorem~2), Finite-$c$ State Duality (Theorem~3), Dark Subspaces (Theorem~4), Two-Threshold Fate (Theorem~5), and Lean~4 Audit}
+
+In the saturating limit ($c\to\infty$), $\dot{u}(t)=\gamma p_O - (\gamma+k)u(t)$ integrates exactly to $u(t)=\mathcal{H}^{\mathrm{ss}}+(u_0-\mathcal{H}^{\mathrm{ss}})e^{-(\gamma+k)t}$, remaining strictly above $\mathcal{H}^{\mathrm{ss}}$ for all finite $t$ when $u_0>\mathcal{H}^{\mathrm{ss}}$ and approaching $p_O>0$ at $k=0$ even after pre-existing molecules decay ($e^{-\gamma t}\to 0$). Trapping active state $O$ with optional drug-induced catalytic transition $\Delta k_-(c)\ge 0$ ($\Delta k_-(0)=0$) solves the 3-state ON-state steady-state master equation identically to
+\begin{equation}
+  u_{\mathrm{ss}}^{\mathrm{ON}}(c) = \frac{\gamma p_O + k_+}{(\gamma + k_- + \Delta k_- + k_+) + (1 + k_+/\gamma)\frac{(\gamma+k_{\mathrm{inact}})c}{K_{\mathrm{eff}}}},
+  \qquad
+  \mathrm{IC}_{50}^{\mathrm{ON}}\Big|_{\Delta k_-=0} = \frac{K_{\mathrm{eff}}}{1+\mathrm{Da}_{\mathrm{cov}}}\!\left(1+\frac{k_-}{\gamma+k_+}\right),
+  \label{eq:s_on}
+\end{equation}
+satisfying $u_{\mathrm{ss}}^{\mathrm{ON}}(\mathrm{IC}_{50}^{\mathrm{ON}})=O_0/2$, inverting hyper-exchange ($k_+\uparrow$) resistance into hypersensitivity (for $k_->0$, a finite-$c$ Schur-resolvent result distinct from the $c\to\infty$ vertex-cut limit), and proving strict suppression by $\Delta k_-(c)>0$ at $c>0$ (Boundary~4: \texttt{RMC-7977} on \texttt{KRAS G12D}). On any $N$-state linear system $(M+R(c))\mathbf{x}(c)=\mathbf{b}$ with $R(c)$ supported on $S$ and $M_{ij}=0$ for $i\in U=S^c, j\in S$, the projected dark equation $M_{UU}\mathbf{x}_U(c)=\mathbf{b}_U$ is independent of $c$ and uniquely solvable by Theorem~0, imposing $A_{\mathrm{path}}(c)\ge \mathcal{H}^{\mathrm{intra}}+\mathcal{H}^{\parallel}$.
+
+\emph{Lean~4 verification audit (Theorems~0--8 + Corollary~6a).}---All nine theorems and Corollary~6a are machine-checked in Lean~4 / Mathlib \texttt{v4.16.0} (\texttt{\small universal\us theory/\allowbreak lean/\allowbreak OpenSystemKineticHorizon.lean}; \texttt{lake env lean -DautoImplicit=false -DwarningAsError=true} exits with code~0, 0~errors, 0~warnings, 0~\texttt{sorryAx}, and \texttt{\#print axioms} confirms every theorem uses exclusively \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}):
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item (0)~\texttt{open\us system\us matrix\us resolvent\us wellposed} ($N$-state Eq.~(1) $L^1$ coercivity, invertibility, M-matrix positivity, mass conservation, automatic dark-block injectivity);
+  \item (1)~\texttt{open\us system\us resolvent\us exact\us horizon} ($3$-state Schur horizon, universal lower bound, $c\to\infty$ limit, fixed-$K_{\mathrm{eff}}$ and fixed-$(k_{\mathrm{on}},k_{\mathrm{off}})$ covalent gain);
+  \item (2)~\texttt{finite\us time\us horizon\us flow\us and\us scale\us monotonicity} (exact ODE, finite-time decay, $k=0$ birth floor, strict antitonicity in $k$);
+  \item (3)~\texttt{two\us axis\us orthogonality\us and\us off\us on\us duality} ($k_+$ vs.\ $k_-$ separation, \texttt{SHP2i} ratio, exact $3$-state ON-state derivation \& half-max identity, finite-$c$ OFF$\leftrightarrow$ON sign flip, $\Delta k_-(c)>0$ GAP twist);
+  \item (4)~\texttt{matrix\us dark\us channel\us invariance\us and\us pathway\us horizon} ($N$-state dark-subspace invariance and single-target blindness);
+  \item (5)~\texttt{two\us threshold\us cell\us fate\us dichotomy\us and\us persister\us trap} (trichotomy, exact iff eradication criterion $\mathcal{H}_{\mathrm{tot}}'<A_{\mathrm{death}}'$, persister-trap necessity split and right-hand sufficiency, cytostatic non-extinction);
+  \item (6)~\texttt{directed\us vertex\us cut\us horizon\us iff\us and\us bounds} ($N$-state fixed-$\mathbf{W}$ Schur limit $A(c)\to\mathcal{H}^\infty(S)$, walk-gain bound \texttt{pathWalkGain}, exact directed vertex-cut iff theorem, target-set monotonicity, finite-rate sink ceiling floor on active synthesis vertices $b_u,a_u>0$);
+  \item (6a)~\texttt{rank1\us cut\us drop\us and\us universal\us submodularity} (strictly on fixed-$\mathbf{W}$ linear nonnegative readouts $\mathbf{a}^\top\mathbf{x}$: automatic $\mathbf{G}=\mathbf{M}_{UU}^{-1}\ge 0$ and $G_{vv}\ge 1/(\gamma-W_{vv})>0$, exact rank-$1$ Schur cut-drop $\Delta_S(v)=h_v^{(S)}x_v^{(S)}/G_{vv}^{(S)}\ge 0$ with directed-walk redundancy iff, $2\times 2$ minor positivity $D>0$, exact joint $2$-cut drop and primal/dual synergy identities, universal $2$-cut submodularity $\Sigma_S(v_1,v_2)\le 0$, exact additivity/strict-redundancy criteria, and automatic $\Sigma_S=0$ for mutually unreachable vertices including parallel channels and acyclic bypass diamonds);
+  \item (7)~\texttt{network\us composition\us feedback\us and\us sensitivity\us laws} ($(n+1)$-stage series cascade Green's function \& downstream synthesis independence from upstream rates $D_0,\dots,D_{m-1}$, uncoupled block-parallel additivity \& all-channel cut iff, $N$-state subcritical linear synthesis feedback $(1-\theta)$ $L^1$ coercivity / amplification \& scalar blowup cutoff, and exact \texttt{HasDerivAt} separation of monotone elasticity vs.\ peaked semi-relative sensitivity on the scalar floor family $p_O/(1+\mathrm{Da})$);
+  \item (8)~\texttt{finite\us rate\us resolvent\us dissipation\us and\us poisson\us cme} (exact finite-rate $N$-state 2-sink resolvent identity $\mathbf{G}_0-\mathbf{G}_1-\mathbf{G}_2+\mathbf{G}_{12}=\mathbf{G}_0(\mathbf{R}_1\mathbf{G}_1\mathbf{R}_2+\mathbf{R}_2\mathbf{G}_2\mathbf{R}_1)\mathbf{G}_{12}\ge 0$, universal finite-rate linear subadditivity $\Sigma(\mathbf{r}_1,\mathbf{r}_2)\le 0$ and midpoint convexity, single-vertex Sherman--Morrison hyperbolic law and four-step ordering chain $u_1+u_2-1<u_1 u_2<u_{\mathrm{res}}\le u_{12}(H_s)<\min(u_1,u_2)$ with strict gap iff $H_s>0$, mass-balance clearance current $J_{\mathrm{clear}}=s_{\mathrm{syn}}-\gamma\sum x_j$ and active-birth rate bound $r_u\ge\gamma(\epsilon^{-1}-1)-(-W_{uu})$ for $\epsilon\in(0,1)$, and the classical monomolecular CME product-Poisson corollary~\cite{Gadgil2005,Anderson2010} $\mathcal{L}_{\mathrm{CME}}P_{\mathrm{ss}}(\mathbf{n})=0$ and $1-e^{-A(c)}\ge 1-e^{-\mathcal{H}^\infty(S)}$).
+\end{itemize}
+
+\begin{table}[ht]
+\caption{\textbf{Boundary inventory of Eq.~(1)}, separating the untested in-operator linear synthesis-feedback cutoff (Theorem~7) from the six cross-layer empirical mapping boundaries (\textbf{B1--B6}) across the main-text benchmarks and supplementary cross-class audits (Sec.~\ref{sec:s_multiclass}).}
+\label{tab:s_boundaries}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.15\textwidth}p{0.43\textwidth}p{0.37\textwidth}@{}}
+\toprule
+\textbf{Boundary} & \textbf{Criterion / Empirical Wedge} & \textbf{Required Structural Term} \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{A. In-operator stability boundary (untested empirically)}} \\
+\textbf{Feedback} & Linear synthesis feedback $f\ge\gamma+k_-$ ($\mathbf{M}-\mathbf{F}$); \textbf{untested} by the datasets below (strictly distinct from \textbf{B5}) & Enforce subcritical column margin $\sum_i F_{ij}\le\theta(\gamma+r_j)$ ($\theta<1$) or nonlinear saturation. \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{B. Cross-layer empirical mapping boundaries (\textbf{B1--B6})}} \\
+\textbf{B1} Operator & Bare $k_-^{\mathrm{intr}}$ off $8.2\text{--}158.8\times$; kinome $\rho=-0.081$; \texttt{BCL-2} 293T vs.\ primary $t_{1/2}$ $30\times$; \texttt{p300} vs.\ \texttt{CBP} Ub $13\times$ & In-cell catalytic/machinery operator ($\mathbf{W}_{\mathrm{conf}}$, $\alpha_{\mathrm{tern}} k_{\mathrm{ub,cat}}$, $\mathbf{E}_{\mathrm{mach}}$), never bare $K_D$. \\
+\textbf{B2} Time/$\Delta t$ & \texttt{BID}/\texttt{QD} LN ($12/24/36\,\mathrm{h}$); \texttt{BET} $5\,\mathrm{h}$; \texttt{SMARCA4} $24\,\mathrm{h}$ ($\sim 2.4\,t_{1/2,\mathrm{eff}}$) vs.\ primary $t_{1/2}\sim 64\text{--}139\,\mathrm{h}$; PK $t_{1/2}$~\cite{Joseph2024} & Compare assay $T$ and dosing period $\Delta t$ explicitly against $\gamma+k$. \\
+\textbf{B3} Dark/Ploidy & WT \texttt{p-ERK} $63.6\%$; \texttt{WEE1} $31.2\%$ OLS; \texttt{p300}-sel.\ \texttt{H3K27Ac} mark $27\text{--}28\%$ (downstream mark, not $\mathbf{a}^\top\mathbf{x}$; paralog \texttt{CBP}); X-$1$-hit \texttt{BTK} & Enlarge state space for paralogs/bypasses and chromosomal hit dominance; distinguish downstream marks from linear target abundance. \\
+\textbf{B4} Off-Diag & \texttt{RMC-7977} $8.3\%$ \texttt{G12D} / $19.6\%$ \texttt{Q61L}; \texttt{p300} $+36.8\%$ \& \texttt{BRD9} $+4.9\%$ Hook; \texttt{GPCR} \texttt{RXFP1} $\#18$ vs.\ $\#16$ & Allow $\Delta\mathbf{W}_{\mathrm{conf}}(c)$, bounded clearance ($r\le r_{\max}$), and nonmonotonic $k_{\mathrm{deg}}(c)$. \\
+\textbf{B5} Epistasis & Single \texttt{A59G} ($0.063$) vs.\ double ($80.5\%$); \texttt{G12C+Q61K}; \texttt{A428D} vs.\ \texttt{M437R}; distal CV $R^2\le 0.14$ & Resolvent acts \emph{given} allele rate tuple; genotype$\to$rate map is nonadditive. \\
+\textbf{B6} Fate/$g$ & \texttt{CDK4/6i} KPC; \texttt{FLAIR} $0/48.3/66.2\%$ uMRD (MRD-stop; \texttt{uMRD}$\neq A(c)$); \texttt{GLOW} expl.\ ($n=14/16$) & Pair $A(c)$ with $A_{\mathrm{crit}}^{\mathrm{death}}$, stopping rules, and regrowth $g$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/fig3_three_outer_walls.pdf}
+  \caption{\textbf{Outer boundaries of fixed-$\mathbf{W}$ linear control (\textbf{B4}, \textbf{B6}).}
+  (a)~Bounded or non-diagonal clearance (\textbf{B4}): ON-state \texttt{RMC-7977}~\cite{Lito2024} accelerates purified \texttt{G12D} hydrolysis $26.8\times$ \emph{in vitro} ($1.65\times$ live $k_{\mathrm{cell}}$), yet saturates at $8.3\%$ on \texttt{G12D} ($10\,\mu\mathrm{M}\approx 2{,}560\times\mathrm{IC}_{50}$ vs.\ $0.04\%$ unbounded ideal cut), $19.6\%$ on \texttt{Q61L}, and $39.9\%$ on \texttt{G12D/A59G}, reflecting Theorem~6's finite-$r_{\max}$ active-birth lower bound $A\ge a_u b_u/(\gamma-W_{uu}+r_{\max})>0$.
+  (b)~External nonlinear fate threshold (\textbf{B6}, Theorem~5): on an acyclic parallel diamond ($G_{12}=G_{21}=0$, $\mathcal{H}=1,0.5,0.5,0$, strictly additive $\Sigma_S=0$ on $\mathbf{a}^\top\mathbf{x}$), applying $A_{\mathrm{crit}}^{\mathrm{death}}=0.2$ converts $0\%+0\%$ single-agent killing (trapped in the cytostatic band) into $100\%$ joint eradication.}
+  \label{fig:s_outer_walls}
+\end{figure}
+
+\FloatBarrier
+% =============================================================================
+\section{Complete KRAS Empirical Audit Tables (Modules 1--7) and Fig.~S2}
+\label{sec:s_kras}
+% =============================================================================
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/figs1_btk_pullback_combos.pdf}
+  \caption{\textbf{BTK cross-family twin, zero-leakage Layer~1$\leftrightarrow$Layer~2 distal pullback, and KRAS four-combination mechanism audit.}
+  (a)~BTK degradation plane~\cite{Feng2023,Zorba2018}: sensitive \texttt{M437R} ($\mathrm{DC}_{50}=6.8\,\mathrm{nM}$, $2\%$ floor, $p_O=1$ floor-inferred $\mathrm{Da}_{\mathrm{deg}}=49$) vs.\ resistant \texttt{A428D} ($4.1\,\mathrm{nM}$, $38\%>20\%$ BCR threshold~\cite{Wong2024,Sievers2026}, $\mathrm{Da}_{\mathrm{deg}}=1.63$); shifting cellular machinery $\mathbf{E}_{\mathrm{mach}}$ from \texttt{Ramos} to \texttt{THP-1} ($n=7$ PROTACs~\cite{Zorba2018,Du2026}) doubles floors ($7/7$, $p=0.016$) and shifts quantifiable $\mathrm{DC}_{50}$ $20.8\times$ ($6/6$, $p=0.031$); top badge: \texttt{C481S} ($357.1\times$ covalent vs.\ $1.30\times$ noncovalent, slide-read $\mathrm{GI}_{50}$~\cite{Nurix2023}).
+  (b)~Zero-leakage pullback along the $5\,\mathrm{d}$ \texttt{BI-2865} viability sweep (distal $>4.5\,\text{\AA}$, $n=69$ KRAS variants; \texttt{NF1-GAP} $n=53$~\cite{Kohsaka2025,Weng2024}): OFF shear \texttt{K27$-$RAF1} $\rho(c)$ is qualitatively compatible with bandpass $\chi_K(c)$ ($500\,\mathrm{nM}$ peak $\rho=+0.316$, $p=0.008\to+0.039$, $p=0.75$ at $10\,\mu\mathrm{M}$); yeast \texttt{NF1-GAP} drops to $-0.099$ (\textbf{B1}). Bottom box: distal DMS probe swap and viable ($V_0\ge 0.5$) \texttt{GDP}-pocket sign flip ($n\approx 2{,}800$ each~\cite{Kim2023,Aronchik2026,Feng2022}).
+  (c)~KRAS four-combination operator map: \texttt{SHP2i} (\texttt{Q61H} SOS1 wall~\cite{Gebregiworgis2021}), \texttt{CDK4/6i} (cytostasis failing KPC survival~\cite{Paulsohn2025}), \texttt{eIF4Ai} ($0\%$ KRAS/\texttt{p-ERK} shift, $50\text{--}90\%$ PDX regression by lifting $A_{\mathrm{crit}}^{\mathrm{death}}$ via \texttt{MCL1}/\texttt{BCL-xL}~\cite{Nardi2023}), and \texttt{IRE1$\alpha$i} (inverted from naive ER agonism~\cite{Lv2023}).}
+  \label{fig:s_two_axis}
+\end{figure}
+
+All KRAS statistics are reproduced directly from primary public datasets by \path{universal_theory/src/kras_kinetic_horizon_audit.py} (turnover benchmark $t_{1/2}=22\,\mathrm{h}\implies\gamma=5.251\times 10^{-4}\,\mathrm{min}^{-1}$). Because nascent GTP-loading fraction $p_O\in(0,1]$ is unmeasured and distinct from drug-free steady-state occupancy $O_0=(\gamma p_O+k_+)/(\gamma+k_-+k_+)$, Table~\ref{tab:s_kras_scale} reports the parameter-free normalized horizon $\mathcal{H}^{\mathrm{ss}}/p_O=(1+k_-/\gamma)^{-1}$.
+
+\begin{table}[ht]
+\caption{Purified room-temperature intrinsic hydrolysis $k_-^{\mathrm{intr}}$ (Cuevas-Navarro \emph{et al.}, Nature 2025~\cite{Lito2024}, \texttt{MOESM10}) vs.\ live-cell inactivation $k_-^{\mathrm{cell}}$ (Kim \emph{et al.}, Nature 2023~\cite{Kim2023}, Fig.~4c) and purified tri-complex \texttt{CYPA:RMC-7977} rate $k_{\mathrm{TCI}}$. The $8.2\text{--}158.8\times$ Cell/Intr gap (Boundary~1) reflects composite $37\,^\circ\mathrm{C}$ catalysis, canonical GAPs (\texttt{NF1/RASA1}), noncanonical \texttt{RGS3}~\cite{Li2021}, and assay differences (not \texttt{RGS3} alone). On \texttt{G12D}, $k_{\mathrm{TCI}}=0.10274\,\mathrm{min}^{-1}$ is $26.8\times$ bare purified $k_-^{\mathrm{intr}}$ but only $1.65\times$ live-cell $k_-^{\mathrm{cell}}$ (Boundary~4); moreover, $10\,\mu\mathrm{M}$ \texttt{RMC-7977} still leaves $8.3\%$ on \texttt{G12D} ($\mathrm{IC}_{50}=3.9\,\mathrm{nM}$, $\sim 2{,}560\times\mathrm{IC}_{50}$) and $19.6\%$ on \texttt{Q61L}.}
+\label{tab:s_kras_scale}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Allele & $k_-^{\mathrm{intr}}$ ($\mathrm{min}^{-1}$) & $k_-^{\mathrm{intr}}/\gamma$ & $\mathcal{H}^{\mathrm{ss}}/p_O$ (intr) & $k_-^{\mathrm{cell}}$ ($\mathrm{min}^{-1}$) & Cell / Intr & $\mathcal{H}^{\mathrm{ss}}/p_O$ (cell) & $k_{\mathrm{TCI}}$ ($\mathrm{min}^{-1}$) \\
+\midrule
+\texttt{G13C} & $0.01012$ & $19.27$ & $4.9\%$  & $0.08330$ & $8.2\times$   & $0.63\%$ & $0.03065$ \\
+\texttt{WT}   & $0.00729$ & $13.89$ & $6.7\%$  & $0.21130$ & $29.0\times$  & $0.25\%$ & $0.01602$ \\
+\texttt{K117N}& $0.00408$ & $7.78$  & $11.4\%$ & ---       & ---           & ---      & $0.01768$ \\
+\texttt{G12D} & $0.00383$ & $7.30$  & $12.0\%$ & $0.06230$ & $16.2\times$  & $0.84\%$ & $0.10274$ ($26.8\times$ intr; $1.65\times$ cell) \\
+\texttt{G12C} & $0.00118$ & $2.25$  & $30.8\%$ & $0.05854$ & $49.6\times$  & $0.89\%$ & $0.00725$ \\
+\texttt{Q61H} & $0.00077$ & $1.46$  & $40.7\%$ & $0.07420$ & $96.9\times$  & $0.70\%$ & $0.00024$ \\
+\texttt{G12A} & $0.00066$ & $1.26$  & $44.2\%$ & ---       & ---           & ---      & $0.03419$ \\
+\texttt{G12V} & $0.00049$ & $0.92$  & $52.0\%$ & $0.07702$ & $158.8\times$ & $0.68\%$ & $0.00670$ \\
+\texttt{G12S} & $0.00035$ & $0.66$  & $60.2\%$ & ---       & ---           & ---      & $0.01478$ \\
+\texttt{A59T} & $0.00021$ & $0.39$  & $71.9\%$ & ---       & ---           & ---      & $0.00000$ \\
+\texttt{Q61L} & $0.00020$ & $0.37$  & $72.8\%$ & ---       & ---           & ---      & $0.00004$ \\
+\texttt{G12R} & $<0.00021$& $<0.40$ & $71\text{--}100\%$ & --- & ---       & ---      & $0.00371$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{KRAS two-axis separation across four independent public datasets (post-classification of pre-labeled hydrolysis-dead alleles lacking paired live-cell $k_-$ measurements; exact combinatorial two-sided Mann--Whitney $p$-values reported), plus honest epistasis checks (Boundary~5). Note: $5\,\mathrm{d}$ viability in Kohsaka~2025 (cycling median $0.059$) is a time-integrated cell-fate observable, $6.6\text{--}8.7\times$ higher than cycling-group normalized GTP $\mathcal{H}^{\mathrm{ss}}/p_O=0.68\text{--}0.89\%$, and is not equated to $\mathcal{H}^{\mathrm{ss}}$; moreover, $2\,\mathrm{h}$ GTP and $5\,\mathrm{d}$ viability are distinct assays and not combined into one $u(t)$ decay curve.}
+\label{tab:s_kras_twoaxis}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{0.22\textwidth}p{0.18\textwidth}p{0.18\textwidth}p{0.16\textwidth}p{0.19\textwidth}@{}}
+\toprule
+Dataset \& Readout & Hydrolysis-Dead ($k_-\downarrow$) & Hyper-Exchange ($k_+\uparrow$) & Cycling \texttt{G12X+Q61H} & Dead vs.\ Comparator (exact $n$) \\
+\midrule
+Kim 2023 Fig.~4b ($2\,\mathrm{h}$ GTP, $24$ alleles)~\cite{Kim2023} & med $104.1\%$ ($44.4\text{--}124.3\%$, $n=4$) & med $0.3\%$ ($0.1\text{--}9.8\%$, $n=6$) & med $7.6\%$ ($0.1\text{--}22.7\%$, $n=7$) & $n=4$ vs.\ $13$: $\mathrm{AUROC}=1.000$ (exact $2$-s $p=0.00084$) \\
+Kim 2023 Fig.~3c ($5$ \texttt{G4/G5} double mut.)~\cite{Kim2023} & --- & $\mathrm{IC}_{50}$ up to $34\times$, floor $2.0\text{--}4.9\%$ & \texttt{G12C}: $9.8\%$, $5.5\,\mathrm{nM}$ & Low floor despite $34\times$ shift \\
+Kim 2023 Fig.~4a ($39$ cancer lines, GTP)~\cite{Kim2023} & $77.3\%$ (\texttt{PSN1/PATC50/CALU6}, $n=3$) & Included in cycling MT & med $1.47\%$ ($0\text{--}12.6\%$, $n=21$) & $n=3$ vs.\ $21$: $1.000$ (exact $2$-s $9.88\mathrm{e}{-4}$, $1$-s $4.94\mathrm{e}{-4}$; asymp.\ $0.0034$) \\
+Kohsaka 2025 Table~S7 ($5\,\mathrm{d}$ viability, $119$ var.)~\cite{Kohsaka2025} & med $0.611$ ($0.520\text{--}0.713$, $n=4$) & med $0.098$ ($0.026\text{--}0.141$, $n=10$) & med $0.059$ ($0.050\text{--}0.091$, $n=7$) & Curated $4$ vs.\ $17$: $1.000$ (exact $2$-s $p=0.00033$); all $4$ vs.\ $115$: $0.859$ (exact $p=0.011$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Honest epistasis notes (Boundary~5).}---(i)~In Kohsaka~2025~\cite{Kohsaka2025}, single-mutant \texttt{A59G} is sensitive ($0.063$ at $10\,\mu\mathrm{M}$) because single \texttt{A59G} retains WT-like intrinsic hydrolysis and loses SOS1 coupling, whereas double-mutant \texttt{G12X/A59G} abolishes both intrinsic and \texttt{RGS3} catalysis ($60.5\text{--}121.4\%$ at $2\,\mathrm{h}$, exact two-sided Wilcoxon $p=0.031$; $75.2\text{--}79.7\%$ at $72\,\mathrm{h}$~\cite{Kim2023}). (ii)~In Feng \emph{et al.}\ PNAS 2022~\cite{Feng2022} (\texttt{G12C} \emph{cis}-background), \texttt{G12C+Q61L} enriches ($+1.24/+0.86$), whereas \texttt{G12C+Q61K} ($-0.63/-0.43$) and \texttt{G12C+Q61R} ($+0.23/+0.35$) suffer active-site steric/fitness epistasis unlike single \texttt{Q61K/R}.
+
+\begin{table}[ht]
+\caption{Mechanistic audit of four KRAS combination strategies (two confirmed with boundaries, two mechanistically falsified/inverted).}
+\label{tab:s_kras_combos}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.14\textwidth}p{0.21\textwidth}p{0.43\textwidth}p{0.18\textwidth}@{}}
+\toprule
+Combination & Initial Hypothesis & Primary Empirical Evidence & Verdict \\
+\midrule
+\texttt{SHP2i} & Cuts SOS1-driven $k_+$ & Gebregiworgis 2021~\cite{Gebregiworgis2021}: NMR SOS1 acceleration \texttt{WT} $20.4\times$, \texttt{G12V} $8.7\times$, \texttt{G12D} $5.1\times$, \texttt{G12C} $2.3\times$ vs.\ \texttt{Q61H} $0.93\times \implies$ $7.2\times$ resistant ($79.6$ vs.\ $11.1\,\mu\mathrm{M}$). & Confirmed with allele boundary \\
+\texttt{CDK4/6i} & Downstream growth suppression & Paulsohn 2025~\cite{Paulsohn2025}: \texttt{RB1/p27} G1 arrest in vitro, zero survival/tumor-weight benefit over \texttt{MRTX1133} in immunocompetent KPC PDAC mice (+ \texttt{CD31} angiogenesis). & Cytostatic trap; fails in vivo KPC \\
+\texttt{eIF4Ai} (\texttt{eFT226}) & \emph{Prior}: cuts KRAS synthesis $s_{\mathrm{syn}}$ & Nardi 2023~\cite{Nardi2023} Fig.~1D/5A: $0\%$ effect on KRAS, RTK, or \texttt{p-ERK}; depletes \texttt{MCL1/BCL-xL/BCL-2}, releasing \texttt{BIM/BAX} $\to 50\text{--}90\%$ PDX regression. & Mechanism falsified $\to$ lifts $A_{\mathrm{crit}}^{\mathrm{death}}$ \\
+\texttt{ER-stress/UPR} & \emph{Prior}: agonism drives lethal UPR & Lv 2023~\cite{Lv2023}: sotorasib already collapses \texttt{IRE1$\alpha$} and induces \texttt{GCN2} (not \texttt{PERK}); resistant clones reactivate protective \texttt{IRE1$\alpha$/XBP1s} $\to$ \texttt{IRE1$\alpha$} \emph{inhibition} breaks resistance. & Naive agonism inverted \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+% =============================================================================
+\section{Complete Cross-Target Non-KRAS Audit Tables (BTK, 37-Kinase TPD, and Human CLL)}
+\label{sec:s_btk}
+% =============================================================================
+
+All non-KRAS results are reproduced directly by \path{universal_theory/src/btk_tpd_extrapolation_audit.py} with zero symbol modifications relative to Eq.~(1).
+
+\begin{table}[ht]
+\caption{Human in vivo CLL BTK resynthesis and first-order open-system exponential self-consistency check (Sun \emph{et al.}, Blood 2020~\cite{Sun2020}, \texttt{PMC7332900}; CLL PB $14.5\%/\mathrm{day}$, LN $11.2\%/\mathrm{day}$ vs.\ healthy $6.2\%/\mathrm{day}$, $2.34\times$ faster). Note: because Sun \emph{et al.}\ estimated $11.2\%/\mathrm{day}$ from this LN biopsy time-course, matching $12/24/36\,\mathrm{h}$ to $\pm 0.4\%$ verifies single-rate exponential self-consistency rather than an out-of-sample prediction; the independent randomized clinical test is \texttt{100\,mg BID} ($95.8\%$ ORR) vs.\ \texttt{200\,mg QD} ($79.2\%$ ORR, BM $p=0.039/0.034$) at identical total daily dose.}
+\label{tab:s_btk_ln}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Clinical Sampling Window & Observed LN Occ. & First-Order $99\%\,e^{-\gamma_{\mathrm{LN}}(t-4\,\mathrm{h})}$ & Residual & Observed PB Occ. \\
+\midrule
+$100\,\mathrm{mg}$ BID trough ($12\,\mathrm{h}$) & $95.8\%$ & $95.4\%$ & $-0.4\%$ & $97.0\%$ \\
+$200\,\mathrm{mg}$ QD trough ($24\,\mathrm{h}$)  & $90.1\%$ & $90.2\%$ & $+0.1\%$ & $92.0\%$ \\
+$36\,\mathrm{h}$ washout biopsy                  & $85.3\%$ & $85.3\%$ & $0.0\%$  & NA \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{Isogenic TMD8 CRISPR knock-in $72\,\mathrm{h}$ $\mathrm{GI}_{50}$ ($\mathrm{nM}$, top $5000\,\mathrm{nM}$) across $9$ BTK agents (visually read from published Nurix ACS 2023 First Disclosure slides~\cite{Nurix2023}). Demonstrates both covalent \texttt{C481S} collapse ($357.1\times$ [$n=3$] vs.\ $1.30\times$ [$n=4$], $\mathrm{AUROC}=1.000$, two-sided $p=0.057$, one-sided $p=0.029$) and \textbf{Falsification \#1}: \texttt{Ibrutinib} kills kinase-dead \texttt{V416L} at $1\,\mathrm{nM}$ and \texttt{Acalabrutinib} kills \texttt{L528W} at $17\,\mathrm{nM}$.}
+\label{tab:s_btk_crispr}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Agent (Modality) & \texttt{WT} & \texttt{C481S} & \texttt{V416L}$^*$ & \texttt{T474I} & \texttt{L528W}$^*$ & Max Fold (non-\texttt{C481}) \\
+\midrule
+\texttt{Ibrutinib} (cov)     & $3$   & $721$     & $\mathbf{1}$ & $16$    & $377$     & $125.7\times$ \\
+\texttt{Acalabrutinib} (cov) & $14$  & $>5000$   & $290$        & $220$   & $\mathbf{17}$ & $20.7\times$ \\
+\texttt{Zanubrutinib} (cov)  & $3$   & $>5000$   & $\mathbf{2}$ & $107$   & $>5000$   & $>1667\times$ \\
+\texttt{Pirtobrutinib} (nc)  & $26$  & $35$      & $4439$       & $>5000$ & $>5000$   & $>192.3\times$ \\
+\texttt{Vecabrutinib} (nc)   & $206$ & $260$     & $>5000$      & $>5000$ & $>5000$   & $>24.3\times$ \\
+\texttt{Fenebrutinib} (nc)   & $30$  & $30$      & $2042$       & $1483$  & $393$     & $68.1\times$ \\
+\texttt{Nemtabrutinib} (nc)  & $127$ & $170$     & $441$        & $649$   & $393$     & $5.1\times$ \\
+\texttt{NX-5948} (PROTAC)    & $3$   & $4$       & $5$          & $6$     & $13$      & $4.3\times$ \\
+\texttt{NX-2127} (PROTAC)    & $12$  & $39$      & $28$         & $18$    & $15$      & $2.3\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{Left: \texttt{BGB-16673} two-axis separation across $9$ BTK alleles ($24\,\mathrm{h}$ HTRF, X.~Feng \emph{et al.}, EHA 2023 P1239 Fig.~6C~\cite{Feng2023}; in the same study's ENU screen, switching identical-warhead \texttt{Compound-ED} to \texttt{BGB-16673} lowered the on-target BTK-mutant share among resistant clones from $100\%$ [$80/80$] to $12.7\%$ [$7/55$], Fisher $p=1.97\times 10^{-29}$, alongside lower clone-emergence rates $8.7/5.2/0.3\%\to 4.6/0/0\%$). Right: Cell-context machinery shift $\mathbf{E}_{\mathrm{mach}}$ across $7$ identical BTK PROTACs in \texttt{Ramos} vs.\ \texttt{THP-1} (Zorba PNAS 2018~\cite{Zorba2018} via W.~Du~2026~\cite{Du2026}: floor increases in $7/7$, exact two-sided Wilcoxon $p=0.016$; quantifiable $\mathrm{DC}_{50}$ right-shifts $20.8\times$ in $6/6$, $p=0.031$, with \texttt{PROTAC~5} THP-1 $>10\,\mu\mathrm{M}$ censored).}
+\label{tab:s_btk_horizon}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{\qquad}lrrrrr@{}}
+\toprule
+BTK Allele & $\mathrm{DC}_{50}$ ($\mathrm{nM}$) & $D_{\max}$ & $\mathcal{H}_{\mathrm{deg}}$ & $\mathrm{Da}_{\mathrm{deg}}$ & PROTAC & Ramos $\mathrm{DC}_{50}$ & THP-1 $\mathrm{DC}_{50}$ & Ramos Floor & THP-1 Floor \\
+\midrule
+\texttt{WT}      & $0.7$ & $96\%$ & $4\%$  & $24.0$ & \texttt{PROTAC 5}  & $1487.0$ & $>10^4$ & $36\%$ & $64\%$ \\
+\texttt{V416L}   & $1.4$ & $97\%$ & $3\%$  & $32.3$ & \texttt{PROTAC 6}  & $36.9$   & $398.5$ & $15\%$ & $32\%$ \\
+\texttt{M437R}   & $\mathbf{6.8}$ & $\mathbf{98\%}$ & $\mathbf{2\%}$ & $49.0$ & \texttt{PROTAC 7} & $21.8$ & $469.9$ & $16\%$ & $37\%$ \\
+\texttt{T474I}   & $0.8$ & $95\%$ & $5\%$  & $19.0$ & \texttt{PROTAC 8}  & $4.5$    & $90.5$  & $13\%$ & $25\%$ \\
+\texttt{C481S/F/Y}& $0.4\text{--}1.1$ & $94\text{--}96\%$ & $4\text{--}6\%$ & $15.7\text{--}24$ & \texttt{PROTAC 9} & $5.9$ & $217.7$ & $15\%$ & $29\%$ \\
+\texttt{L528W}   & $0.3$ & $96\%$ & $4\%$  & $24.0$ & \texttt{PROTAC 10} & $1.1$    & $37.4$  & $13\%$ & $20\%$ \\
+\texttt{A428D} (res.) & $\mathbf{4.1}$ & $\mathbf{62\%}$ & $\mathbf{38\%}$ & $\mathbf{1.63}$ & \texttt{PROTAC 11} & $9.7$ & $184.1$ & $15\%$ & $30\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{Left: Blind cross-kinome falsification ($n=51$ pairs, $37$ kinases, W.~Du \emph{et al.} Nat.\ Commun.\ 2026~\cite{Du2026}) and $20$-\texttt{WEE1}-PROTAC regression (yielding an empirical $31.2\%$ intercept; candidate \texttt{PKMYT1} floor requires direct \texttt{PKMYT1} perturbation for causal attribution). Right: Saturating $1\,\mu\mathrm{M}$ Riching~2018~\cite{Riching2018} BET endpoints vs.\ independent HeLa SILAC $t_{1/2}$ evaluated at exact Riching mono-exponential $k_{\mathrm{deg}}=(1-h_\infty)\lambda$ (exposing a constant $4.86\text{--}5.20\times$ HEK293-vs-HeLa turnover offset under \texttt{dBET1}). \emph{Self-audit note}: Because W.~Du~2026 \texttt{Fig.~2A} trajectories are noiseless mono-exponential reconstructions from Riching~2018 fit parameters (free-plateau $t\le 1.5\to 5\,\mathrm{h}$ fit achieves $R^2=0.999999$, naive $1.5\,\mathrm{h}$ baseline $\rho=+0.987$), no $42$-trace time-series extrapolation claim is made here.}
+\label{tab:s_kinome_bet}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llr@{\quad}lrrrr@{}}
+\toprule
+$51$-Pair Kinome Predictor (vs.\ $1\,\mu\mathrm{M}$ res.) & Spearman $\rho$ & $p$-val & $1\,\mu\mathrm{M}$ BET Endpoint & $t_{1/2}$ ($\mathrm{h}$) & $\mathcal{H}_{\mathrm{deg}}^{\mathrm{ss}}$ & Riching$@5\mathrm{h}$ & Ratio \\
+\midrule
+Binary $K_D$ (all / \texttt{F-VHL}/\texttt{F-CRBN}/\texttt{T-CRBN}) & $+0.302$ ($+0.56/+0.06/+0.04$) & $0.031$ & \texttt{dBET1 BRD2} & $20.8$ & $0.027$ & $0.141$ & $5.20\times$ \\
+Endogenous $t_{1/2}=\ln 2/\gamma$ alone & $+0.176$ & $0.218$ & \texttt{dBET1 BRD4} & $41.0$ & $0.015$ & $0.072$ & $4.86\times$ \\
+Target copy number & $-0.195$ & $0.169$ & \texttt{dBET1 BRD3} & $52.2$ & $0.012$ & $0.063$ & $5.19\times$ \\
+Constant-$k_{\mathrm{cat}}$ $f_{\mathrm{occ}}\cdot t_{1/2}$ & $\mathbf{-0.081}$ & $\mathbf{0.573}$ & \texttt{MZ1 BRD2} & $20.8$ & $0.015$ & $0.050$ & $3.27\times$ \\
+Hook rebounds ($1\,\mu\mathrm{M}>100\,\mathrm{nM}$): $4/45$ pairs & \texttt{PIP4K2C} $+0.10$, \texttt{CDK7} $+0.04$ & --- & \texttt{MZ1 BRD3} & $52.2$ & $0.009$ & $0.050$ & $5.63\times$ \\
+$20$ \texttt{WEE1} PROTACs: $\mathrm{pCDK1}=31.2+0.49\,\mathrm{WEE1}$ & $+0.829$ ($r=+0.785$) & $6.3\mathrm{e}{-6}$ & \texttt{MZ1 BRD4} & $41.0$ & $0.008$ & $0.040$ & $4.99\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.52\textwidth]{figures/figs3_cellular_rates_b1.pdf}
+  \caption{\textbf{Live-cell vs.\ purified test-tube rate boundary (\textbf{B1}) across $51$ kinase--PROTAC pairs and KRAS hydrolysis.}
+  Across $51$ kinase--PROTAC pairs ($37$ kinases, $t_{1/2}=2.7\text{--}189.4\,\mathrm{h}$, W.~Du \emph{et al.}~\cite{Du2026}), the bare constant-$k_{\mathrm{cat}}$ Damk\"ohler proxy $f_{\mathrm{occ}}\cdot t_{1/2}$ shows zero predictive skill for $1\,\mu\mathrm{M}$ residual protein ($\rho=-0.081$, $p=0.57$; red diamonds mark $4/45$ Hook rebounds including \texttt{PIP4K2C}; contrast \texttt{WEE1} $935\,\mathrm{nM}\to 0.175$ vs.\ \texttt{MAPK7} $15\,\mathrm{nM}\to 0.794$). Inset: live-cell vs.\ purified room-temperature KRAS hydrolysis ratio $k_-^{\mathrm{cell}}/k_-^{\mathrm{intr}}=8.2\text{--}158.8\times$~\cite{Lito2024,Kim2023} (\texttt{G12V} $159\times$, \texttt{Q61H} $97\times$, \texttt{G12C} $50\times$, \texttt{G12D} $16\times$; see Table~\ref{tab:s_kras_scale} and Table~\ref{tab:s_kinome_bet}).}
+  \label{fig:s_b1_kinome}
+\end{figure}
+
+\begin{table}[ht]
+\caption{Phase~3 human CLL clinical outcomes qualitatively consistent with the two-threshold cytostasis-vs-clearance framework (noting clinical \texttt{uMRD} is a disease-burden endpoint, not linear resolvent $A(c)$) and clinical escape spectra. \texttt{FLAIR} ($N=786$) is a $3$-arm trial (\texttt{Ibrutinib}, \texttt{FCR}, MRD-guided \texttt{Ibr+Ven}); OS $\mathrm{HR}=0.41$ ($59\%$ hazard reduction; crude deaths $4.2\%$ vs.\ $9.9\%$, $58\%$ crude difference) includes sudden cardiac deaths ($8$ \texttt{Ibr}, $3$ \texttt{I+V}, $4$ \texttt{FCR}). \texttt{GLOW} MRD+ subgroups ($n=14$ vs.\ $16$) have overlapping $95\%$ CIs ($56.6\text{--}98.9\%$ vs.\ $37.9\text{--}84.7\%$) and are exploratory.}
+\label{tab:s_clinical_cll}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Clinical Trial / Cohort & Regimen / Context & CR & uMRD & Reported Outcome / Escape Spectrum \\
+\midrule
+Sun Blood 2020 (\texttt{Acala} mono, $n=48$)~\cite{Sun2020} & Continuous BTKi & $8.3\%$ & $2.1\%$ & $89.6\%$ $2$-yr PFS (continuous therapy) \\
+\texttt{FLAIR} Ph3 (\texttt{Ibr} mono, $n=263$)~\cite{Munir2025} & Continuous BTKi & Low & $\mathbf{0.0\%}$ ($0/263$) & $79.0\%$ $5$-yr PFS; deaths $9.9\%$ ($26/263$; $8$ sudden) \\
+\texttt{FLAIR} Ph3 (\texttt{FCR}, $n=263$)~\cite{Munir2025} & Chemoimm.\ arm & High & $48.3\%$ ($127/263$) & $58.1\%$ $5$-yr PFS; deaths $14.8\%$ ($39/263$; $4$ sudden) \\
+\texttt{FLAIR} Ph3 (\texttt{Ibr+Ven}, $n=260$)~\cite{Munir2025} & MRD-guided I+V & High & $\mathbf{66.2\%}$ ($172/260$) & $93.9\%$ $5$-yr PFS ($\mathrm{HR}=0.29$); deaths $4.2\%$ ($\mathrm{HR}=0.41$, $3$ sud.) \\
+\texttt{CAPTIVATE} FD (\texttt{Ibr+Ven}, $n=159$)~\cite{Tam2022} & Fixed-dur.\ I+V & $55\text{--}56\%$ & $60\%$ BM / $77\%$ PB & $95\%$ $2$-yr PFS ($98\%$ OS), fixed-duration \\
+\texttt{GLOW} Ph3 (\texttt{Ibr+Ven}, $n=106$)~\cite{Niemann2023} & Fixed-dur.\ I+V & High & $55\%$ PB (EOT+$3$m) & Expl.\ MRD+ $2$-yr PFS: \texttt{IGHV-m} $92.3\%$ ($n=14$) vs.\ \texttt{u} $67.0\%$ ($n=16$) \\
+\texttt{BRUIN} Ph1/2 (Pirto PD, $n=88$)~\cite{Brown2026} & ncBTKi relapse & --- & --- & $44\%$ \texttt{BTK}, $24\%$ other (\texttt{TP53}/\texttt{PLCG2}/\texttt{PIK3CA}), $32\%$ none \\
+Sievers Cancer Discov.\ 2026 ($n=5$)~\cite{Sievers2026} & PROTAC relapse & --- & --- & $2/5$ X-linked $1$-hit \texttt{A428D}, $1/5$ \texttt{PLCG2}/\texttt{CARD11}, $0/5$ \texttt{CRBN} \\
+Schr\"oder Nat.\ Commun.\ 2024~\cite{Schroder2024} & TMD8 LOH-unstab. & --- & --- & \texttt{CRBN} loss ($100\times$ shift), rescued by essential \texttt{DCAF1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+% =============================================================================
+\section{Layer~1 $\leftrightarrow$ Layer~2 Pullback Audit and Cross-Paper Symbol Reconciliation}
+\label{sec:s_pullback}
+% =============================================================================
+
+Reproduced directly from raw drug-free Layer~1 measurements (Weng~2024~\cite{Weng2024} $\Delta\Delta G$ and \texttt{NF1-GAP}; WT crystal contacts; canonical Layer~1 undrugged viability $V_0(m)$ with $\Delta G_{\mathrm{fold}}^{\mathrm{WT}}=-2.20$, $\Delta G_{\mathrm{RAF1}}^{\mathrm{WT}}=-1.20$, $RT=0.6163\,\mathrm{kcal/mol}$) and four genome-scale KRAS DMS screens (\texttt{RMC-7977}~\cite{Aronchik2026}, \texttt{BI-2865}~\cite{Kim2023}, \texttt{Sotorasib}/\texttt{Adagrasib}~\cite{Feng2022}) plus the $12$-dose $5$-day \texttt{BI-2865} sweep~\cite{Kohsaka2025} by \path{universal_theory/src/layer1_layer2_pullback_audit.py} (zero target leakage).
+
+\begin{table}[ht]
+\caption{Zero-leakage Layer~1 $\to$ Layer~2 pullback across four KRAS modalities, strictly separating \textbf{Distal ($>4.5\,\text{\AA}$, zero drug-contact feature)} single-feature pullback and residue-grouped $5$-fold CV (\texttt{GroupKFold} by residue position, eliminating position-level leakage) from \textbf{All-variant ($+\mathrm{drug\_c}$)} residue-grouped CV. Signed distal $\Delta_{\mathrm{GDP}}$ evaluates canonical viable variants ($V_0\ge 0.5$, retaining $90.0\text{--}91.7\%$ of distal variants; exact $n_{\mathrm{GDP}}/n_{\mathrm{non}}$ shown). Covalent capture washes out distal continuous variance ($R^2\le 0$), confining covalent hit prediction to direct Switch-II pocket contacts.}
+\label{tab:s_pullback}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Modality (distal $n$, hits) & \texttt{K55$-$RAF1} & \texttt{K27$-$RAF1} & \texttt{GDP} Pkt & Distal $\Delta_{\mathrm{GDP}}$ ($V_0\ge 0.5$; $n_{\mathrm{GDP}}/n_{\mathrm{non}}$, $p$) & Distal \texttt{GrpCV} $R^2$ / AUC & All \texttt{GrpCV} $R^2$ / AUC \\
+\midrule
+\texttt{RMC-7977} (ON; $2857, 91$) & $\mathbf{0.764}$ ($9.2\times$) & $0.536$ ($2.2\times$) & $0.483$ ($0.8\times$) & $\mathbf{-0.292}$ ($219/2400$, $1.9\mathrm{e}{-3}$) & $+0.099$ / $0.772$ ($6.9\times$) & $+0.123$ / $0.771$ ($5.7\times$) \\
+\texttt{BI-2865} (OFF; $2872, 156$) & $0.500$ ($1.1\times$) & $\mathbf{0.593}$ ($1.6\times$) & $\mathbf{0.688}$ ($4.5\times$) & $\mathbf{+0.504}$ ($237/2348$, $2.6\mathrm{e}{-23}$) & $+0.144$ / $0.660$ ($3.7\times$) & $+0.132$ / $0.697$ ($3.1\times$) \\
+\texttt{Sotorasib} (cov; $2774, 39$) & $0.525$ ($3.2\times$) & $\mathbf{0.628}$ ($3.8\times$) & $0.550$ ($2.2\times$) & $-0.040$ ($171/2341$, $0.59$, ns) & $-0.022$ / $0.432$ ($0.9\times$) & $-0.000$ / $0.697$ ($2.7\times$) \\
+\texttt{Adagrasib} (cov; $2749, 30$) & $0.493$ ($4.2\times$) & $\mathbf{0.607}$ ($4.8\times$) & $0.552$ ($2.0\times$) & $+0.030$ ($209/2285$, $0.45$, ns) & $-0.001$ / $0.373$ ($0.8\times$) & $+0.059$ / $0.807$ ($4.2\times$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{Cross-paper symbol reconciliation between Layer~1 (microscopic sequence/crystal/codon paper on \texttt{feat/prl-submission-v3}) and Layer~2 (this open-system control Letter on \texttt{feat/universal-escape-physics}), eliminating all notation collisions.}
+\label{tab:s_symbols}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Symbol & Layer~1 (Microscopic / Codon Paper) & Layer~2 (This Open-System Letter) & Reconciliation Status \\
+\midrule
+$c$ & Drug concentration ($500\,\mathrm{nM}$) & Drug concentration ($c\ge 0$) & \textbf{Unified} (replaced legacy $D$) \\
+$D$ & Drug modality index ($D\in\{\mathrm{OFF},\mathrm{ON}\}$) & Reserved for $D_{\max}$, $\mathrm{DC}_{50}$, $K_D$ only & \textbf{Disjoint} \\
+$\gamma$ & Basal turnover $\gamma_{\mathrm{turn}}=\ln 2/t_{1/2}$ & Basal turnover $\gamma=\ln 2/t_{1/2}>0$ & \textbf{Identical} \\
+$\mathrm{Da}_{\mathrm{cov}}$, $\mathrm{Da}_{\mathrm{deg}}$ & Covalent $\mathrm{Da}_0=k_{\mathrm{inact},0}/\gamma_{\mathrm{turn}}$, $\mathrm{Da}(m)$ & $\mathrm{Da}_{\mathrm{cov}}=k_{\mathrm{inact}}/\gamma$, $\mathrm{Da}_{\mathrm{deg}}=k_{\mathrm{deg}}^{\max}/\gamma$ & \textbf{Explicitly subscripted} \\
+$\alpha_{\mathrm{PPI}}$, $\alpha_{\mathrm{tern}}$ & Solvent PPI attenuation ($\alpha_{\mathrm{PPI}}=0.38$), TIL Hill $\alpha$ & PROTAC ternary cooperativity $\alpha_{\mathrm{tern}}$ & \textbf{Explicitly subscripted} \\
+$u(t)$ & Finite-$c$ ON active pool $u(\tau;m)$ ($1-\theta\to 0$ as $c\to\infty$) & Saturating OFF flow $u(t)\to\mathcal{H}^{\mathrm{ss}}$ ($k_-=0\Rightarrow p_O$) & \textbf{Consistent} (ON Thm.~3 vs.\ OFF Thm.~2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+% =============================================================================
+\section{Supplementary Cross-Class Observable Audit and Linear 2-Sink \texttt{SMARCA4-HiBiT} Analysis}
+\label{sec:s_multiclass}
+% =============================================================================
+
+We audit six additional primary Open-Access \emph{Nature}-family datasets~\cite{Spiteri2026,Hughes2025,Asem2026,Nayak2024,Mathieson2018,Rhee2026} via {\footnotesize\texttt{universal\us theory/src/\allowbreak multiclass\us breadth\us audit.py}} (Figs.~\ref{fig:s_smarca4}--\ref{fig:s_multiclass}, Tables~\ref{tab:s_smarca4_2sink}--\ref{tab:s_bcl_gpcr_t12}). Rather than treating these diverse assays as equivalent validations of one theorem, Table~\ref{tab:s_7superfamilies} records strictly for each system what observable was actually measured and whether the experiment enters or exits the premises of Theorems~1--8: only \texttt{SMARCA4-HiBiT} (Fig.~\ref{fig:s_smarca4}, Table~\ref{tab:s_smarca4_2sink}) directly tests the finite-rate single-pool $2$-sink identity $u_{\mathrm{res}}$ against Bliss on linear target abundance (subject to the $24\,\mathrm{h}$ kinetic caveat \textbf{B2} and the top-dose $H_s>0$ caveat noted below), whereas \texttt{BRD9}, \texttt{p300}/\texttt{CBP} (where \texttt{H3K27Ac} is a downstream histone modification mark, not target abundance $\mathbf{a}^\top\mathbf{x}$), \texttt{BCL-2}/\texttt{BCL-xL}, and GPCR GTACs (Fig.~\ref{fig:s_multiclass}) probe specific exterior boundaries (\textbf{B1}, \textbf{B3}, \textbf{B4}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figures/fig3_linear_2sink_resolvent.pdf}
+  \caption{\textbf{Single-pool $2$-sink linear resolvent audit on endogenous \texttt{SMARCA4-HiBiT}}~\cite{Spiteri2026} ($24\,\mathrm{h}$, two dual-E3 dilution curves, \texttt{DCAF16}+\texttt{FBXO22}, $n=6$ biological replicates per genotype across \texttt{WT}, \texttt{FBXO22-KO} [$u_1$], \texttt{DCAF16-KO} [$u_2$], and \texttt{DKO}; bars show propagated genotype SEs). On active doses ($\Delta_{12}>10\%$, $n=11$), the single-pool harmonic law $u_{\mathrm{res}}=(u_1^{-1}+u_2^{-1}-1)^{-1}$ tracks WT survival closer than Bliss $u_1 u_2$ (descriptive MAE $0.015$ vs.\ $0.044$, RMSE $0.018$ vs.\ $0.056$; closer on $9/11$ non-independent titration doses). Two caveats delimit this comparison: at $1\,\mu\mathrm{M}$ \texttt{Cpd~2} ($\lambda=0.070\,\mathrm{h}^{-1}$), the $24\,\mathrm{h}$ endpoint spans $\sim 2.4$ treated decay half-lives while untreated primary-cell basal turnover is $64\text{--}139\,\mathrm{h}$~\cite{Mathieson2018} (\textbf{B2}); and at \texttt{Cpd~2} $10\,\mu\mathrm{M}$, WT survival ($0.075\pm 0.005$) does not fall below the stronger single arm ($u_2=0.069\pm 0.004$), precluding confirmation of $H_s>0$. Inset: \texttt{Cpd~1} $0.2\,\mu\mathrm{M}$.}
+  \label{fig:s_smarca4}
+\end{figure}
+
+\begin{table}[ht]
+\caption{\textbf{Direct linear $2$-sink audit on endogenous \texttt{SMARCA4-HiBiT}} (Spiteri~\emph{et al.}, \emph{Nat.\ Chem.\ Biol.}\ 2026~\cite{Spiteri2026}, Figs.~1f and~4f; $24\,\mathrm{h}$ endpoint, $n=6$ biological replicates per genotype across $18$ doses in two correlated dilution series). Single-sink survivals $u_1$ (\texttt{FBXO22-KO}, \texttt{DCAF16} sink only), $u_2$ (\texttt{DCAF16-KO}, \texttt{FBXO22} sink only), and dual-sink WT $u_{12}$ are normalized to same-dose \texttt{DKO} ($0$ sinks); all SEs propagate independent replicate variance from all four genotypes (including shared \texttt{DKO} denominator covariance for $\delta=u_{12}-u_{\mathrm{res}}$). Low doses near $1$ inflate global $R^2$ where all models coincide; active doses ($\Delta_{12}>10\%$, $n=11$) are compared descriptively without treating correlated dilution doses as independent trials. At \texttt{Cpd~2} $10\,\mu\mathrm{M}$ ($\dagger$), the WT point estimate ($0.075\pm 0.005$) does \emph{not} fall below the stronger single arm ($u_2=0.069\pm 0.004$, as required by $u_{12}(H_s)<\min(u_1,u_2)$), so these data do \emph{not} confirm $H_s>0$; moreover, at $1\,\mu\mathrm{M}$ \texttt{Cpd~2} ($\lambda=0.070\,\mathrm{h}^{-1}$) the $24\,\mathrm{h}$ endpoint spans $\sim 2.4$ treated decay half-lives, while untreated primary-cell basal turnover is $64\text{--}139\,\mathrm{h}$ (\textbf{B2}).}
+\label{tab:s_smarca4_2sink}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Cpd & Dose ($\mu\mathrm{M}$) & $u_1$ (\texttt{DCAF16}) & $u_2$ (\texttt{FBXO22}) & WT $u_{12}\pm\mathrm{SE}$ & $u_{\mathrm{res}}\pm\mathrm{SE}$ & Bliss $u_1 u_2$ & $\delta=u_{12}-u_{\mathrm{res}}$ & $\Sigma\pm\mathrm{SE}$ \\
+\midrule
+\texttt{Cpd 1} & $\mathbf{1.0}$ & $0.225\pm 0.004$ & $0.332\pm 0.021$ & $0.168\pm 0.005$ & $0.155\pm 0.005$ & $0.075$ & $+0.013\pm 0.006$ & $-0.611\pm 0.022$ \\
+\texttt{Cpd 1} & $\mathbf{0.2}$ & $0.209\pm 0.006$ & $0.297\pm 0.021$ & $0.161\pm 0.005$ & $0.140\pm 0.006$ & $0.062$ & $+0.021\pm 0.006$ & $-0.655\pm 0.022$ \\
+\texttt{Cpd 1} & $\mathbf{0.04}$ & $0.238\pm 0.007$ & $0.361\pm 0.023$ & $0.184\pm 0.006$ & $0.167\pm 0.007$ & $0.086$ & $+0.016\pm 0.006$ & $-0.585\pm 0.024$ \\
+\texttt{Cpd 1} & $0.008$ & $0.375\pm 0.032$ & $0.669\pm 0.022$ & $0.299\pm 0.017$ & $0.316\pm 0.024$ & $0.251$ & $-0.017\pm 0.027$ & $-0.256\pm 0.041$ \\
+\texttt{Cpd 1} & $0.0016$ & $0.687\pm 0.024$ & $0.908\pm 0.031$ & $0.623\pm 0.021$ & $0.642\pm 0.031$ & $0.624$ & $-0.019\pm 0.027$ & $-0.028\pm 0.040$ \\
+\texttt{Cpd 1} & $3.2\times 10^{-4}$ & $0.824\pm 0.025$ & $0.964\pm 0.036$ & $0.822\pm 0.036$ & $0.800\pm 0.044$ & $0.794$ & $+0.022\pm 0.038$ & $-0.034\pm 0.047$ \\
+\texttt{Cpd 1} & $6.4\times 10^{-5}$ & $0.884\pm 0.034$ & $0.989\pm 0.036$ & $0.910\pm 0.033$ & $0.875\pm 0.058$ & $0.874$ & $+0.035\pm 0.037$ & $-0.037\pm 0.043$ \\
+\texttt{Cpd 1} & $1.3\times 10^{-5}$ & $0.908\pm 0.024$ & $0.988\pm 0.031$ & $0.918\pm 0.025$ & $0.898\pm 0.045$ & $0.897$ & $+0.020\pm 0.030$ & $-0.022\pm 0.035$ \\
+\texttt{Cpd 1} & $2.6\times 10^{-6}$ & $0.931\pm 0.022$ & $0.951\pm 0.018$ & $0.913\pm 0.015$ & $0.889\pm 0.030$ & $0.886$ & $+0.024\pm 0.024$ & $-0.030\pm 0.027$ \\
+\midrule
+\texttt{Cpd 2} & $\mathbf{10.0}^\dagger$ & $0.405\pm 0.016$ & $\mathbf{0.069\pm 0.004}$ & $\mathbf{0.075\pm 0.005}$ & $0.062\pm 0.003$ & $0.028$ & $+0.013\pm 0.005$ & $-0.602\pm 0.017$ \\
+\texttt{Cpd 2} & $2.5$ & $0.708\pm 0.025$ & $0.070\pm 0.004$ & $0.069\pm 0.003$ & $0.068\pm 0.004$ & $0.050$ & $+0.001\pm 0.003$ & $-0.291\pm 0.025$ \\
+\texttt{Cpd 2} & $0.625$ & $0.895\pm 0.028$ & $0.096\pm 0.005$ & $0.094\pm 0.004$ & $0.095\pm 0.006$ & $0.086$ & $-0.001\pm 0.005$ & $-0.103\pm 0.028$ \\
+\texttt{Cpd 2} & $0.156$ & $0.940\pm 0.033$ & $0.272\pm 0.021$ & $0.252\pm 0.032$ & $0.267\pm 0.022$ & $0.256$ & $-0.016\pm 0.037$ & $-0.040\pm 0.050$ \\
+\texttt{Cpd 2} & $0.039$ & $1.021\pm 0.029$ & $0.801\pm 0.036$ & $0.784\pm 0.040$ & $0.814\pm 0.047$ & $0.818$ & $-0.031\pm 0.053$ & $+0.038\pm 0.057$ \\
+\texttt{Cpd 2} & $9.8\times 10^{-3}$ & $1.020\pm 0.033$ & $0.981\pm 0.033$ & $0.949\pm 0.026$ & $1.000\pm 0.060$ & $1.000$ & $-0.051\pm 0.040$ & $+0.052\pm 0.040$ \\
+\texttt{Cpd 2} & $2.4\times 10^{-3}$ & $0.978\pm 0.043$ & $0.972\pm 0.040$ & $1.001\pm 0.039$ & $0.952\pm 0.074$ & $0.951$ & $+0.050\pm 0.044$ & $-0.051\pm 0.048$ \\
+\texttt{Cpd 2} & $6.1\times 10^{-4}$ & $0.979\pm 0.024$ & $0.994\pm 0.024$ & $0.970\pm 0.021$ & $0.973\pm 0.044$ & $0.973$ & $-0.003\pm 0.027$ & $+0.003\pm 0.028$ \\
+\texttt{Cpd 2} & $1.5\times 10^{-4}$ & $0.990\pm 0.027$ & $0.992\pm 0.027$ & $0.973\pm 0.026$ & $0.983\pm 0.051$ & $0.983$ & $-0.010\pm 0.031$ & $+0.010\pm 0.032$ \\
+\midrule
+\multicolumn{9}{@{}p{0.96\textwidth}@{}}{\textbf{Active doses ($\Delta_{12}>10\%$, $n=11$ across 2 dilution curves, descriptive):} Single-pool $u_{\mathrm{res}}$ $\mathrm{MAE}=\mathbf{0.0154}$ ($\mathrm{RMSE}=0.0175$) vs.\ Bliss $\mathrm{MAE}=0.0436$ ($\mathrm{RMSE}=0.0564$); $u_{\mathrm{res}}$ is closer on $9/11$ active doses (no independent-trial $p$-value claimed). \textbf{All $18$ doses:} $u_{\mathrm{res}}$ $\mathrm{RMSE}=0.0244$ ($\mathrm{MAE}=0.0201$) vs.\ Bliss $\mathrm{RMSE}=0.0487$ ($\mathrm{MAE}=0.0376$). \textbf{Kinetics (\textbf{B2}):} Fig.~4g (\texttt{Cpd~2} $1\,\mu\mathrm{M}$) WT $\lambda=0.070\,\mathrm{h}^{-1}$ ($\sim 2.4\,t_{1/2,\mathrm{eff}}$ in $24\,\mathrm{h}$), $H=0.082$; Fig.~1g (\texttt{Cpd~1}) \texttt{FBXO22-KO} $\lambda=0.066\,\mathrm{h}^{-1}$ ($\sim 2.3\,t_{1/2,\mathrm{eff}}$ in $24\,\mathrm{h}$); Fig.~5b ($10\,\mu\mathrm{M}$) \texttt{DKO} $1.29\to$\texttt{DCAF16-WT} $0.782\to$\texttt{L59W} $0.266\to$\texttt{WT} $0.076$.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[ht]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/figs2_multiclass_breadth.pdf}
+  \caption{\textbf{Supplementary cross-class boundary and observable audit across \texttt{BRD9}, \texttt{p300}/\texttt{CBP}, \texttt{BCL-2}, and GPCR GTACs (100\% primary Open-Access Source Data).}
+  (a)~ncBAF \texttt{BRD9} under reversible-covalent \texttt{DCAF16} glue \texttt{AMPTX-1} (Hughes~\emph{et al.}~\cite{Hughes2025}): $6\,\mathrm{h}$ \texttt{HiBiT} ($n=4$) reaches a $10.8\%$ nadir at $100\,\mathrm{nM}$ before a $+4.9\,\mathrm{pp}$ Hook rebound to $15.8\%$ at $1000\,\mathrm{nM}$ (\textbf{B4}), rescued by \texttt{MLN4924} ($94.9\%$) or \texttt{BTZ} ($105.1\%$); in MCF-7 cells ($100\,\mathrm{nM}$), \texttt{DCAF16-KO} deletes the sink (\texttt{WT} $24.4\%\to 87.1\%$).
+  (b)~HAT paralogs \texttt{p300}/\texttt{CBP} (Asem~\emph{et al.}~\cite{Asem2026}): \texttt{p300}-selective \texttt{Degrader~27} drives \texttt{p300} to $9.6\%$ at $0.37\,\mu\mathrm{M}$ with a $+36.8\,\mathrm{pp}$ Hook rebound at $10\,\mu\mathrm{M}$ (\textbf{B4}) while sparing \texttt{CBP} ($67.2\%$); downstream \texttt{H3K27Ac} (a histone modification mark, not target abundance $\mathbf{a}^\top\mathbf{x}$) stalls at $28.3\%$ under \texttt{Degrader~25} (\textbf{B3}), whereas dual \texttt{Degrader~28} depletes both \texttt{p300} ($4.7\%$) and \texttt{CBP} ($10.2\%$).
+  (c)~Live-cell $0\text{--}8\,\mathrm{h}$ HEK293T \texttt{HiBiT} kinetics of \texttt{BCL-2} under VHL PROTACs \texttt{WH244}/\texttt{753b} (Nayak~\emph{et al.}~\cite{Nayak2024}): single-exponential fits across three active traces ($R^2=0.783\text{--}0.992$) yield $\lambda\mathcal{H}^{\mathrm{ss}}=0.1316\pm 0.0027\,\mathrm{h}^{-1}$ ($t_{1/2,\mathrm{eff}}=5.27\,\mathrm{h}$), $30\times$ faster than primary human B-cell endogenous \texttt{BCL2} ($156.7\,\mathrm{h}$~\cite{Mathieson2018}), illustrating \textbf{B1} cell-context turnover divergence rather than physiological validation of Theorem~2. Inset: 7-TM GPCR antibody trafficking degraders GTACs (Rhee~\emph{et al.}~\cite{Rhee2026}): $31/31$ constructs leave nonzero surface residuals (incomplete depletion only; does not test the vertex-cut iff condition), while \texttt{RXFP1} \texttt{\#18} ($94\%$ surface depletion, $3.8\%$ \texttt{cAMP} block) vs.\ \texttt{\#16} ($26\%$ depletion, $94\%$ \texttt{cAMP} block) directly expose \textbf{B4} trafficking/signaling decoupling.}
+  \label{fig:s_multiclass}
+\end{figure*}
+
+\begin{table}[ht]
+\caption{\textbf{Supplementary cross-class observable and theorem-premise audit.} Each row states strictly what quantity was measured and whether it enters or exits the premises of Theorems~1--8, avoiding conflating heterogeneous assays into a single verification claim.}
+\label{tab:s_7superfamilies}
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.15\textwidth}
+  >{\raggedright\arraybackslash}p{0.08\textwidth}
+  >{\raggedright\arraybackslash}p{0.14\textwidth}
+  >{\raggedright\arraybackslash}p{0.20\textwidth}
+  >{\raggedright\arraybackslash}p{0.37\textwidth}@{}}
+\toprule
+Protein Class & OA Ref. & Modality & Actual Quantity Measured & Premise Match / Boundary Diagnosis \\
+\midrule
+1. Small GTPases (\texttt{KRAS}) & \cite{Kim2023,Lito2024,Kohsaka2025,Aronchik2026} & OFF, covalent, ON glues & $2\,\mathrm{h}$ active GTP (linear) vs.\ \texttt{p-ERK} \& $3\text{--}5\,\mathrm{d}$ viability (nonlinear) & Matches Thms.~1, 3, 6 on cellular GTP ($k_-,k_+$ cut/rate shifts); hits \textbf{B1} ($8\text{--}159\times$), \textbf{B3} (\texttt{HRAS/NRAS}), \textbf{B4} (\texttt{RMC-7977}), \textbf{B5}, \textbf{B6}. \\
+2. Kinases (\texttt{BTK}, $37$-kinome) & \cite{Feng2023,Zorba2018,Du2026} & Inhibitors + PROTACs & Proteomic target abundance (linear) vs.\ \texttt{pCDK1} \& ENU clone share (nonlinear) & Matches $\mathbf{E}_{\mathrm{mach}}$ shift (\texttt{Ramos}$\to$\texttt{THP-1}) \& cut opening; hits \textbf{B1} ($\rho=-0.081$), \textbf{B2}, \textbf{B3} (\texttt{WEE1} $31.2\%$ OLS), \textbf{B6}. \\
+3. Bromodomains (\texttt{BRD2/3/4}) & \cite{Du2026,Riching2018} & VHL/CRBN PROTACs & $5\,\mathrm{h}$ proteomics \& live \texttt{HiBiT} (linear target abundance) & Short $5\,\mathrm{h}$ exposure vs.\ $21\text{--}52\,\mathrm{h}$ basal $t_{1/2}$ probes \textbf{B2} finite-time transient and \textbf{B1} cellular kinetics. \\
+4. SWI/SNF (\texttt{SMARCA4}) & \cite{Spiteri2026,Mathieson2018} & Dual-E3 glues (\texttt{DCAF16}+\texttt{FBXO22}) & $24\,\mathrm{h}$ endogenous \texttt{SMARCA4-HiBiT} (linear $\mathbf{a}^\top\mathbf{x}$) across 4 genotypes & \textbf{Meets single-pool $u_{\mathrm{res}}$ premise} on active doses (MAE $0.015$ vs.\ Bliss $0.044$); $24\,\mathrm{h}$ ($\sim 2.4$ treated decay half-lives at $1\,\mu\mathrm{M}$ \texttt{Cpd~2}; untreated basal $t_{1/2}=64\text{--}139\,\mathrm{h}$) retains \textbf{B2}, and \texttt{Cpd~2} $10\,\mu\mathrm{M}$ point estimates (WT $0.075\pm 0.005$ vs.\ $u_2=0.069\pm 0.004$) preclude $H_s>0$ confirmation. \\
+5. ncBAF (\texttt{BRD9}) & \cite{Hughes2025} & Rev.-cov.\ \texttt{DCAF16} glue \texttt{AMPTX-1} & $6\,\mathrm{h}$ endpoint \& $24\,\mathrm{h}$ live \texttt{BRD9-HiBiT} (linear target abundance) & Verifies $\mathbf{E}_{\mathrm{mach}}$ sink deletion (\texttt{DCAF16-KO}, \texttt{MLN4924}, \texttt{BTZ}); nonmonotonic $+4.9\,\mathrm{pp}$ Hook rebound exits fixed-$\mathbf{W}$ monotone sink into \textbf{B4}. \\
+6. HATs (\texttt{p300}/\texttt{CBP}) & \cite{Asem2026} & Selective vs.\ dual PROTACs & \texttt{p300}/\texttt{CBP-HiBiT} (linear) vs.\ \textbf{\texttt{H3K27Ac} (histone mark, NOT $\mathbf{a}^\top\mathbf{x}$)} & Selective \texttt{Deg 27} exits monotone sink via $+36.8\,\mathrm{pp}$ Hook (\textbf{B4}) and $13\times$ Ub selectivity (\textbf{B1}); downstream \texttt{H3K27Ac} $27\text{--}28\%$ floor reflects spared paralog \texttt{CBP} (\textbf{B3}, not linear $\mathbf{a}^\top\mathbf{x}$). \\
+7. Mitochondrial (\texttt{BCL-2}/\texttt{BCL-xL}) & \cite{Nayak2024,Mathieson2018} & VHL PROTACs (\texttt{WH244}, \texttt{753b}) & $0\text{--}8\,\mathrm{h}$ live HEK293T \texttt{HiBiT} (linear) vs.\ primary human SILAC $t_{1/2}$ & 3 HEK293T \texttt{BCL-2} fits ($R^2=0.783\text{--}0.992$) infer $t_{1/2,\mathrm{eff}}=5.27\,\mathrm{h}$---$30\times$ faster than primary B-cell \texttt{BCL2} ($156.7\,\mathrm{h}$), illustrating \textbf{B1} cell-context turnover divergence (not physiological Thm.~2 confirmation); \texttt{BCL-xL} $100\,\mathrm{nM}$ plateaus at $28\text{--}33\%$ (subpool/\textbf{B4}). \\
+8. 7-TM GPCRs (\texttt{AT1R}/\texttt{RXFP1}/\texttt{CCR6}) & \cite{Rhee2026} & Antibody GTACs ($n=31$ active) & Cell-surface receptor level vs.\ downstream \texttt{cAMP}/\texttt{NFAT} (nonlinear) & $31/31$ nonzero surface residuals show incomplete depletion only---\textbf{does not test vertex-cut iff}; \texttt{RXFP1} \texttt{\#18} vs.\ \texttt{\#16} exits fixed-$\mathbf{W}$ into \textbf{B4} trafficking/signaling decoupling. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{\textbf{Quantitative summary of supplementary datasets: HEK293T \texttt{BCL-2}/\texttt{BCL-xL} kinetics vs.\ primary-cell $t_{1/2}$, \texttt{BRD9}, \texttt{p300}/\texttt{CBP}, and 31 GPCR GTACs} (Nayak~\emph{et al.}~\cite{Nayak2024}, Mathieson~\emph{et al.}~\cite{Mathieson2018}, Hughes~\emph{et al.}~\cite{Hughes2025}, Asem~\emph{et al.}~\cite{Asem2026}, Rhee~\emph{et al.}~\cite{Rhee2026}).}
+\label{tab:s_bcl_gpcr_t12}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.24\textwidth}
+  >{\raggedright\arraybackslash}p{0.15\textwidth}
+  >{\raggedright\arraybackslash}p{0.24\textwidth}
+  >{\raggedright\arraybackslash}p{0.33\textwidth}@{}}
+\toprule
+\multicolumn{4}{@{}l@{}}{\textbf{A. HEK293T \texttt{BCL-2}/\texttt{BCL-xL} Live-Cell Fits~\cite{Nayak2024} vs.\ Primary Human Cell Endogenous $t_{1/2}$~\cite{Mathieson2018} (\textbf{B1} Context Divergence)}} \\
+\midrule
+Perturbation ($0\text{--}8\,\mathrm{h}$ live \texttt{HiBiT}) & $\mathcal{H}^{\mathrm{ss}}$ & $\lambda$ ($\mathrm{h}^{-1}$) & $\lambda\mathcal{H}^{\mathrm{ss}}$ ($t_{1/2,\mathrm{eff}}$) / Fit Quality \& Context \\
+\midrule
+\texttt{BCL-2} \texttt{WH244} $100\,\mathrm{nM}$ & $0.378$ & $0.340$ & $0.1287\,\mathrm{h}^{-1}$ ($5.39\,\mathrm{h}$; $R^2=0.992$) \\
+\texttt{BCL-2} \texttt{WH244} $10\,\mathrm{nM}$ & $0.635$ & $0.208$ & $0.1319\,\mathrm{h}^{-1}$ ($5.25\,\mathrm{h}$; noisy $R^2=0.783$) \\
+\texttt{BCL-2} \texttt{753b} $100\,\mathrm{nM}$ & $0.520$ & $0.258$ & $0.1341\,\mathrm{h}^{-1}$ ($5.17\,\mathrm{h}$; $R^2=0.869$) \\
+\texttt{BCL-2} 293T $3$-trace summary & --- & --- & $0.1316\pm 0.0027\,\mathrm{h}^{-1}$ ($5.27\,\mathrm{h}$; $30\times$ faster than primary B-cell: \textbf{B1}) \\
+\texttt{BCL-xL} \texttt{WH244}/\texttt{753b} $10\,\mathrm{nM}$ & $0.20\text{--}0.21$ & $0.10\text{--}0.19$ & $0.021\text{--}0.037\,\mathrm{h}^{-1}$ ($18.6\text{--}33.0\,\mathrm{h}$; $R^2=0.82\text{--}0.87$) \\
+\texttt{BCL-xL} \texttt{WH244}/\texttt{753b} $100\,\mathrm{nM}$ & $0.28\text{--}0.33$ & $0.76\text{--}1.18$ & $0.25\text{--}0.33\,\mathrm{h}^{-1}$ ($2.1\text{--}2.8\,\mathrm{h}$; rapid plateau, subpool/\textbf{B4}) \\
+Primary human $t_{1/2}$~\cite{Mathieson2018} (\textbf{B1}) & \multicolumn{3}{@{}p{0.72\textwidth}@{}}{\texttt{BCL2} B-cells $156.7\,\mathrm{h}$, Mono $106.5\,\mathrm{h}$; \texttt{BCL2L1} B $19.4\text{--}22.7\,\mathrm{h}$; \texttt{SMARCA4} B/NK $63.5\text{--}138.7\,\mathrm{h}$} \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{B. \texttt{BRD9}~\cite{Hughes2025}, HAT \texttt{p300}/\texttt{CBP}~\cite{Asem2026}, and 31-Construct GPCR GTAC Summary~\cite{Rhee2026}}} \\
+\midrule
+System / Assay & Residual / Nadir & Cut Deletion / Parallel Control & Boundary / Scope Note \\
+\midrule
+\texttt{BRD9} \texttt{AMPTX-1} $6\,\mathrm{h}$ ($n=4$) & $10.8\%\to 15.8\%$ & \texttt{MLN4924} $94.9\%$, \texttt{BTZ} $105.1\%$, POI $58.6\%$ & \textbf{B4} Hook ($+4.9\,\mathrm{pp}$) \\
+\texttt{BRD9} MCF-7 $100\,\mathrm{nM}$ ($n=4$) & \texttt{WT} $24.4\%$ & \texttt{DCAF16-KO} $87.1\%$ ($24\,\mathrm{h}$ $14.4\to 28.1\%$) & $\mathbf{E}_{\mathrm{mach}}$ sink deletion \\
+\texttt{p300} \texttt{Deg 27} (\texttt{p300}-sel.) & $9.6\%\to 46.4\%$ & \texttt{CBP} $67.2\%$, \texttt{BRD4} $96.8\%$ ($13\times$ Ub sel.) & \textbf{B4} Hook ($+36.8\,\mathrm{pp}$) / \textbf{B1} \\
+\texttt{H3K27Ac} mark (\texttt{Deg 25/26}) & $28.3\% / 26.7\%$ & Dual \texttt{Deg 28}: \texttt{p300} $4.7\%$, \texttt{CBP} $10.2\%$ & Histone mark (not $\mathbf{a}^\top\mathbf{x}$); \textbf{B3} \\
+\texttt{p300} \texttt{Deg 25} rescue ($10\,\mu\mathrm{M}$) & Alone $27.2\%$ & \texttt{+MG132} $129.1\%$, \texttt{+GNE-781} $127.9\%$, \texttt{+Pom} $102.3\%$ & Proteasome/CRBN control \\
+\texttt{AT1R} / \texttt{CCR6} GTACs ($n=6, 13$) & $22.9\text{--}29.2\%$ / $21.8\text{--}45.5\%$ & Medians $26.2\%$ / $25.1\%$ ($19/19$ nonzero) & Incomplete depletion (not cut iff) \\
+\texttt{RXFP1} GTACs ($n=12$) & $6.0\text{--}74.0\%$ (med.\ $49.5\%$) & \texttt{\#18} $94\%$ dep/$3.8\%$ \texttt{cAMP} vs.\ \texttt{\#16} $26\%$/$94\%$ & \textbf{B4} trafficking/signaling decoupling \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+% =============================================================================
+\section{Reproducibility and Verification Manifest}
+\label{sec:s_repro}
+% =============================================================================
+
+Every numerical metric, statistical test, vector figure, and machine-checked proof in the Letter and Supplemental Material is reproduced cleanly from a fresh clone of branch \texttt{feat/prl1-tightened-letter} (requires \texttt{python3}, \texttt{poppler-utils} [\texttt{pdftotext}], \texttt{librsvg2-bin} [\texttt{rsvg-convert}], Lean~4/Mathlib, and \TeX{} Live):
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Fetch all 23 public OA datasets} (Springer Nature CDN \& Europe PMC OA REST API \texttt{supplementaryFiles}, binary header validated): {\footnotesize\texttt{python3 universal\us theory/src/fetch\us public\us data.py}}
+  \item \textbf{KRAS 6-dataset kill-test} (exit 0): {\footnotesize\texttt{python3 universal\us theory/src/kras\us kinetic\us horizon\us audit.py}}
+  \item \textbf{BTK \& 37-kinase TPD kill-test} (exit 0): {\footnotesize\texttt{python3 universal\us theory/src/btk\us tpd\us extrapolation\us audit.py}}
+  \item \textbf{Layer~1 $\leftrightarrow$ Layer~2 Pullback audit} (exit 0): {\footnotesize\texttt{python3 universal\us theory/src/layer1\us layer2\us pullback\us audit.py}}
+  \item \textbf{Supplementary cross-class \& linear $2$-sink \texttt{SMARCA4-HiBiT} audit} (exit 0):\\
+  {\footnotesize\texttt{python3 universal\us theory/src/multiclass\us breadth\us audit.py}}
+  \item \textbf{Vector SVG/PDF figures} (Figs.~1--2 \& Figs.~S1--S5, \texttt{rsvg-convert}): {\footnotesize\texttt{python3 universal\us theory/src/generate\us manuscript\us figures.py}}
+  \item \textbf{Lean~4 proofs} (Theorems~0--8 + Corollary~6a, 0 errors/warnings/\texttt{sorryAx}):\\
+  {\footnotesize\texttt{cd lean \&\& lake env lean -DautoImplicit=false -DwarningAsError=true}\\
+  \texttt{../universal\us theory/lean/OpenSystemKineticHorizon.lean}}
+  \item \textbf{Typeset PRL \& SM PDFs}: {\footnotesize\texttt{make -C universal\us theory/manuscript all}}
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{Gadgil2005} C. Gadgil, C. H. Lee, and H. G. Othmer, Bull. Math. Biol. \textbf{67}, 901 (2005), doi:10.1016/j.bulm.2004.09.009, PMC6388624.
+\bibitem{Anderson2010} D. F. Anderson, G. Craciun, and T. G. Kurtz, Bull. Math. Biol. \textbf{72}, 1947 (2010), doi:10.1007/s11538-010-9517-4.
+\bibitem{Joseph2024} R. E. Joseph \emph{et al.}, eLife \textbf{13}, RP95488 (2024).
+\bibitem{Lito2024} A. Cuevas-Navarro \emph{et al.} (Lito Lab), Nature \textbf{637}, 224 (2025) [Epub 2024], PMC11666464.
+\bibitem{Feng2023} X. Feng \emph{et al.}, EHA Library \textbf{P1239} (2023).
+\bibitem{Zorba2018} A. Zorba \emph{et al.}, Proc. Natl. Acad. Sci. U.S.A. \textbf{115}, E7285 (2018).
+\bibitem{Wong2024} R. L. Wong \emph{et al.}, Leukemia \textbf{38}, 2274 (2024).
+\bibitem{Sievers2026} Q. L. Sievers \emph{et al.}, Cancer Discov. (2026), 10.1158/2159-8290.CD-26-0251.
+\bibitem{Du2026} W. Du, L. De Boni, B. D. Hopkins, and O. Elemento, Nat. Commun. \textbf{17}, doi:10.1038/s41467-026-75591-8 (2026).
+\bibitem{Nurix2023} Nurix Therapeutics, ACS First Disclosure of NX-5948 (2023).
+\bibitem{Kohsaka2025} S. Kohsaka \emph{et al.}, Cancer Res. Commun. \textbf{5}, Table S7 (2025), PMC12488390.
+\bibitem{Weng2024} C. Weng, A. J. Faure, A. Escobedo, and B. Lehner, Nature \textbf{626}, 643 (2024).
+\bibitem{Kim2023} D. Kim \emph{et al.}, Nature \textbf{619}, 160 (2023).
+\bibitem{Aronchik2026} I. Aronchik \emph{et al.}, Nat. Med. (2026), PMC13472880.
+\bibitem{Feng2022} S. Feng \emph{et al.}, Proc. Natl. Acad. Sci. U.S.A. \textbf{119}, e2120512119 (2022), PMC9170150.
+\bibitem{Gebregiworgis2021} T. Gebregiworgis \emph{et al.}, Nat. Commun. \textbf{12}, 6274 (2021), PMC8560773.
+\bibitem{Paulsohn2025} L. Paulsohn \emph{et al.}, Cell Death Dis. \textbf{16}, PMC12847887 (2025).
+\bibitem{Nardi2023} F. Nardi \emph{et al.}, J. Clin. Invest. \textbf{133}, e167651 (2023), PMC10425214.
+\bibitem{Lv2023} X. Lv \emph{et al.}, Science \textbf{381}, eabn4180 (2023), PMC10720158.
+\bibitem{Li2021} C. Li \emph{et al.}, Science \textbf{374}, 197 (2021).
+\bibitem{Sun2020} C. Sun \emph{et al.}, Blood \textbf{136}, 93 (2020), PMC7332900.
+\bibitem{Riching2018} K. M. Riching \emph{et al.}, ACS Chem. Biol. \textbf{13}, 2758 (2018).
+\bibitem{Munir2025} T. Munir \emph{et al.} (FLAIR), N. Engl. J. Med. \textbf{393}, 1177 (2025), doi:10.1056/NEJMoa2504341.
+\bibitem{Tam2022} C. S. Tam \emph{et al.} (CAPTIVATE), Blood \textbf{139}, 3278 (2022), PMC11022982.
+\bibitem{Niemann2023} C. U. Niemann \emph{et al.} (GLOW), Lancet Oncol. \textbf{24}, 1423 (2023); primary report A. P. Kater \emph{et al.}, NEJM Evid. \textbf{1}, EVIDoa2200006 (2022).
+\bibitem{Brown2026} J. R. Brown \emph{et al.} (BRUIN), Blood \textbf{147}, 24 (2026), PMC12824664.
+\bibitem{Schroder2024} M. Schr\"oder \emph{et al.}, Nat. Commun. \textbf{15}, 275 (2024).
+\bibitem{Spiteri2026} V. A. Spiteri \emph{et al.}, Nat. Chem. Biol. \textbf{22}, 1666 (2026), doi:10.1038/s41589-026-02224-y, PMC13612222.
+\bibitem{Hughes2025} S. J. Hughes \emph{et al.}, Nat. Commun. \textbf{16}, 8516 (2025), doi:10.1038/s41467-025-63594-w, PMC12559202.
+\bibitem{Asem2026} M. S. Asem \emph{et al.}, Nat. Commun. \textbf{17}, 6111 (2026), doi:10.1038/s41467-026-72635-x, PMC13358106.
+\bibitem{Nayak2024} D. Nayak \emph{et al.}, Nat. Commun. \textbf{15}, 2743 (2024), doi:10.1038/s41467-024-46922-4, PMC10979003.
+\bibitem{Mathieson2018} T. Mathieson \emph{et al.}, Nat. Commun. \textbf{9}, 689 (2018), doi:10.1038/s41467-018-03106-1, PMC5814408.
+\bibitem{Rhee2026} K. Rhee \emph{et al.}, Nature \textbf{659}, 816 (2026), doi:10.1038/s41586-026-11088-0, PMC13632652.
+\end{thebibliography}
+
+\end{document}

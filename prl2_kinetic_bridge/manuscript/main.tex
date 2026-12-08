@@ -1,0 +1,166 @@
+\pdfminorversion=7
+\RequirePackage{silence}
+\WarningFilter{revtex4-2}{No type size specified}
+\WarningFilter{nameref}{The definition of \label has changed}
+\documentclass[aps,prl,twocolumn,superscriptaddress]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[bookmarks=false,colorlinks=true,linkcolor=prlblue,citecolor=prlblue,urlcolor=prlblue]{hyperref}
+
+\pdfsuppresswarningpagegroup=1
+\definecolor{prlblue}{HTML}{005A9C}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{7.5pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7.5pt plus 2pt minus 2pt}
+\setlength{\bibsep}{0.15pt plus 0.15pt}
+
+\begin{document}
+
+\title{Nonautonomous Kinetic Bounds and Monotone-Invariant Mechanism Identifiability in Driven Biochemical Switches}
+
+\author{Druggable Target Formalization Working Group}
+\affiliation{Statistical Physics of Driven-Dissipative Living Control Networks}
+
+\date{November 29, 2026}
+
+\begin{abstract}
+Driven biochemical switches exposed to decaying drug protocols $c(t)\downarrow 0$ and observed solely through an unknown strictly increasing readout $Y(t)=\Phi(A(t))$ routinely display paradoxical rebound inaccessible to steady-state linear response. We derive exact $\Phi$-invariant dynamical bounds that separate independent dimers, reversible cooperative dimers, and nonequilibrium kinetic latches without fitting $\Phi$ or microscopic rate constants. Independent two-site dimers remain on the binomial manifold for arbitrary $c(t)\ge 0$, pinning every trajectory crossing half-occupancy to $\max_t Y(t)\equiv\Phi(1/2)$ regardless of $k_{\mathrm{off}}$ or washout speed. For reversible cooperative dimers, washout peaks exceed static peaks \emph{iff} $\alpha<1$, showing that dynamic overshoot alone cannot identify a latch while uniform off-rate scaling leaves peak heights invariant. For primed nonequilibrium latches with re-binding, a Lyapunov barrier bounds peaks globally by instantaneous washout $P_{\mathrm{inst}}(k_{\mathrm{off}}/k_{\mathrm{deact}})$, whereas exponential clearance enforces both the rapid-equilibrium ceiling $P_{\mathrm{QE}}(\gamma)<\gamma/e$ and a proved finite-$r$ upper bound $\gamma/(1+\gamma/\max(1,r))\to 0$ as $\gamma=k_{\mathrm{el}}/k_{\mathrm{deact}}\to 0$, quenching every latch while cooperative dimers remain pinned above $\Phi(P_{\mathrm{ss}}(\alpha))$. Auditing four RAF/MAPK and JAK2/STAT datasets separates strict falsifications, single-channel cascade breakdowns, and open experimental tests.
+\end{abstract}
+
+\maketitle
+
+\emph{Introduction.---}%
+Nonequilibrium response theory for Markov jump networks has established exact static identities, mutual linearity, and thermodynamic bounds for steady-state perturbations on fixed transition graphs~\cite{Schnakenberg1976,Seifert2012,Owen2020,Aslyamov2024a,Aslyamov2024b,Harunari2024}. On open synthesis--turnover networks with a fixed internal generator $\mathbf{W}$, continual diagonal clearance obeys monotonic suppression and confines finite-rate two-sink linear survival to the subadditive band $\max(0,u_1+u_2-1)\le u_{12}\le\min(u_1,u_2)$~\cite{PRL1Companion}. Leaving fixed $\mathbf{W}$, constant concentration, and linear observability---via drug-coupled transitions $\mathbf{W}(c(t))$ along a decaying pharmacokinetic (PK) or washout trajectory $c(t)\downarrow 0$~\cite{Ma2009,Copeland2006,Tonge2018} observed solely through an unknown, saturating, strictly increasing sensor $Y(t)=\Phi(A(t))$~\cite{Ferrell2014}---unlocks paradoxical activation and transient rebound across RAF dimers~\cite{Poulikakos2010,Hatzivassiliou2010,Heidorn2010,Desaunay2026} and Type~I JAK2 inhibitors~\cite{Andraos2012,Tvorogov2018}, rendering static pathway ODE fits structurally nonidentifiable.
+
+Here we ask what mechanistic distinctions survive when $c(t)$ decays and $\Phi$ is unknown. We derive three exact $\Phi$-invariant phase boundaries separating independent dimers, reversible cooperative dimers, and primed nonequilibrium latches---together with the equilibrium interface wall abolishing both reservoirs---and audit four public RAF and JAK2 datasets to distinguish strict falsifications from undecided cases and single-channel breakdowns (all $14$ bounds \texttt{K1a}--\texttt{K4c} are machine-checked in Lean~4~\cite{SuppMat}).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.99\textwidth]{figures/fig1_nonautonomous_phase.pdf}
+  \vspace{-8pt}
+  \caption{\textbf{Exact $\Phi$-invariant dynamical phase boundaries (\texttt{K1}--\texttt{K4}).}
+  (a)~Cooperative dimer dichotomy [Eq.~(\ref{eq:coop_dichotomy})]: under pure off-rate cooperativity ($\alpha=K_{d,1}/K_{d,2}$), instantaneous-washout peak $P_{\mathrm{wash}}(2/\alpha)$ exceeds static peak $P_{\mathrm{ss}}(\alpha)$ \emph{iff} $\alpha<1$, crossing at the independent-dimer ceiling $\Phi(1/2)$ [Eq.~(\ref{eq:sym_dimer})].
+  (b)~Instantaneous-washout height--timing locus [Eq.~(\ref{eq:peak_time})]: uniform off-rate scaling $\lambda k_{\mathrm{off}}$ moves cooperative dimers horizontally at flat peak height, whereas increasing $k_{\mathrm{off}}$ moves primed latches strictly higher and earlier inside the reciprocal logarithmic-mean bracket $[t_{\mathrm{H}},t_{\mathrm{G}}]$.
+  (c)~Monomer--dimer equilibrium [Eq.~(\ref{eq:disruptor})]: vertical wall $f=(1+K_A)/2$ globally abolishes paradoxical activation for all $x,g>0$ and collapses doubly bound dimers as $D_2\propto f^{-1}$.}
+  \label{fig:phase}
+  \vspace{-8pt}
+\end{figure*}
+
+\emph{Independent and cooperative dimers under arbitrary $c(t)$.---}%
+Consider a conserved two-site homodimer cycling among unbound ($D_0$), transactivated half-occupied ($D_1$), and doubly inhibited ($D_2$) states under arbitrary $c(t)\ge 0$:
+$\dot D_0 = -2 k_{\mathrm{on},1}c(t)D_0 + k_{\mathrm{off},1}D_1$,
+$\dot D_2 = k_{\mathrm{on},2}c(t)D_1 - 2 k_{\mathrm{off},2}D_2$, with $D_0+D_1+D_2=1$.
+When binding is non-cooperative ($k_{\mathrm{on},2}=k_{\mathrm{on},1}=k_{\mathrm{on}}$, $k_{\mathrm{off},2}=k_{\mathrm{off},1}=k_{\mathrm{off}}$), the binomial manifold $(D_0,D_1,D_2)=((1-p)^2,\,2p(1-p),\,p^2)$ is an \emph{exact} invariant solution for arbitrary $c(t)\ge 0$ whenever $\dot p = k_{\mathrm{on}}c(t)(1-p)-k_{\mathrm{off}}p$. Because $2p(1-p)\le 1/2$ with equality at $p=1/2$, any continuous trajectory crossing half-occupancy obeys, for every strictly increasing readout $\Phi$,
+\begin{equation}
+  \max_{t\ge 0} \Phi\!\bigl(D_1(t)\bigr) \equiv \max_{c\ge 0}\Phi\!\bigl(D_1^{\mathrm{ss}}(c)\bigr) \equiv \Phi(1/2).
+  \label{eq:sym_dimer}
+\end{equation}
+An independent dimer thus exhibits zero dynamic excess, zero $k_{\mathrm{off}}$ amplification, and zero washout-speed dependence (\texttt{K1}): observing two distinct peak heights on the \emph{same} readout across drugs or washout speeds strictly falsifies independent dimerization without knowing $\Phi$.
+
+Introducing cooperativity $\alpha \equiv K_{d,1}/K_{d,2} = \rho_{\mathrm{on}}/\rho_{\mathrm{off}}$ ($\rho_{\mathrm{on}}=k_{\mathrm{on},2}/k_{\mathrm{on},1}$, $\rho_{\mathrm{off}}=k_{\mathrm{off},2}/k_{\mathrm{off},1}$) yields exact static peak $P_{\mathrm{ss}}(\alpha)=(1+\sqrt{\alpha})^{-1}$ and instantaneous-washout ($c\equiv 0$ from $D_2(0)=1$) peak $P_{\mathrm{wash}}(r)=r^{1/(1-r)}$ ($P_{\mathrm{wash}}(1)=e^{-1}$), where $r=2\rho_{\mathrm{off}}$. Under pure off-rate cooperativity ($\rho_{\mathrm{on}}=1\implies r=2/\alpha$), strict convexity of $h(u)=(2u^2-1)\ln(1+1/u)-\ln(2u^2)$ on $(0,\infty)$ proves a global $\Phi$-invariant dichotomy [Fig.~\ref{fig:phase}(a)]:
+\begin{equation}
+  \Phi\!\bigl(P_{\mathrm{wash}}(2/\alpha)\bigr) \gtrless \Phi\!\bigl(P_{\mathrm{ss}}(\alpha)\bigr)
+  \;\Longleftrightarrow\; \alpha \lessgtr 1.
+  \label{eq:coop_dichotomy}
+\end{equation}
+Equation~(\ref{eq:coop_dichotomy}) is a sharp diagnostic negative result: a washout peak exceeding the maximal static response ($Y_{\mathrm{wash}}>Y_{\mathrm{ss}}$) \emph{alone} cannot prove a nonequilibrium latch, because every negatively cooperative reversible dimer ($\alpha<1$) obeys $Y_{\mathrm{wash}}>Y_{\mathrm{ss}}$. During $c\equiv 0$ washout, however, a conserved dimer lacks an independent relaxation clock: rescaling $(k_{\mathrm{off},1},k_{\mathrm{off},2})\mapsto\lambda(k_{\mathrm{off},1},k_{\mathrm{off},2})$ ($\lambda>0$) merely maps $t\mapsto t/\lambda$, shifting timing while keeping $\Phi(P_{\mathrm{wash}})$ strictly flat [Fig.~\ref{fig:phase}(b), \texttt{K2c}].
+
+\emph{Nonequilibrium latches: re-binding barrier, fixed-$K_d$ saturation, and exact quenching.---}%
+Suppose instead that drug binding stabilizes a slow-relaxing primed pool $L_B$ (e.g., RAS-recruited/CRAF-pS338-primed RAF complexes~\cite{Desaunay2026} or phosphatase-shielded phosphorylated JAK2~\cite{Tvorogov2018}). Along arbitrary $c(t)\ge 0$, dissociation ($k_{\mathrm{off}}$) exposes active latch $L_A$, which either re-binds drug ($k_{\mathrm{on}}c(t)$) or deactivates irreversibly ($k_{\mathrm{deact}}$):
+\begin{align*}
+  \dot L_B &= -k_{\mathrm{off}}L_B + k_{\mathrm{on}}c(t)L_A,\\
+  \dot L_A &= k_{\mathrm{off}}L_B - \bigl[k_{\mathrm{deact}}+k_{\mathrm{on}}c(t)\bigr]L_A,
+\end{align*}
+from $(L_B(0),L_A(0))=(1,0)$, with $r\equiv k_{\mathrm{off}}/k_{\mathrm{deact}}$ and $u(t)\equiv k_{\mathrm{on}}c(t)/k_{\mathrm{off}}=c(t)/K_d$. Under constant high $c$, re-binding suppresses $L_A$ toward $(1+u)^{-1}$; under instantaneous washout ($c\equiv 0$), the Bateman peak $P_{\mathrm{inst}}(r)\equiv P_{\mathrm{wash}}(r)$ increases strictly with $r$, separating primed latches from $\lambda$-invariant dimers.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.99\textwidth]{figures/fig2_rebinding_taper_bounds.pdf}
+  \vspace{-8pt}
+  \caption{\textbf{Re-binding barrier, fixed-$K_d$ saturation, and proved slow-taper quenching (\texttt{K3b,c,e}).}
+  (a)~Phase plane $(L_B,L_A)$ at $r=4$: trajectories under arbitrary $c(t)\ge 0$ (exponential, pulsed, or slow-taper) stay strictly beneath the Lyapunov barrier $g_r(L_B)\le P_{\mathrm{inst}}(r)$.
+  (b)~Co-scaling $(k_{\mathrm{off}},k_{\mathrm{on}})$ up at fixed $K_d$ under exponential clearance ($u_0=200$): latches saturate at the $\gamma$-limited rapid-equilibrium peak $P_{\mathrm{QE}}(\gamma)$ (rather than tracking $P_{\mathrm{inst}}(r)$), independent dimers stay flat at $1/2$, and negatively cooperative dimers ($\alpha=0.25$) \emph{drop} from $P_{\mathrm{wash}}(2/\alpha)$ down to $P_{\mathrm{ss}}(\alpha)$.
+  (c)~Slow-taper protocol separator vs $\gamma=k_{\mathrm{el}}/k_{\mathrm{deact}}$: both the proved finite-$r$ upper bound (approaching $\gamma$ at large $r$) and the tighter rapid-equilibrium limit ($P_{\mathrm{QE}}<\gamma/e$) vanish as $\gamma\to 0$, whereas cooperative dimers remain pinned above $P_{\mathrm{ss}}(\alpha)>0$.}
+  \label{fig:rebinding}
+  \vspace{-8pt}
+\end{figure*}
+
+Three exact nonautonomous bounds govern arbitrary clearance [Fig.~\ref{fig:rebinding}]. First, for $g_r(x)=\frac{r}{r-1}(x^{1/r}-x)$ ($g_1(x)=-x\ln x$), differentiating $V(t)=e^{k_{\mathrm{deact}}t}[L_A(t)-g_r(L_B(t))]$ gives $\dot V=-e^{k_{\mathrm{deact}}t}k_{\mathrm{on}}c(t)L_A(t)\,\frac{L_B^{1/r-1}-1}{r-1}\le 0$ for all $c(t)\ge 0$, proving $L_A(t)\le g_r(L_B(t))\le P_{\mathrm{inst}}(r)$ globally [Fig.~\ref{fig:rebinding}(a)]: \emph{re-binding can never lift the peak above instantaneous washout}, while longer pre-incubation monotonically fills the primed pool $1-e^{-k_{\mathrm{latch}}\tau_{\mathrm{inc}}}$. Second, under exponential clearance $u(t)=u_0 e^{-k_{\mathrm{el}}t}$ ($\gamma\equiv k_{\mathrm{el}}/k_{\mathrm{deact}}$), the rapid-equilibrium limit ($k_{\mathrm{off}},k_{\mathrm{on}}\to\infty$ at fixed $K_d$) integrates explicitly to $L_A^{\mathrm{QE}}(t)=(1-\theta)(\theta/\theta_0)^{1/\gamma}$ ($\theta=u/(1+u)$), whose exact peak $(1+u_0^{-1})^{1/\gamma}P_{\mathrm{QE}}(\gamma)$ obeys $P_{\mathrm{QE}}(\gamma)=\gamma(1+\gamma)^{-(1+1/\gamma)}<\gamma/e$ and increases strictly in $\gamma$. Third, eliminating rapid equilibrium altogether, any finite-$r$ solution with $u_0\ge 1/\gamma$ satisfies $L_A(t)\le(L_B+L_A)/(1+u(t))$ on $[0,t_1]$ ($u(t_1)=1/\gamma$) and is dominated on $[t_1,\infty)$ by the 2D Kamke supersolution $(\bar L_B,\bar L_A)=((u+1/r)C,\,C)$~\cite{SuppMat}, yielding for \emph{every} finite $r,\gamma>0$ (\texttt{K3c/e}):
+\begin{equation}
+  \begin{aligned}
+    \max_{t\ge 0} L_A(t) &\le \min\!\left\{P_{\mathrm{inst}}(r),\;\frac{\gamma}{1+\gamma/\max(1,r)}\right\} < \gamma,\\
+    P_{\mathrm{QE}}(\gamma) &= \frac{\gamma}{(1+\gamma)^{1+1/\gamma}} < \frac{\gamma}{e}.
+  \end{aligned}
+  \label{eq:dual_ceiling}
+\end{equation}
+The finite-$r$ term in Eq.~(\ref{eq:dual_ceiling}) is a proved upper bound rather than an attained peak (at large $r$ it approaches $\gamma$, looser than $P_{\mathrm{QE}}<\gamma/e$), yet quenching follows rigorously because both vanish linearly as $\gamma\to 0$. Equation~(\ref{eq:dual_ceiling}) also exposes a fixed-$K_d$ pitfall [Fig.~\ref{fig:rebinding}(b)]: co-scaling $(k_{\mathrm{off}},k_{\mathrm{on}})$ up at fixed $K_d$ hugs equilibrium rather than raising declining-PK peaks---latches saturate at $(1+u_0^{-1})^{1/\gamma}P_{\mathrm{QE}}(\gamma)$, whereas negatively cooperative dimers ($\alpha<1$) \emph{drop} from $P_{\mathrm{wash}}(2/\alpha)$ to $P_{\mathrm{ss}}(\alpha)$. Conversely, varying clearance speed cleanly separates the two mechanisms [Fig.~\ref{fig:rebinding}(c)]: slow tapering ($\gamma\to 0$) quenches every finite-$r$ latch to zero while cooperative dimers remain pinned above $\Phi(P_{\mathrm{ss}}(\alpha))>\Phi(0)$.
+
+Under instantaneous washout and a \emph{memoryless} single-channel readout $Y(t)=\Phi(A(t))$, the peak time $t^*$ is likewise $\Phi$-invariant and obeys the reciprocal logarithmic-mean bracket (\texttt{K3d}):
+\begin{equation}
+  \frac{2}{k_{\mathrm{off}}+k_{\mathrm{deact}}}
+  < t^* = \frac{\ln(k_{\mathrm{off}}/k_{\mathrm{deact}})}{k_{\mathrm{off}}-k_{\mathrm{deact}}}
+  < \frac{1}{\sqrt{k_{\mathrm{off}}k_{\mathrm{deact}}}}.
+  \label{eq:peak_time}
+\end{equation}
+Faster $k_{\mathrm{off}}$ at fixed $k_{\mathrm{deact}}$ shifts $t^*$ strictly earlier while raising $\Phi(P_{\mathrm{inst}})$, opposing the horizontal $\lambda$-scaling of cooperative dimers [Fig.~\ref{fig:phase}(b)]. Multi-step cascades, however, introduce transport delays that decouple peak times and forbid single-channel inversion.
+
+\emph{Abolishing both reservoirs: equilibrium disruption wall.---}%
+As a corollary, drugs that destabilize dimer interfaces via factor $f>1$~\cite{Kholodenko2015,Zhang2015,Yao2019} in the autoinhibited monomer--dimer equilibrium~\cite{Kholodenko2015,Mendiratta2023} [$(1+K_A+x)M + (2/K_{\mathrm{dim}})(1+2x/f+x^2/fg)M^2 = R_{\mathrm{tot}}$, $A(x)=(2/K_{\mathrm{dim}})(1+x/f)M^2$, $x=c/K_d$, $g=K_{d,2}/K_{d,1}$] obey a $\Phi$- and $g$-independent equilibrium wall [Fig.~\ref{fig:phase}(c), \texttt{K4a}]:
+\begin{equation}
+  \begin{aligned}
+    f \ge \frac{1+K_A}{2} \;\Longrightarrow\; &\forall x,g>0:\;\Phi(A(x))<\Phi(A(0)),\\
+    &D_2(x)<\frac{R_{\mathrm{tot}}^2}{fgK_{\mathrm{dim}}},
+  \end{aligned}
+  \label{eq:disruptor}
+\end{equation}
+eliminating static paradox while collapsing the trapped $D_2$ reservoir as $f^{-1}$. Across all static curves, saturating $\Phi$ compresses fold-change while strictly preserving peak dose $c^*$ and baseline crossover $c_{\mathrm{cross}}$ (\texttt{K4c}; full five-class decision map in~\cite{SuppMat}).
+
+\emph{Empirical audit: falsifications, breakdowns, and undecided tests.---}%
+We audit four public datasets strictly from open-access tables and author-reported observables (zero blot digitization~\cite{SuppMat}), assigning one explicit verdict per boundary [Fig.~\ref{fig:empirical}(c)].
+
+\emph{1.~SK-MEL-2 9-RAFi dual readout (\texttt{K1} falsified; \texttt{K4c} shown).---}%
+On the same NRAS-Q61R cell line and assay~\cite{Karoulia2016,Mendiratta2023}, static peaks across nine RAF inhibitors span $1.26\times$--$11.17\times$ (pMEK/MEK) and $1.03\times$--$2.67\times$ (pERK/MEK), strictly falsifying the shared independent-dimer null of Eq.~(\ref{eq:sym_dimer}) without knowing $\Phi$ [Fig.~\ref{fig:empirical}(a)]. Downstream pERK displays strong $\Phi$-compression---on GDC-0879, $11.17\times$ pMEK compresses $4.19\times$ to $2.67\times$ pERK---while crossovers $c_{\mathrm{cross}}$ remain aligned across readouts (AZ: $0.42$ vs $0.46$; LY: $0.25$ vs $0.33$; SB: $1.19$ vs $1.28\,\mu\mathrm{M}$) [Fig.~\ref{fig:empirical}(b)]. Published static-only ODE fits ($259$ runs~\cite{Mendiratta2023}) invert mechanisms on $3/9$ compounds (inducers AZ and LY3009120 fit as disruptors $f=3.62,3.81$; disruptor PLX7904 fit as an inactive inducer $K_d=402\,\mu\mathrm{M},f=0.068$). Because these data are static only, they leave cooperative dimers vs latches untested.
+
+\emph{2.~PLX8394 dimer disruption (\texttt{K4a} qualitative support; threshold undecided).---}%
+In cells~\cite{Yao2019}, PLX8394 disrupts BRAF/BRAF and BRAF/CRAF dimers within $15\,$min ($\mathrm{IC}_{50}=100$--$300\,$nM) with zero paradoxical ERK activation, spares CRAF homodimers ($\mathrm{IC}_{50}>10\,\mu\mathrm{M}$) where paradox returns, and regains suppression upon the CRAF Y340D/Y341D interface mutation. Because $K_A$ was not measured, $\mathrm{IC}_{50}$ does \emph{not} verify $f>(1+K_A)/2$: the qualitative mechanism holds while the dimensionless wall of Eq.~(\ref{eq:disruptor}) remains \emph{undecided} [Fig.~\ref{fig:empirical}(c)].
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.99\textwidth]{figures/fig3_real_washout_falsification.pdf}
+  \vspace{-8pt}
+  \caption{\textbf{Empirical audit across four RAF and JAK2 datasets.}
+  (a)~SK-MEL-2 (NRAS-Q61R) 9-RAFi open-access table: distinct static peaks on identical readouts strictly falsify the shared independent-dimer null of \texttt{K1}; asterisks mark $3/9$ published static-only ODE fit inversions (AZ, LY, PB).
+  (b)~Same-assay downstream $\Phi$-compression (pERK/MEK vs pMEK/MEK below the 1:1 line; GDC-0879 compresses $4.19\times$) alongside preserved crossover doses $c_{\mathrm{cross}}$ (\texttt{K4c}).
+  (c)~Explicit verdicts: \texttt{F}, falsifies null; \texttt{S}, shown; \texttt{U}, undecided (missing $K_A$, class confound, or unmatched taper peaks); $\times$, single-channel $\Phi$ broken by cascade delay; \texttt{P}, open falsifiable test; ---, not tested.}
+  \label{fig:empirical}
+  \vspace{-8pt}
+\end{figure*}
+
+\emph{3.~ELV-3111 vs naporafenib in vivo (class comparison undecided; open taper test).---}%
+In RAS(WT) mice~\cite{Desaunay2026}, Type~1 ELV-3111 ($3\,$mg/kg) drives $\sim 3\times$ (lung) and $\sim 2\times$ (kidney) MAPK rebound during clearance ($150$--$500\to 4$--$50\,$nM), whereas Type~2 naporafenib ($25\,$mg/kg) shows minimal rebound despite matched RAS--BRAF NanoBiT, CRAF-pS338, and dimer priming (PLX8394 fails to prime; RAS-less KO and BRAF-R509H/CRAF-R401H abolish rebound). Although ELV-3111 dissociates $>10\times$ faster than Type~2 comparators, matching plasma \emph{half-life} rather than free exposure $c_{\mathrm{free}}(t)/K_d$ across two distinct inhibitor classes leaves \texttt{K2c} \emph{undecided}. Instead, Eq.~(\ref{eq:dual_ceiling}) yields a sharp within-compound prediction: slowly tapering ELV-3111 clearance ($k_{\mathrm{el}}\ll k_{\mathrm{deact}}$) must quench normal-tissue rebound back to baseline.
+
+\emph{4.~JAK2 ruxolitinib vs CHZ868 (\texttt{K1} falsified; \texttt{K3d} premise broken; tapering undecided).---}%
+Type~I JAK2 inhibitor ruxolitinib shields activation-loop Tyr1007/1008 phosphorylation from PTP1B ($20\,$h vs $2\,$h basal), suppresses pSTAT5 below vehicle at constant dose, and rebounds above baseline upon washout, whereas Type~II CHZ868 permits dephosphorylation with zero rebound~\cite{Andraos2012,Tvorogov2018,Meyer2015}. Comparing static suppression against washout overshoot on the \emph{same} pSTAT5 readout strictly falsifies \texttt{K1}. Equally instructive is where single-channel theory \emph{breaks}: after ruxolitinib washout~\cite{Gurevic2025}, upstream pJAK2 decays monotonically from $t=0$ while downstream pSTAT1/2/3/5 peaks near $60\,$min. Because pJAK2 and pSTAT do not peak together, no memoryless $Y=\Phi(A)$ links them, ruling out Eq.~(\ref{eq:peak_time}) residence-time inversion from pSTAT [Fig.~\ref{fig:empirical}(c)]. Finally, while clinical tapering mitigates acute $<72\,$h withdrawal flares~\cite{Gurevic2025,Tefferi2011}, matched intra-subject peak ratios are unavailable, leaving Eq.~(\ref{eq:dual_ceiling}) quantitatively \emph{undecided} here.
+
+\emph{Scope and conclusions.---}%
+Single-channel $\Phi$-invariance requires negligible cascade delay between the active pool $A(t)$ and the sensor; intermediate phosphorylation cascades (as in JAK2/pSTAT) or multi-hour transcriptional feedback break memoryless monotonicity and demand upstream proximal sensors~\cite{SuppMat}. Within its domain, paradoxical rebound along decaying protocols obeys exact $\Phi$-invariant boundaries: the independent-dimer ceiling $\Phi(1/2)$ [Eq.~(\ref{eq:sym_dimer})], the cooperative washout dichotomy $\alpha\lessgtr 1$ [Eq.~(\ref{eq:coop_dichotomy})], and finite-$r$ slow-taper quenching of latches versus pinned cooperative dimers [Eq.~(\ref{eq:dual_ceiling})]. Together with Eqs.~(\ref{eq:peak_time})--(\ref{eq:disruptor}), these laws separate what static fits obscure and define the matched-protocol taper experiments needed to close currently undecided cases. All $14$ Lean~4 proofs (\texttt{KineticMonotoneBridge.lean}, zero \texttt{sorry}, standard axioms only), ODE solvers, and audit scripts are openly available~\cite{SuppMat}.
+
+\bibliographystyle{apsrev4-2}
+\bibliography{references}
+
+\end{document}

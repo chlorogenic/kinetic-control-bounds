@@ -1,0 +1,10 @@
+drug	biochemical_class	true_dimer_action	true_coop_kinetics	fc_pMEK	fc_pERK	fc_compression_ratio	c_peak_pMEK_uM	c_peak_pERK_uM	c_cross_pMEK_uM	c_cross_pERK_uM	spearman_pMEK_pERK	kendall_pMEK_pERK	static_fit_Kd_uM	static_fit_f	static_fit_g	static_identifiability_status
+AZ	Type II (aC-IN/DFG-OUT)	Dimer inducer (f < 1)	Equipotent (g ~ 1)	1.824	1.686	1.082	0.01	0.03	0.4214	0.4625	0.9762	0.9286	0.8256	3.61777	323.27	STATIC_INVERSION: known dimer-inducer fit as disruptor (f=3.62, g=323)
+TAK	Type II (aC-IN/DFG-OUT)	Dimer inducer (f < 1)	Equipotent / slow-off	1.897	1.5	1.264	0.1	0.3	2.8024	1.1458	0.881	0.7143	0.0849	0.34959	558.56	OK
+LY	Type II (aC-IN/DFG-OUT)	Dimer inducer (f < 1)	Equipotent (g ~ 1)	1.869	1.794	1.042	0.03	0.01	0.2495	0.3338	0.9524	0.8571	0.3906	3.80871	296.69	STATIC_INVERSION: known dimer-inducer fit as disruptor (f=3.81, g=297)
+SB	Type I (aC-IN/DFG-IN)	Strong dimer inducer (f << 1)	Moderate NC	4.957	2.217	2.236	0.01	0.01	1.1904	1.2766	0.9762	0.9286	0.0037	0.0446	197.15	OK
+GDC	Type I (aC-IN/DFG-IN)	Strong dimer inducer (f << 1)	Moderate NC	11.169	2.665	4.191	0.1	0.03		5.1898	0.8571	0.6429	0.0054	1e-05	133.84	OK
+DAB	Type I.5 (aC-OUT/DFG-IN)	Weak dimer inducer	Strong NC, slow-off	3.264	1.455	2.244	1.0	3.0			0.7857	0.6429	0.1624	0.12502	644.03	OK
+AZ-VEM	Type I.5 (aC-OUT/DFG-IN)	Weak dimer inducer	Strong NC	6.39	2.444	2.615	1.0	1.0			0.9048	0.7857	0.3443	0.02655	309.46	OK
+VEM	Type I.5 (aC-OUT/DFG-IN)	Weak dimer inducer	Strong NC, fast-off	2.452	1.032	2.377	10.0	3.0		4.1599	0.3253	0.2593	2.0442	0.29667	152.05	OK
+PB	Paradox Breaker (PLX7904)	BRAF dimer disruptor (f >> 1)	Spares CRAF homodimer	1.26	1.346	0.936	10.0	1.0			0.619	0.3571	402.4765	0.06753	134.41	STATIC_INVERSION: nM BRAF disruptor fit as dead inducer (Kd=402uM, f=0.068)

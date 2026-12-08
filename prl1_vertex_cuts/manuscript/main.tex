@@ -1,0 +1,153 @@
+\pdfminorversion=7
+\RequirePackage{silence}
+\WarningFilter{revtex4-2}{No type size specified}
+\WarningFilter{nameref}{The definition of \label has changed}
+\documentclass[aps,prl,twocolumn,superscriptaddress]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[bookmarks=false,colorlinks=true,linkcolor=prlblue,citecolor=prlblue,urlcolor=prlblue]{hyperref}
+
+\pdfsuppresswarningpagegroup=1
+\definecolor{prlblue}{HTML}{005A9C}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\setlength{\parskip}{0pt}
+
+\begin{document}
+
+\title{Directed Vertex Cuts and Linear Subadditivity in Open-System Biological Control}
+
+\author{Druggable Target Formalization Working Group}
+\affiliation{Statistical Physics of Driven-Dissipative Living Control Networks}
+
+\date{November 29, 2026}
+
+\begin{abstract}
+We analyze open finite-state Markov networks sustained by continual synthesis ($\mathbf{b}\ge 0$) and basal turnover ($\gamma>0$), perturbed by nonnegative diagonal clearance sinks $\mathbf{r}(c)$ on a fixed internal generator $\mathbf{W}$. Under saturating drive $c\bm{\kappa}$, we prove---and machine-check in Lean~4---that every linear nonnegative readout collapses monotonically onto the untargeted Schur projection $\mathcal{H}^\infty(S)$, vanishing \emph{iff} $S$ is a directed synthesis-to-readout vertex cut. At arbitrary finite clearance rates, exact resolvent identities enforce universal $2$-sink subadditivity ($\Sigma\le 0$) and confine joint normalized survival $u_{12}$ to $[\max(0,u_1+u_2-1),\min(u_1,u_2)]$, mapping acyclic parallel bypasses to linear additivity ($u_1+u_2-1$), unidirectional serial cascades to Bliss multiplication ($u_1 u_2$), and single-pool sinks to the harmonic law $u_{\mathrm{res}}=(u_1^{-1}+u_2^{-1}-1)^{-1}$ above Bliss. Causal KRAS perturbations directly test the minimal $3$-state movable cut via rate shifts and an OFF$\to$ON cut swap, while effective cellular rates, bounded clearance, and nonlinear fate thresholds delimit fixed-$\mathbf{W}$ linear control.
+\end{abstract}
+
+\maketitle
+
+\emph{Introduction.---}%
+Nonequilibrium steady states of Markov jump processes provide a foundational framework for molecular networks sustained out of equilibrium~\cite{Schnakenberg1976,Seifert2012}. Recent algebraic and graph-theoretic advances have established exact response identities, sensitivity bounds, and mutual-linearity relations for the local static response of currents and steady-state distributions to rate perturbations on probability-conserving graphs~\cite{Owen2020,Owen2023,Martins2023,Aslyamov2024a,Aslyamov2024b,Harunari2024}, complementing biochemical adaptation theory~\cite{Ma2009,Briat2016} and thermodynamic response relations for open chemical reaction networks~\cite{Rao2016,Avanzini2023}. Living-cell molecular switches, however, differ structurally from closed probability-conserving graphs: proteins undergo continual synthesis ($\mathbf{b}\ge 0$) and basal turnover ($\gamma>0$), and pharmacological agents---such as conformation-selective trapping~\cite{Ostrem2013,Holderfield2024} or targeted protein degradation~\cite{Bekes2022}---enter as finite-amplitude nonnegative diagonal clearance sinks $\mathbf{r}(c)$ acting on a fixed internal transition graph $\mathbf{W}$. In this open finite-amplitude regime, global suppression plateaus are governed by synthesis-to-readout connectivity rather than local derivatives, and empirical combination null models such as Bliss independence~\cite{Bliss1939,Greco1995,Meyer2019} lack a graph-topological derivation. In this Letter, we derive exact global response laws for saturating plateaus and finite-rate $2$-sink combinations of linear readouts on open Markov networks, test the minimal movable cut causally in live-cell KRAS perturbations, and delineate the outer boundaries where fixed-$\mathbf{W}$ linear control ends.
+
+We consider a finite-state molecular network fed by nonnegative synthesis flux $\mathbf{b}=s_{\mathrm{syn}}\mathbf{p}=\gamma S_{\mathrm{tot}}\mathbf{p}$, with uniform basal turnover $\gamma=\ln 2/t_{1/2}>0$, nascent state distribution $\mathbf{p}$, and baseline pool $S_{\mathrm{tot}}=s_{\mathrm{syn}}/\gamma$. Internal transitions follow a $c$-independent, column-conservative Markov generator $\mathbf{W}$ ($W_{ij}\ge 0$ for $i\neq j$, $\sum_i W_{ij}=0$), perturbations act as nonnegative diagonal clearance sinks $\mathbf{r}(c)\ge 0$, and a linear observable projects onto $\mathbf{a}\ge 0$:
+\begin{equation}
+  A(c)=\mathbf{a}^\top\Bigl(\gamma\mathbf{I}-\mathbf{W}+\operatorname{diag}(\mathbf{r}(c))\Bigr)^{-1}\mathbf{b}.
+  \label{eq:mother}
+\end{equation}
+Because $\mathbf{M}=\gamma\mathbf{I}-\mathbf{W}+\operatorname{diag}(\mathbf{r})$ is strictly column-diagonally dominant with column excess $\gamma+r_j\ge\gamma>0$, it is an $L^1$-coercive M-matrix~\cite{Berman1994} obeying $\|\mathbf{M}^{-1}\|_{1\to 1}\le 1/\gamma$. Hence its resolvent exists uniquely, preserves nonnegativity ($\mathbf{b}\ge 0\implies\mathbf{x}\ge 0$), enforces global mass conservation $\sum_j(\gamma+r_j)x_j=\sum_i b_i$, and renders every principal subblock invertible and entrywise nonnegative (Theorem~0~\cite{SuppMat}).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig1_vertex_cut_and_sensitivity.pdf}
+  \vspace{-7pt}
+  \caption{\textbf{Directed vertex cuts (Theorem~6), finite-rate $2$-sink phase band (Corollary~6a, Theorem~8), and $3$-state reduction.}
+  (a)~Top: in $G(\mathbf{W})$, $\mathcal{H}^\infty(S)=0$ iff $S$ cuts every $\operatorname{supp}\mathbf{b}\to\operatorname{supp}\mathbf{a}$ directed path (including active birth vertices), while bounded clearance $r\le r_{\max}$ keeps $A>0$ on active birth vertices. Bottom: at arbitrary finite clearance rates $\mathbf{r}_1,\mathbf{r}_2\ge 0$, Eqs.~\eqref{eq:finite_rate_2sink}--\eqref{eq:phase_band} confine joint normalized survival $u_{12}=A_{12}/A_0$ to $[\max(0,u_1+u_2-1),\min(u_1,u_2)]$ (illustrated for $u_1=u_2=0.60$), organized internally by three exact canonical topologies---acyclic parallel bypass ($u_1+u_2-1$), unidirectional serial cascade (Bliss $u_1 u_2$), and single-pool sinks ($u_{\mathrm{res}}$)---with forbidden superadditive ($\Sigma>0$) and antagonism walls outside.
+  (b)~Minimal $3$-state movable cut $(O,C,B)$ and normalized floor $\mathcal{H}^{\mathrm{ss}}/p_O=(1+\mathrm{Da})^{-1}$ ($\mathrm{Da}=k/\gamma$): live-cell KRAS alleles ($k_{\mathrm{cell}}/\gamma\approx 111\text{--}159$~\cite{Kim2023}) sit below $1\%$, whereas substituting purified test-tube \texttt{G12V} hydrolysis ($k_{\mathrm{intr}}/\gamma=0.92$, $52\%$~\cite{Lito2024}) shifts $159\times$ left (\textbf{B1}; SM Fig.~S3~\cite{SuppMat}).}
+  \label{fig:theory}
+  \vspace{-6pt}
+\end{figure*}
+
+\emph{Directed vertex cuts and rank-$1$ Schur drops.---}%
+Under unbounded linear diagonal drive $\mathbf{r}(c)=c\bm{\kappa}$ ($\kappa_j\ge 0$, fixed $\mathbf{W}$), partition the state space into targeted vertices $S=\{j:\kappa_j>0\}$ and their untargeted complement $U=S^c$, with truncated M-matrix $\mathbf{M}_{UU}=(\gamma\mathbf{I}-\mathbf{W})_{UU}$. We prove in Theorem~6---machine-checked alongside all results below in Lean~4 (\path{OpenSystemKineticHorizon.lean}, zero \texttt{sorry}, standard axioms only~\cite{SuppMat})---that [Fig.~\ref{fig:theory}(a)]:
+\begin{equation}
+  \mathcal{H}^\infty(S)=\mathbf{a}_U^\top\mathbf{M}_{UU}^{-1}\mathbf{b}_U \;\le\; A(c),
+  \qquad
+  \lim_{c\to\infty}A(c)=\mathcal{H}^\infty(S).
+  \label{eq:vertex_cut}
+\end{equation}
+The proof is purely algebraic: restricting Eq.~\eqref{eq:mother} to $U$ gives $\mathbf{M}_{UU}(\mathbf{x}_U(c)-\mathbf{x}_U^\infty)=\mathbf{W}_{US}\mathbf{x}_S(c)\ge 0$, where $\mathbf{x}_U^\infty\equiv\mathbf{M}_{UU}^{-1}\mathbf{b}_U$, so M-matrix inverse-positivity yields $\mathbf{x}_U(c)\ge\mathbf{x}_U^\infty$ and $A(c)\ge\mathcal{H}^\infty(S)$ for all finite $c\ge 0$. Meanwhile, mass balance forces $0\le x_k(c)\le(\sum_i b_i)/(c\kappa_k)\to 0$ on $S$, and $L^1$ coercivity of $\mathbf{M}_{UU}$ drives $\mathbf{x}_U(c)\to\mathbf{x}_U^\infty$ monotonically. This saturating floor vanishes \emph{iff} $S$ is a directed $\operatorname{supp}\mathbf{b}\to\operatorname{supp}\mathbf{a}$ vertex cut in $G(\mathbf{W})$, which must contain every active birth vertex ($\operatorname{supp}\mathbf{b}\cap\operatorname{supp}\mathbf{a}\subseteq S$). Any uncut positive-rate directed walk $u\to v_1\to\dots\to v_m$ in $U$ enforces the explicit Green's-function lower bound $\mathcal{H}^\infty(S)\ge a_{v_m}\frac{b_u}{\gamma-W_{uu}}\prod_k\frac{W_{v_{k+1},v_k}}{\gamma-W_{v_{k+1},v_{k+1}}}>0$. Conversely, if clearance is capped by $0\le r_j\le r_{\max}$, even targeting an active birth vertex $u\in S$ leaves $A(c)\ge a_u b_u/(\gamma-W_{uu}+r_{\max})>0$ (\textbf{B4}).
+
+Enlarging the targeted set by one vertex $v\in U$ updates the untargeted resolvent $\mathbf{G}\equiv\mathbf{M}_{UU}^{-1}\ge 0$---whose diagonal obeys $G_{vv}\ge(\gamma-W_{vv})^{-1}>0$ automatically---by a rank-$1$ Schur complement. For distinct $v_1,v_2\in U$ with $S_i\equiv S\cup\{v_i\}$ and strictly positive $2\times 2$ principal minor $D\equiv G_{11}G_{22}-G_{12}G_{21}=G_{22}^{(S_1)}G_{11}>0$, the single-cut drop $\Delta_S(v)\equiv\mathcal{H}^\infty(S)-\mathcal{H}^\infty(S\cup\{v\})$ and $2$-cut interaction $\Sigma_S(v_1,v_2)\equiv\Delta_{12}-(\Delta_1+\Delta_2)$ obey exact primal--dual identities (Corollary~6a~\cite{SuppMat}):
+\begin{equation}
+\begin{gathered}
+  \Delta_S(v)=\frac{h_v^{(S)}x_v^{(S)}}{G_{vv}^{(S)}}\ge 0, \\
+  \Sigma_S(v_1,v_2)=-\frac{G_{12}h_1 x_2^{(S_1)}+G_{21}h_2 x_1^{(S_2)}}{D}\le 0,
+\end{gathered}
+  \label{eq:submod}
+\end{equation}
+where $\mathbf{h}^{(S)\top}\equiv\mathbf{a}_U^\top\mathbf{G}$ is the dual sensitivity vector. Thus $\Delta_S(v)=0$ iff no positive-rate directed \emph{walk} in $U$ connects $\operatorname{supp}\mathbf{b}_U$ through $v$ to $\operatorname{supp}\mathbf{a}_U$. On cyclic graphs this walk criterion is strictly stronger than a simple-path criterion: an off-path reversible side-loop $z\leftrightarrow v$ carries returning walks $u\to z\to v\to z\to w$, so clamping $x_v\to 0$ converts a passive side buffer into an absorbing drain ($\Delta_S(v)>0$). For $2$-cut pairs, linear superadditivity ($\Sigma_S>0$) is strictly forbidden; exact linear additivity ($\Sigma_S=0$) holds iff no positive-rate $\operatorname{supp}\mathbf{b}_U\to\operatorname{supp}\mathbf{a}_U$ walk visits both $v_1$ and $v_2$---guaranteed automatically whenever $v_1$ and $v_2$ are mutually unreachable ($G_{12}=G_{21}=0$), as in parallel blocks and acyclic bypass diamonds---whereas $\Sigma_S<0$ iff such a joint walk exists.
+
+\emph{Finite-rate $2$-sink phase band and canonical topologies.---}%
+Theorem~8~\cite{SuppMat} lifts Eq.~\eqref{eq:submod} from $c\to\infty$ to arbitrary finite clearance rates without taking any saturation limit. Given any baseline clearance $\mathbf{r}_0\ge 0$ and two nonnegative diagonal increments $\mathbf{r}_1,\mathbf{r}_2\ge 0$, write $\mathbf{R}_i=\operatorname{diag}(\mathbf{r}_i)$ and $\mathbf{G}_I=(\mathbf{M}_0+\sum_{i\in I}\mathbf{R}_i)^{-1}\ge 0$. Applying the resolvent difference identity pairwise yields the exact noncommutative matrix identity $\mathbf{G}_0-\mathbf{G}_1-\mathbf{G}_2+\mathbf{G}_{12}=\mathbf{G}_0(\mathbf{R}_1\mathbf{G}_1\mathbf{R}_2+\mathbf{R}_2\mathbf{G}_2\mathbf{R}_1)\mathbf{G}_{12}\ge 0$ entrywise. Contracting with $\mathbf{a},\mathbf{b}\ge 0$ proves universal finite-rate $2$-sink subadditivity $\Sigma(\mathbf{r}_1,\mathbf{r}_2)\le 0$ and midpoint convexity along every nonnegative clearance ray. Moreover, when both sinks act additively on one targeted vertex $s$ with residual uncut floor fraction $H_s=\mathcal{H}_{\mathbf{r}_0}^\infty(\{s\})/A_0\in[0,1)$, Sherman--Morrison fixes joint normalized survival $u_{12}(H_s)$ ($u_I=A_I/A_0\in(H_s,1)$):
+\begin{equation}
+\begin{gathered}
+  \Sigma(\mathbf{r}_1,\mathbf{r}_2)=-\mathbf{h}^{(0)\top}\!\bigl(\mathbf{R}_1\mathbf{G}_1\mathbf{R}_2+\mathbf{R}_2\mathbf{G}_2\mathbf{R}_1\bigr)\mathbf{x}^{(12)}\le 0, \\
+  \frac{1}{u_{12}-H_s}=\frac{1}{u_1-H_s}+\frac{1}{u_2-H_s}-\frac{1}{1-H_s}.
+\end{gathered}
+  \label{eq:finite_rate_2sink}
+\end{equation}
+
+Combining $\Sigma\le 0$ ($u_{12}\ge u_1+u_2-1$) with M-matrix monotonicity ($0\le u_{12}\le\min(u_1,u_2)$) confines normalized joint survival for \emph{every} fixed-$\mathbf{W}$ linear network to a universal phase band,
+\begin{equation}
+  \max(0,\;u_1+u_2-1) \;\le\; u_{12} \;\le\; \min(u_1,u_2),
+  \label{eq:phase_band}
+\end{equation}
+organized internally by three exact graph-topological laws [Fig.~\ref{fig:theory}(a), SM Theorem~8~\cite{SuppMat}]: (i)~\emph{acyclic parallel bypasses} ($G_{12}=G_{21}=0$) sit on the additive lower wall $u_{12}=u_1+u_2-1$ ($\Sigma=0$); (ii)~\emph{unidirectional $2$-stage serial cascades} ($b\to v_1\to v_2\to a$, no back-edge, $a_1=0$ or $b_2=0$) factorize into exact \emph{Bliss multiplication} $u_{12}=u_1 u_2$ ($\Sigma=-(1-u_1)(1-u_2)<0$); and (iii)~\emph{additive sinks on a single pool} ($v_1=v_2$, $H_s=0$) obey the parameter-free \emph{harmonic law} $u_{\mathrm{res}}=(u_1^{-1}+u_2^{-1}-1)^{-1}>u_1 u_2$. Although the ordering $u_1+u_2-1<u_1 u_2<u_{\mathrm{res}}$ is elementary arithmetic for $u_1,u_2\in(0,1)$, Eqs.~\eqref{eq:finite_rate_2sink}--\eqref{eq:phase_band} establish an exact dictionary between every subinterval and network architecture: mixed parallel--serial graphs populate $(u_1+u_2-1,u_1 u_2)$; a reversible coupling bridge $v_1\leftrightarrow v_2$ interpolates continuously from Bliss ($w_{12}=0$) to the single-pool harmonic law ($w_{12}\to\infty$); and any nonzero uncut floor $H_s>0$ lifts single-vertex survival strictly into $(u_{\mathrm{res}},\min(u_1,u_2))$, with gap $u_{12}(H_s)-u_{\mathrm{res}}>0$ iff $H_s>0$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figures/fig2_kras_movable_cut.pdf}
+  \vspace{-7pt}
+  \caption{\textbf{Causal test of the minimal $3$-state movable cut in live-cell KRAS.}
+  (a)~Rate shift at a fixed binding pocket with active birth vertex $O$ uncut ($S=\{C\}$): lowering hydrolysis $k_-$ via \texttt{+A59G} across $6$ KRAS allele backgrounds under saturating $10\,\mu\mathrm{M}$ OFF inhibitor \texttt{BI-2865}~\cite{Kim2023} lifts $2\,\mathrm{h}$ GTP plateaus from $5.0\%$ to $80.5\%$ ($6/6$ pairs, exact two-sided $p=0.031$) and raises $72\,\mathrm{h}$ ($3.3\,t_{1/2}$) viability from $18.3\%$ to $79.7\%$.
+  (b)~Moving the cut from $C$ (OFF, \texttt{BI-2865}~\cite{Kim2023}) to $O$ (ON, \texttt{RMC-7977}~\cite{Aronchik2026}) exchanges $(k_+,k_-)$ in finite-$c$ potency $\mathrm{IC}_{50}$, flipping paired hyper-exchange ($k_+\uparrow$) alleles from resistance to sensitization ($n=10$; median $\Delta\mathrm{LFC}$ $+1.26\to -1.15$, Wilcoxon $p=0.0039$, $9/10$ dropping; dashed gray: \texttt{G13C}; full $n=240$ DMS $p=6.8\times 10^{-27}$).}
+  \label{fig:kras_cut}
+  \vspace{-6pt}
+\end{figure*}
+
+Excursions outside Eq.~\eqref{eq:phase_band} are impossible inside Eq.~\eqref{eq:mother}: dropping below $u_1+u_2-1$ ($\Sigma>0$) requires nonlinear fate thresholds or nonlinear readouts (\textbf{B6}) or state- or drug-dependent generator edges $\mathbf{W}(\mathbf{x},c)$ (\textbf{B4}, \textbf{B5}), while exceeding $\min(u_1,u_2)$ requires machinery saturation or Hook rebound ($r_{12}<\max(r_1,r_2)$, \textbf{B4}). Mass-balance clearance dissipation ($J_{\mathrm{clear}}\ge(1-\epsilon)s_{\mathrm{syn}}$), subcritical linear synthesis feedback, and the classical monomolecular chemical master equation product-Poisson corollary~\cite{Gadgil2005,Anderson2010} are derived and machine-checked in the SM~\cite{SuppMat}.
+
+\emph{Minimal movable cut and causal test in KRAS.---}%
+A $3$-state conformational switch---active $O$, inactive $C$, and drug-bound $B$ with internal exchange rates $k_-$ ($O\to C$) and $k_+$ ($C\to O$)---realizes the minimal movable cut [Fig.~\ref{fig:theory}(b), Theorems~1--3~\cite{SuppMat}]. Eliminating $B$ ($b_B=a_B=0$) reduces $(O,C,B)$ exactly, with no rapid-equilibrium approximation, to $(O,C)$ with an effective diagonal sink $r_{\mathrm{drug}}(c)$ on the targeted conformer. Trapping the inactive state ($S=\{C\}$, $U=\{O\}$) leaves the active birth vertex $O$ uncut, yielding the exact hyperbolic dose response with saturating plateau $\mathcal{H}^{\mathrm{ss}}=p_O/(1+\mathrm{Da})$ ($\mathrm{Da}=k_-/\gamma$, where $p_O\in(0,1]$ is the nascent active fraction, distinct from baseline occupancy $O_0$) and half-maximal potency $\mathrm{IC}_{50}^{\mathrm{OFF}}\propto 1+k_+/(\gamma+k_-)$. Setting $p_O=1$ and replacing $k_-$ by the catalytic degradation rate $k_{\mathrm{deg}}^{\max}$ maps the same expression onto targeted protein degradation, with transient relaxation $u(t)=\mathcal{H}^{\mathrm{ss}}+(u_0-\mathcal{H}^{\mathrm{ss}})e^{-(\gamma+k)t}$. Moving an unbounded sink onto the active conformer ($S=\{O\}$) completes the directed vertex cut ($\mathcal{H}^\infty\to 0$) and exchanges $(k_+,k_-)$ in finite-$c$ potency, switching $\mathrm{IC}_{50}^{\mathrm{OFF}}$ to $\mathrm{IC}_{50}^{\mathrm{ON}}\propto 1+k_-/(\gamma+k_+)$.
+
+Two causal perturbations in live-cell KRAS test both axes of this movable cut directly [Fig.~\ref{fig:kras_cut}]. First, when OFF trapping ($S=\{C\}$, \texttt{BI-2865}) leaves active GTP-bound KRAS uncut, engineering the distal hydrolysis-impairing substitution \texttt{+A59G} at a fixed binding pocket across six KRAS allele backgrounds~\cite{Kim2023} lowers $k_-$ (and thus $\mathrm{Da}$), lifting saturating $2\,\mathrm{h}$ GTP plateaus from $5.0\%$ to $80.5\%$ ($6/6$, exact two-sided $p=0.031$) and elevating $72\,\mathrm{h}$ ($3.3\,t_{1/2}$) viability from $18.3\%$ to $79.7\%$ [Fig.~\ref{fig:kras_cut}(a)]. Second, hyper-exchange mutations ($k_+\uparrow$, \texttt{G4/G5} motifs) leave saturating OFF plateaus low ($2\text{--}5\%$) while shifting OFF $\mathrm{IC}_{50}$ up to $34\times$, matching the separation of $k_-$ (plateau) from $k_+$ (potency). Moving the cut from $C$ (\texttt{BI-2865}) to $O$ (\texttt{RMC-7977}) exchanges $(k_+,k_-)$ in $\mathrm{IC}_{50}$ and flips the same paired hyper-exchange alleles from resistance to sensitization [Fig.~\ref{fig:kras_cut}(b): $n=10$, median $\Delta\mathrm{LFC}$ $+1.26\to -1.15$, Wilcoxon $p=0.0039$, $9/10$ dropping with \texttt{G13C} as the sole exception; full $n=240$ deep mutational scan $p=6.8\times 10^{-27}$~\cite{Kim2023,Aronchik2026}].
+
+\emph{Scope and outer boundaries.---}%
+Applying Eqs.~\eqref{eq:mother}--\eqref{eq:phase_band} to living cells is bounded sharply by three physical walls documented quantitatively in the SM~\cite{SuppMat}. First, quantitative predictions require effective \emph{in-cell} rates rather than purified test-tube constants (\textbf{B1}): room-temperature intrinsic KRAS hydrolysis lags live-cell inactivation by $8.2\text{--}158.8\times$ [misplacing \texttt{G12V} at $\mathrm{Da}=0.92$ ($52\%$ floor) instead of live $\mathrm{Da}\approx 111\text{--}159$ ($<1\%$), Fig.~\ref{fig:theory}(b)~\cite{Lito2024}], and bare binary constants fail across cross-kinome degraders (SM Fig.~S3, Tables~SII and~SVIII). Second, finite-time assay windows relative to basal turnover (\textbf{B2}) and bounded or non-diagonal clearance ($r\le r_{\max}$, Hook rebounds, or rewired edges $\mathbf{W}(\mathbf{x},c)$, \textbf{B4}) prevent finite-rate ON glues from hitting zero on active birth vertices and can move dual-sink curves outside Eq.~\eqref{eq:phase_band} (SM Figs.~S1, S4, and~S5). Third, external nonlinear readouts and death thresholds $A_{\mathrm{crit}}^{\mathrm{death}}$ (\textbf{B6}, Theorem~5) convert strictly additive linear parallel diamonds ($\Sigma_S=0$ on $\mathbf{a}^\top\mathbf{x}$) into superadditive synthetic lethality ($0\%+0\%\to 100\%$ killing), placing cell viability, nonlinear cascades, and clinical endpoints outside linear Eq.~\eqref{eq:phase_band}. Full cross-class empirical audits of these boundaries are compiled in SM Figs.~S1--S5 and Tables~SI--SXIV~\cite{SuppMat}.
+
+\emph{Conclusions.---}%
+We have established exact, machine-checked graph-topological laws for finite-amplitude diagonal clearance on open finite-state Markov networks sustained by synthesis and basal turnover. Under saturating drive, linear nonnegative readouts collapse monotonically onto the untargeted Schur projection $\mathcal{H}^\infty(S)$, vanishing iff $S$ forms a directed synthesis-to-readout vertex cut. At arbitrary finite clearance rates, exact resolvent identities enforce universal subadditivity ($\Sigma\le 0$) and confine joint survival to $\max(0,u_1+u_2-1)\le u_{12}\le\min(u_1,u_2)$, assigning acyclic parallel bypasses, unidirectional serial cascades, and single-pool sinks to linear additivity ($u_1+u_2-1$), Bliss multiplication ($u_1 u_2$), and the harmonic law $u_{\mathrm{res}}$, respectively. Measuring steady-state linear abundance $\mathbf{a}^\top\mathbf{x}$ at $(\gamma+r)T\gg 1$ under two orthogonal finite-rate sinks---such as paired acute degrons or joint mRNA and protein clearance---across matched synthetic motifs directly separates these topologies, and combining $2$-sink responses with transient relaxation breaks Schur degeneracy across distinct internal graphs. Conversely, any reproducible $\Sigma>0$ on a verified steady-state linear readout falsifies fixed-$\mathbf{W}$ diagonal control and pinpoints edge rerouting $\mathbf{W}(\mathbf{x},c)$ or machinery cooperativity. Leaving the fixed-$\mathbf{W}$, constant-concentration, linear-readout regime---by introducing drug-coupled transitions $\mathbf{W}(c(t))$ along decaying concentration protocols $c(t)\downarrow 0$ observed through an unknown strictly increasing readout $\Phi$---unlocks paradoxical activation and transient washout rebound, which we analyze in a companion Letter~\cite{PRL2Companion}.
+
+\vspace{-4pt}
+\begin{thebibliography}{99}\interlinepenalty=10000
+\bibitem{Schnakenberg1976} J. Schnakenberg, Rev. Mod. Phys. \textbf{48}, 571 (1976).
+\bibitem{Seifert2012} U. Seifert, Rep. Prog. Phys. \textbf{75}, 126001 (2012).
+\bibitem{Owen2020} J. A. Owen, T. R. Gingrich, and J. M. Horowitz, Phys. Rev. X \textbf{10}, 011066 (2020).
+\bibitem{Owen2023} J. A. Owen and J. M. Horowitz, Nat. Commun. \textbf{14}, 1280 (2023).
+\bibitem{Martins2023} G. Fernandes Martins and J. M. Horowitz, Phys. Rev. E \textbf{108}, 044113 (2023).
+\bibitem{Aslyamov2024a} T. Aslyamov and M. Esposito, Phys. Rev. Lett. \textbf{132}, 037101 (2024).
+\bibitem{Aslyamov2024b} T. Aslyamov and M. Esposito, Phys. Rev. Lett. \textbf{133}, 107103 (2024).
+\bibitem{Harunari2024} P. E. Harunari, S. Dal Cengio, V. Lecomte, and M. Polettini, Phys. Rev. Lett. \textbf{133}, 047401 (2024).
+\bibitem{Ma2009} W. Ma, A. Trusina, H. El-Samad, W. A. Lim, and C. Tang, Cell \textbf{138}, 760 (2009).
+\bibitem{Briat2016} C. Briat, A. Gupta, and M. Khammash, Cell Syst. \textbf{2}, 15 (2016).
+\bibitem{Rao2016} R. Rao and M. Esposito, Phys. Rev. X \textbf{6}, 041064 (2016).
+\bibitem{Avanzini2023} F. Avanzini, N. Freitas, and M. Esposito, Phys. Rev. X \textbf{13}, 021041 (2023).
+\bibitem{Ostrem2013} J. M. Ostrem, U. Peters, M. L. Sos, J. A. Wells, and K. M. Shokat, Nature \textbf{503}, 548 (2013).
+\bibitem{Holderfield2024} M. Holderfield \emph{et al.}, Nature \textbf{629}, 919 (2024).
+\bibitem{Bekes2022} M. B\'ek\'es, D. R. Langley, and C. M. Crews, Nat. Rev. Drug Discov. \textbf{21}, 181 (2022).
+\bibitem{Bliss1939} C. I. Bliss, Ann. Appl. Biol. \textbf{26}, 585 (1939).
+\bibitem{Greco1995} W. R. Greco, G. Bravo, and J. C. Parsons, Pharmacol. Rev. \textbf{47}, 331 (1995).
+\bibitem{Meyer2019} C. T. Meyer \emph{et al.}, Cell Syst. \textbf{8}, 97 (2019).
+\bibitem{Berman1994} A. Berman and R. J. Plemmons, \emph{Nonnegative Matrices in the Mathematical Sciences} (SIAM, Philadelphia, 1994).
+\bibitem{SuppMat} See Supplemental Material for proofs (Theorems~0--8 and Corollary~6a, including mass-balance clearance current, linear feedback stability, and classical CME product-Poisson corollary), Lean~4 audit (\texttt{OpenSystem\allowbreak KineticHorizon.lean}), Figs.~S1--S5 and Tables~SI--SXIV (outer boundaries \textbf{B1--B6}, $51$-pair kinome collapse, dual-E3 \texttt{SMARCA4-HiBiT} $2$-sink test, bounded \texttt{RMC-7977} / diamond walls, BTK/CLL, cross-class audits, and Layer~1$\leftrightarrow$2 pullback), and \texttt{fetch\_\allowbreak public\_\allowbreak data.py}.
+\bibitem{Kim2023} D. Kim \emph{et al.}, Nature \textbf{619}, 160 (2023).
+\bibitem{Lito2024} A. Cuevas-Navarro \emph{et al.}, Nature \textbf{637}, 224 (2025).
+\bibitem{Aronchik2026} I. Aronchik \emph{et al.}, Nat. Med. (2026), PMC13472880.
+\bibitem{Gadgil2005} C. Gadgil, C. H. Lee, and H. G. Othmer, Bull. Math. Biol. \textbf{67}, 901 (2005).
+\bibitem{Anderson2010} D. F. Anderson, G. Craciun, and T. G. Kurtz, Bull. Math. Biol. \textbf{72}, 1947 (2010).
+\bibitem{PRL2Companion} Druggable Target Formalization Working Group, \emph{Nonautonomous Kinetic Bounds and Monotone-Invariant Mechanism Identifiability in Driven Biochemical Switches}, companion Letter (2026).
+\end{thebibliography}
+
+\end{document}

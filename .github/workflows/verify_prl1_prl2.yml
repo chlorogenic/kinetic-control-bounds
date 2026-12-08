@@ -1,0 +1,50 @@
+name: Verify PRL #1 & PRL #2 (Lean 4.16.0 + Tests)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lean-verify:
+    name: Lean 4.16.0 Proof & 24-Theorem Axiom Audit (0 sorry)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.16.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover-community/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Fetch Mathlib v4.16.0 precompiled cache
+        working-directory: lean
+        run: lake exe cache get
+
+      - name: Compile OpenSystemKineticHorizon (10) & KineticMonotoneBridge (14)
+        run: make lean
+
+  python-and-explorer-audit:
+    name: Python Unit Tests & Interactive HTML Math Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install numerical dependencies
+        run: pip install numpy scipy
+
+      - name: Run PRL #2 unit tests & HTML explorer exactness audit
+        run: make test-python test-explorer

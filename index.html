@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinetic Control Bounds — Machine-Checked PRL #1 &amp; PRL #2</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --body: #334155;
+      --muted: #64748b; --border: #e2e8f0; --blue: #0f4c81; --teal: #0d9488;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 16px 48px; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
+    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .hero { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(15,23,42,0.06); }
+    .bar { height: 5px; background: linear-gradient(90deg, var(--blue), var(--teal)); }
+    .hero-in { padding: 26px 28px; }
+    .kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); }
+    h1 { margin: 6px 0 10px; font-size: 28px; line-height: 1.22; letter-spacing: -0.02em; }
+    p { margin: 0 0 12px; color: var(--body); font-size: 14.5px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 9px; text-decoration: none; font-size: 13.5px; font-weight: 700; border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+    .btn:hover { opacity: 0.92; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(15,76,129,0.10); color: var(--blue); width: fit-content; }
+    .badge.teal { background: rgba(13,148,136,0.12); color: var(--teal); }
+    h2 { margin: 0; font-size: 18px; line-height: 1.3; }
+    ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--body); display: flex; flex-direction: column; gap: 6px; }
+    code { font-family: var(--mono); font-size: 12px; }
+    .foot { text-align: center; font-size: 12.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="bar"></div>
+      <div class="hero-in">
+        <div class="kicker">Lean 4.16.0 Verified · 24/24 Theorems · 0 sorry · Standard Axioms Only</div>
+        <h1>Kinetic Control Bounds in Open-System Biochemical Networks</h1>
+        <p>
+          Two self-contained companion theoretical physics manuscripts and an interactive parameter explorer characterizing exact static vertex-cut horizons, finite-rate two-sink linear subadditivity, and monotone-invariant (&Phi;-free) dynamical mechanism identifiability.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="interactive/prl1_prl2_parameter_explorer.html">Launch Interactive Parameter Explorer &rarr;</a>
+          <a class="btn" href="prl1_vertex_cuts/manuscript/main.pdf">PRL #1 PDF (4p)</a>
+          <a class="btn" href="prl2_kinetic_bridge/manuscript/main.pdf">PRL #2 PDF (4p)</a>
+          <a class="btn" href="https://github.com/chlorogenic/kinetic-control-bounds">GitHub Repository</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <span class="badge">PRL #1 · 10 Lean 4 Theorems</span>
+        <h2>Directed Vertex Cuts &amp; Linear Subadditivity in Open-System Biological Control</h2>
+        <ul>
+          <li>Exact M-matrix resolvent floor <code>H&infin;(S) = 0</code> iff <code>S</code> forms a directed vertex cut.</li>
+          <li>Rank-1 Schur cut drop and universal linear submodularity (<code>&Sigma;_S(v1, v2) &le; 0</code>).</li>
+          <li>Exact finite-rate two-sink survival phase band: <code>max(0, u1+u2-1) &le; u12 &le; min(u1, u2)</code>.</li>
+          <li>Minimal 3-state movable cut <code>H_ss = p_O/(1+Da)</code> explaining live-cell vs. test-tube KRAS rates.</li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn" href="prl1_vertex_cuts/manuscript/main.pdf">Main Letter (4p)</a>
+          <a class="btn" href="prl1_vertex_cuts/manuscript/supplemental.pdf">Supplemental (16p)</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge teal">PRL #2 · 14 Lean 4 Theorems</span>
+        <h2>Nonautonomous Kinetic Bounds &amp; Monotone-Invariant Switch Identifiability</h2>
+        <ul>
+          <li>Independent two-site dimers obey exact binomial invariance and ceiling <code>Y(t) &le; &Phi;(1/2)</code> (<code>K1a–K1c</code>).</li>
+          <li>Cooperative dimer washout exceeds static peak iff <code>&alpha; &lt; 1</code>, invariant to any strictly increasing <code>&Phi;</code> (<code>K2a–K2c</code>).</li>
+          <li>Primed nonequilibrium latch Lyapunov rebinding barrier and finite-<code>r</code> slow-taper quenching <code>&nu;/(1+&nu;/max(1,r))</code> (<code>K3a–K3e</code>).</li>
+          <li>Equilibrium dimer-disruptor wall <code>f &ge; (1+K_A)/2</code> &amp; 4-cohort empirical audit (<code>K4a–K4c</code>).</li>
+        </ul>
+        <div class="cta-row">
+          <a class="btn" href="prl2_kinetic_bridge/manuscript/main.pdf">Main Letter (4p)</a>
+          <a class="btn" href="prl2_kinetic_bridge/manuscript/supplemental.pdf">Supplemental (6p)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      Reproduce all 24 Lean 4.16.0 proofs, Python unit tests, and JS explorer exactness checks with <code>make verify</code>.
+    </div>
+  </div>
+</body>
+</html>

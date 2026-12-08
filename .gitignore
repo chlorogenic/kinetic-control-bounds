@@ -1,0 +1,23 @@
+# Lean build & cache
+lean/.lake/
+*.olean
+*.ilean
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# OS
+.DS_Store
