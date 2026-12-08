@@ -8,7 +8,12 @@ Self-contained companion repository bundling **three unpublished 4-page working 
 
 > **中文简介**：本仓库整理了三篇按 4 页双栏短文篇幅撰写的工作稿（未投稿、未同行评审）与配套的 Lean 4.16.0 形式化代码（40 条声明，无 `sorry`，仅用标准公理）。三篇短文分别讨论静态有向顶点割与双汇相带（Note I）、非自治开关的 $\Phi$-不变二分法与有限 $r$ 慢撤药淬灭界 `K3e`（Note II），以及任意 $N$ 级线性低通级联下的有序 $k_{\mathrm{el}}\to 0^+$ 双边夹逼 `C4e` 与量词反序坍塌 `C4d`（Note III）。在线交互图与 PDF 入口见 https://chlorogenic.github.io/kinetic-control-bounds/ 。
 
-> **Verification scope**: Lean 4.16.0 checks that the formalized matrix/ODE propositions follow deductively from their stated hypotheses; it does not validate biological truth or automatically certify prose-to-formal equivalence in the manuscripts. Numerical consistency and literature-table invariants are tested separately by the Python unit tests and Node.js JS-vs-Python audit.
+> **Verification scope**: Lean 4.16.0 checks that the formalized matrix/ODE propositions follow deductively from their stated hypotheses; it does not validate biological truth or automatically certify prose-to-formal equivalence in the manuscripts. Numerical consistency and literature-table invariants are tested separately by the 17 Python unit tests and Node.js JS-vs-Python audit (not counted among the 40 Lean declarations).
+>
+> **Empirical caveats & open tests (kept explicit in the manuscripts)**:
+> - **Note I (`B1`)**: The KRAS movable-cut causal audit explicitly flags caveat `B1` — effective cellular inactivation rates can differ from purified biochemical hydrolysis constants by 1–2 orders of magnitude.
+> - **Note II (`undecided`)**: Four published datasets are scored boundary-by-boundary; the quantitative PLX8394 disruptor wall ($f \ge (1+K_A)/2$) is marked *undecided* because $K_A$ was not measured, and slow-taper quenching (`K3c`/`K3e`) remains an open test.
+> - **Note III (`open`)**: Monotone `pJAK2` decay vs. delayed ~60 min `pSTAT` peak lies in the convolution fiber and rules out memoryless $Y = \Phi(A)$; same-compound, free-exposure-matched fast-vs-slow withdrawal tests (`C4e`) remain open.
 
 ---
 

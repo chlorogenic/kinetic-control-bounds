@@ -113,7 +113,7 @@
         </div>
         <div class="split-box" style="border-top: 3px solid var(--alert);">
           <div class="split-head" style="color:var(--alert);">3. Waveform-Fiber Loss · 波形纤维丢失 (C2b, C3)</div>
-          <p>依赖脉冲内部波形速率的瞬时冲刷判据在滤波下失效：&alpha;=1 动态钉扎解绑、&alpha;&lt;1 冲刷反超分裂，且三极点对称性 (k<sub>off</sub> &harr; k<sub>z</sub>) 抹除达峰时间反演，同时自然对应 JAK2 撤药中 pJAK2 &darr; 而 pSTAT 延迟 60 min 达峰。</p>
+          <p>依赖脉冲内部波形速率的瞬时冲刷判据在滤波下失效：&alpha;=1 动态钉扎解绑、&alpha;&lt;1 冲刷反超分裂，且三极点对称性 (k<sub>off</sub> &harr; k<sub>z</sub>) 抹除达峰时间反演；JAK2 撤药中 pJAK2 &darr; 对 60 min pSTAT 延迟峰排除了无记忆读出 Y=&Phi;(A)，而同化合物、匹配游离浓度的快慢撤药对照实验仍属空缺。</p>
         </div>
       </div>
     </div>
@@ -130,8 +130,8 @@
         sub: "H^∞(S)=0 ⇔ S cuts b→a; H_ss = p_O/(1+Da)",
         file: "OpenSystemKineticHorizon.lean",
         formula: "lim_{c→∞} A(c) = H^∞(S) = 0 ⇔ S cuts every supp(b) → supp(a) directed walk; H_ss(OFF) = p_O / (1 + Da)",
-        zh: "证明开放线性马氏网络的稳态残余活性下界完全由有向顶点割决定：不切断活性产生路径 O→输出 的被动夹持（如仅夹持 KRAS-GDP 态），其稳态地板严格等于 p_O/(1+Da)，对应体外水解率与活细胞实测速率间超 100 倍的地板错配。",
-        en: "Establishes M-matrix resolvent coercivity, exact finite-time monotonicity, dark-channel invariance, and the necessary-and-sufficient directed vertex-cut criterion for zero infinite-potency floor.",
+        zh: "证明开放线性马氏网络的稳态残余活性下界由有向顶点割决定：不切断活性产生路径 O→输出 的被动夹持，其稳态地板为 p_O/(1+Da)。KRAS 因果检验同时标注边界注记 B1：细胞内有效失活速率与纯化水解常数可相差 1–2 个数量级。",
+        en: "Establishes M-matrix resolvent coercivity, exact finite-time monotonicity, dark-channel invariance, and the directed vertex-cut criterion. Empirical KRAS cut-shift audit carries caveat B1 (1–2 orders of magnitude gap between cellular and purified rates).",
         decls: ["open_system_matrix_resolvent_wellposed", "open_system_resolvent_exact_horizon", "finite_time_horizon_flow_and_scale_monotonicity", "two_axis_orthogonality_and_off_on_duality", "matrix_dark_channel_invariance_and_pathway_horizon", "two_threshold_cell_fate_dichotomy_and_persister_trap", "directed_vertex_cut_horizon_iff_and_bounds"],
         pdf: "../prl1_vertex_cuts/manuscript/main.pdf",
         sim: "prl_trilogy_parameter_explorer.html#note1"
@@ -173,8 +173,8 @@
         sub: "L_A(t) ≤ ν/(1+ν/max(1,r)) < ν; f_dis ≥ (1+K_A)/2",
         file: "KineticMonotoneBridge.lean",
         formula: "L_A(t) ≤ ν / (1 + ν/max(1, r)) < ν  (K3e);   2/(k_off+k_d) < t* < (k_off k_d)^(-1/2)  (K3d)",
-        zh: "为预激活非平衡锁存建立重结合 Lyapunov 上界、对数平均达峰时间括号，以及任意有限 r 下慢撤药淬灭上界 K3e（ν→0⁺ 时锁存必然淬灭，与二聚体平台分离）；并刻画消除反常激活的二聚体破坏剂阈值 K4a–K4c。",
-        en: "Proves strict k_off monotonicity, rebinding ceiling, peak-time bracket, finite-r slow-taper quenching (K3e), and the monomer-dimer disruptor wall (K4a–K4c).",
+        zh: "为预激活非平衡锁存建立重结合 Lyapunov 上界、对数平均达峰时间括号、任意有限 r 慢撤药淬灭界 K3e，以及二聚体破坏剂阈值 K4a–K4c。四套公开数据逐边界判决：PLX8394 的无量纲墙 f ≥ (1+K_A)/2 因 K_A 未测而标为未决，慢撤药淬灭亦仍为开放检验。",
+        en: "Proves k_off monotonicity, rebinding ceiling, peak-time bracket, finite-r slow-taper quenching (K3e), and disruptor wall (K4a–K4c). In the 4-dataset boundary audit, the quantitative PLX8394 wall (unmeasured K_A) and slow-taper quenching are explicitly marked undecided.",
         decls: ["theorem_K3a", "theorem_K3b", "theorem_K3c", "theorem_K3d", "theorem_K3e", "theorem_K4a", "theorem_K4b", "theorem_K4c"],
         pdf: "../prl2_kinetic_bridge/manuscript/main.pdf",
         sim: "prl_trilogy_parameter_explorer.html#note2"
@@ -202,8 +202,8 @@
         sub: "Unpinning; t_z* > max t_Bat; z₁(k_off,k_z) = z₁(k_z,k_off)",
         file: "CascadeFilteredBounds.lean",
         formula: "z₁(k_off, k_deact, k_z; t) ≡ z₁(k_z, k_deact, k_off; t);   t_z* > max pairwise t_Bat",
-        zh: "刻画卷积纤维内部的信息丢失：有限冲刷面积打破 α=1 动态钉扎并使 α<1 反超分裂，三极点精确对称性证明无法由下游延迟达峰反演药物解离速率 k_off，并对应 JAK2 撤药后 pJAK2 单调下降而 pSTAT 60 min 达峰的动力学结构。",
-        en: "Proves dynamic unpinning under filtering, two-sided α < 1 split, exact pointwise k_off ↔ k_z washout symmetry, and strict delay beyond all pairwise Bateman peak times.",
+        zh: "刻画卷积纤维内部的信息丢失：有限冲刷面积打破 α=1 动态钉扎并使 α<1 反超分裂，三极点对称性抹除达峰时间对 k_off 的反演。单调 pJAK2 下降对 60 min pSTAT 延迟峰排除了无记忆读出 Y=Φ(A)；同化合物、匹配游离浓度的快慢撤药对照实验仍属空缺。",
+        en: "Proves dynamic unpinning under filtering, two-sided α < 1 split, exact k_off ↔ k_z washout symmetry, and strict peak delay. Monotone pJAK2 vs. ~60 min pSTAT peak rules out memoryless Y = Φ(A), while same-compound free-exposure-matched taper experiments remain open.",
         decls: ["theorem_C2b_independent_dimer_unpinning_and_fast_excess_transmission", "theorem_C3_cascade_peak_time_symmetry_and_pairwise_lower_bound"],
         pdf: "../prl3_cascade_bounds/manuscript/main.pdf",
         sim: "prl_trilogy_parameter_explorer.html#note3"
