@@ -1,4 +1,4 @@
-name: Verify PRL #1 & PRL #2 (Lean 4.16.0 + Tests)
+name: "Verify PRL #1 & PRL #2 (Lean 4.16.0 + Tests)"
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   lean-verify:
-    name: Lean 4.16.0 Proof & 24-Theorem Axiom Audit (0 sorry)
+    name: "Lean 4.16.0 Proof & 24-Theorem Axiom Audit (0 sorry)"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -16,7 +16,8 @@ jobs:
 
       - name: Install elan and Lean 4.16.0
         run: |
-          curl https://raw.githubusercontent.com/leanprover-community/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          set -euo pipefail
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSfL | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
       - name: Fetch Mathlib v4.16.0 precompiled cache
@@ -27,7 +28,7 @@ jobs:
         run: make lean
 
   python-and-explorer-audit:
-    name: Python Unit Tests & Interactive HTML Math Audit
+    name: "Python Unit Tests & Interactive HTML Math Audit"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -44,7 +45,7 @@ jobs:
           node-version: "22"
 
       - name: Install numerical dependencies
-        run: pip install numpy scipy
+        run: pip install numpy scipy matplotlib
 
-      - name: Run PRL #2 unit tests & HTML explorer exactness audit
+      - name: "Run PRL #2 unit tests & HTML explorer exactness audit"
         run: make test-python test-explorer
