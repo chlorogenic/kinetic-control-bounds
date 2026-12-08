@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PRL #1 · #2 · #3 Interactive Parameter Explorer — Kinetic Control Bounds</title>
+  <title>Kinetic Control Bounds — Interactive Parameter Explorer (Notes I · II · III)</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -196,35 +196,35 @@
       <div class="accent-bar"></div>
       <div class="head-body">
         <div>
-          <div class="kicker">Machine-Checked Lean 4.16.0 Trilogy (40 Declarations · 0 sorry)</div>
-          <h1>PRL #1 · #2 · #3 Interactive Parameter Explorer</h1>
+          <div class="kicker">Three 4-Page Working Manuscripts (Unpublished Drafts) · 40 Lean 4.16.0 Declarations (0 sorry)</div>
+          <h1>Kinetic Control Bounds — Interactive Parameter Explorer</h1>
           <p class="lead">
-            Exact static vertex-cut &amp; two-sink phase bands (PRL #1, 10 Lean), memoryless nonautonomous switch dichotomy &amp; K3e quenching (PRL #2, 14 Lean), and finite-bandwidth <em>N</em>-stage low-pass cascade separation vs. quantifier-order collapse (PRL #3, 16 Lean).
+            Static vertex-cut &amp; two-sink phase bands (Note I, 10 Lean theorems), memoryless nonautonomous switch dichotomy &amp; K3e quenching (Note II, 14 Lean theorems), and finite-bandwidth <em>N</em>-stage low-pass cascade separation vs. quantifier-order collapse (Note III, 16 Lean declarations).
           </p>
         </div>
         <div class="nav-links">
           <a class="link-btn" href="../index.html">&larr; Home 主页</a>
           <a class="link-btn" href="trilogy_theorem_map.html">Theorem Map 定理图谱</a>
-          <a class="link-btn" href="../prl1_vertex_cuts/manuscript/main.pdf">PRL #1</a>
-          <a class="link-btn" href="../prl2_kinetic_bridge/manuscript/main.pdf">PRL #2</a>
-          <a class="link-btn" href="../prl3_cascade_bounds/manuscript/main.pdf">PRL #3</a>
+          <a class="link-btn" href="../prl1_vertex_cuts/manuscript/main.pdf">Note I (4p)</a>
+          <a class="link-btn" href="../prl2_kinetic_bridge/manuscript/main.pdf">Note II (4p)</a>
+          <a class="link-btn" href="../prl3_cascade_bounds/manuscript/main.pdf">Note III (4p)</a>
         </div>
       </div>
       <div class="tabs" role="tablist">
         <button id="tab-prl1" class="tab-btn active" onclick="setTab('prl1')" role="tab" aria-selected="true">
-          PRL #1 · Vertex Cuts &amp; Two-Sink Band (10 Lean)
+          Note I · Vertex Cuts &amp; Two-Sink Band (10 Lean)
         </button>
         <button id="tab-prl2" class="tab-btn" onclick="setTab('prl2')" role="tab" aria-selected="false">
-          PRL #2 · Dimer Dichotomy &amp; K3e Quenching (14 Lean)
+          Note II · Dimer Dichotomy &amp; K3e Quenching (14 Lean)
         </button>
         <button id="tab-prl3" class="tab-btn" onclick="setTab('prl3')" role="tab" aria-selected="false">
-          PRL #3 · N-Stage Cascade C4e Pinch &amp; C4d Collapse (16 Lean)
+          Note III · N-Stage Cascade C4e Pinch &amp; C4d Collapse (16 Lean)
         </button>
       </div>
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 1: PRL #1                                                       -->
+    <!-- TAB 1: NOTE I                                                       -->
     <!-- =================================================================== -->
     <div id="view-prl1" class="card panel">
       <!-- 1A: Finite-rate 2-sink phase band -->
@@ -261,7 +261,7 @@
           </div>
 
           <div class="presets">
-            <button type="button" class="preset-btn" onclick="setPRL1Presets(0.60, 0.60, 0.20)">PRL #1 Fig. 1 (0.60, 0.60)</button>
+            <button type="button" class="preset-btn" onclick="setPRL1Presets(0.60, 0.60, 0.20)">Note I Fig. 1 (0.60, 0.60)</button>
             <button type="button" class="preset-btn" onclick="setPRL1Presets(0.50, 0.50, 0.25)">Symmetric (0.50, 0.50)</button>
             <button type="button" class="preset-btn" onclick="setPRL1Presets(0.30, 0.40, 0.00)">Deep sinks (Hs = 0)</button>
           </div>
@@ -550,7 +550,7 @@
     </div>
 
     <div class="footer">
-      All closed-form bounds &amp; ODE trajectories match <code>lean/OpenSystemKineticHorizon.lean</code> (PRL #1, 10), <code>lean/KineticMonotoneBridge.lean</code> (PRL #2, 14), and <code>lean/CascadeFilteredBounds.lean</code> (PRL #3, 16), audited via <code>interactive/audit_explorer_math.py</code>.
+      Closed-form bounds &amp; ODE trajectories correspond to <code>lean/OpenSystemKineticHorizon.lean</code> (Note I, 10), <code>lean/KineticMonotoneBridge.lean</code> (Note II, 14), and <code>lean/CascadeFilteredBounds.lean</code> (Note III, 16), checked numerically via <code>interactive/audit_explorer_math.py</code>.
     </div>
   </div>
 
@@ -1253,9 +1253,10 @@
       svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 50, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: "#0d9488" }, `Proved lower bound max t_Bat = ${(maxBat * 60).toFixed(0)} min`));
     }
 
-    // Support direct tab hash (#prl1, #prl2, #prl3)
-    const initHash = (typeof window !== "undefined" && window.location && window.location.hash) ? window.location.hash.replace("#", "") : "prl1";
-    setTab(["prl1", "prl2", "prl3"].includes(initHash) ? initHash : "prl1");
+    // Support direct tab hash (#note1/#note2/#note3 and legacy #prl1/#prl2/#prl3)
+    const rawHash = (typeof window !== "undefined" && window.location && window.location.hash) ? window.location.hash.replace("#", "") : "prl1";
+    const hashMap = { note1: "prl1", note2: "prl2", note3: "prl3", prl1: "prl1", prl2: "prl2", prl3: "prl3" };
+    setTab(hashMap[rawHash] || "prl1");
   </script>
 </body>
 </html>

@@ -42,23 +42,23 @@ Every dataset is audited strictly from open-access raw tables and author-reporte
 
 ---
 
-## 3. APS PRL Manuscript & Reproducibility
+## 3. 4-Page Working Manuscript & Reproducibility
 
-- **Main Letter (4 pp.)**: [`manuscript/main.pdf`](manuscript/main.pdf) ([`manuscript/main.tex`](manuscript/main.tex)) — 24/24 verified references in strict visual order, 0 warnings/overfulls
-- **Supplemental Material (6 pp.)**: [`manuscript/supplemental.pdf`](manuscript/supplemental.pdf) ([`manuscript/supplemental.tex`](manuscript/supplemental.tex)) — complete `K3e` Kamke proof and honest audit tables
-- **Machine-Checked Lean 4.16.0 Proofs (14 theorems)**: [`../lean/KineticMonotoneBridge.lean`](../lean/KineticMonotoneBridge.lean)
-- **Interactive Parameter Explorer (Tab 2)**: [`../interactive/prl1_prl2_parameter_explorer.html`](../interactive/prl1_prl2_parameter_explorer.html)
+- **Working Draft (4 pp., unpublished)**: [`manuscript/main.pdf`](manuscript/main.pdf) ([`manuscript/main.tex`](manuscript/main.tex)) — 24/24 references in visual order, 0 LaTeX warnings/overfulls
+- **Supplemental Material (6 pp.)**: [`manuscript/supplemental.pdf`](manuscript/supplemental.pdf) ([`manuscript/supplemental.tex`](manuscript/supplemental.tex)) — `K3e` Kamke proof and empirical audit tables
+- **Lean 4.16.0 Formalized Proofs (14 theorems)**: [`../lean/KineticMonotoneBridge.lean`](../lean/KineticMonotoneBridge.lean)
+- **Interactive Parameter Explorer (Tab 2)**: [`../interactive/prl_trilogy_parameter_explorer.html`](../interactive/prl_trilogy_parameter_explorer.html)
 
 From the repository root:
 
 ```bash
-# 1. Verify all 24 Lean 4.16.0 theorems (10 PRL #1 + 14 PRL #2, 0 sorry, standard axioms only)
+# 1. Type-check all 40 Lean 4.16.0 declarations across Notes I–III (0 sorry, standard axioms only)
 make lean
 
-# 2. Run PRL #2 unit tests (K1a-K4c analytical laws, stiff ODEs, 4-cohort empirical invariants)
+# 2. Run Note II & Note III Python unit tests (17/17)
 make test-python
 
-# 3. Audit interactive HTML parameter explorer math against kinetic_bridge_core.py
+# 3. Audit interactive HTML parameter explorer JS against Python closed forms & ODEs
 make test-explorer
 ```
 

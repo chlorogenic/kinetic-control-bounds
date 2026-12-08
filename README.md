@@ -1,37 +1,39 @@
-# Kinetic Control Bounds — Machine-Checked PRL Trilogy (#1 · #2 · #3)
+# Kinetic Control Bounds — Three 4-Page Working Notes & Lean 4.16.0 Formalizations
 
-[![Verify PRL #1, #2 & #3 (Lean 4.16.0 + Tests)](https://github.com/chlorogenic/kinetic-control-bounds/actions/workflows/verify_prl_trilogy.yml/badge.svg)](https://github.com/chlorogenic/kinetic-control-bounds/actions/workflows/verify_prl_trilogy.yml)
+[![Verify Lean 4.16.0 Proofs & Numerical Audits](https://github.com/chlorogenic/kinetic-control-bounds/actions/workflows/verify_prl_trilogy.yml/badge.svg)](https://github.com/chlorogenic/kinetic-control-bounds/actions/workflows/verify_prl_trilogy.yml)
 
-**Live GitHub Pages Portal & Interactive Simulators**: https://chlorogenic.github.io/kinetic-control-bounds/
+**Live GitHub Pages Portal & Interactive Parameter Explorer**: https://chlorogenic.github.io/kinetic-control-bounds/
 
-Clean, self-contained companion repository bundling **three 4-page APS PRL manuscripts**, **40 machine-checked Lean 4.16.0 declarations** (34 top-level theorems + 6 foundational cascade lemmas; **0 `sorry`**, **0 warnings**, standard axioms `[propext, Classical.choice, Quot.sound]` only), **17 reproducible Python ODE & empirical audit tests**, an interactive **3-tab parameter explorer**, and an interactive **trilogy theorem map**.
+Self-contained companion repository bundling **three unpublished 4-page working manuscripts** (formatted in two-column 4-page letter layout; not submitted or peer-reviewed), **40 Lean 4.16.0 formalized declarations** (34 named `theorem`s + 6 helper `lemma`s, no `sorryAx`, Lean's standard axioms `[propext, Classical.choice, Quot.sound]` only, zero Lean compiler warnings), **17 Python unit tests**, an interactive **3-tab parameter explorer**, and a **theorem dependency map**.
 
-> **中文简介**：本仓库完整收录三篇自洽理论物理短文（PRL #1 / #2 / #3）及全部 40 条 Lean 4.16.0 机器证明，刻画开放生化网络在未知单调非线性传感器 $\Phi$ 与任意 $N$ 级低通滤波级联下的精确控制边界——涵盖静态有向顶点割与双汇相带（PRL #1）、非自治开关 $\Phi$-不变二分法与有限 $r$ 淬灭界 `K3e`（PRL #2），以及有限带宽级联下有序 $k_{\mathrm{el}}\to 0^+$ 双边夹逼 `C4e` 与量词反序坍塌 `C4d`（PRL #3）。欢迎直接访问 [在线展示页与交互参数模拟器](https://chlorogenic.github.io/kinetic-control-bounds/)。
+> **中文简介**：本仓库整理了三篇按 4 页双栏短文篇幅撰写的工作稿（未投稿、未同行评审）与配套的 Lean 4.16.0 形式化代码（40 条声明，无 `sorry`，仅用标准公理）。三篇短文分别讨论静态有向顶点割与双汇相带（Note I）、非自治开关的 $\Phi$-不变二分法与有限 $r$ 慢撤药淬灭界 `K3e`（Note II），以及任意 $N$ 级线性低通级联下的有序 $k_{\mathrm{el}}\to 0^+$ 双边夹逼 `C4e` 与量词反序坍塌 `C4d`（Note III）。在线交互图与 PDF 入口见 https://chlorogenic.github.io/kinetic-control-bounds/ 。
+
+> **Verification scope**: Lean 4.16.0 checks that the formalized matrix/ODE propositions follow deductively from their stated hypotheses; it does not validate biological truth or automatically certify prose-to-formal equivalence in the manuscripts. Numerical consistency and literature-table invariants are tested separately by the Python unit tests and Node.js JS-vs-Python audit.
 
 ---
 
 ## Quick Links
 
 - **Live Portal (Bilingual EN / 中文)**: https://chlorogenic.github.io/kinetic-control-bounds/ ([`index.html`](index.html))
-- **Interactive 3-Tab Parameter Explorer (PRL #1 · #2 · #3)**: [Launch Online](https://chlorogenic.github.io/kinetic-control-bounds/interactive/prl_trilogy_parameter_explorer.html) | [`interactive/prl_trilogy_parameter_explorer.html`](interactive/prl_trilogy_parameter_explorer.html)
-- **Interactive Trilogy Theorem Map (40 Lean Decls)**: [Launch Online](https://chlorogenic.github.io/kinetic-control-bounds/interactive/trilogy_theorem_map.html) | [`interactive/trilogy_theorem_map.html`](interactive/trilogy_theorem_map.html)
-- **PRL #1 — Directed Vertex Cuts & Linear Subadditivity in Open-System Biological Control**
-  - Main Letter (4 pp.): [`prl1_vertex_cuts/manuscript/main.pdf`](prl1_vertex_cuts/manuscript/main.pdf) | Supplemental Material (16 pp.): [`prl1_vertex_cuts/manuscript/supplemental.pdf`](prl1_vertex_cuts/manuscript/supplemental.pdf)
+- **Interactive 3-Tab Parameter Explorer**: [Launch Online](https://chlorogenic.github.io/kinetic-control-bounds/interactive/prl_trilogy_parameter_explorer.html) | [`interactive/prl_trilogy_parameter_explorer.html`](interactive/prl_trilogy_parameter_explorer.html)
+- **Interactive Theorem Dependency Map**: [Launch Online](https://chlorogenic.github.io/kinetic-control-bounds/interactive/trilogy_theorem_map.html) | [`interactive/trilogy_theorem_map.html`](interactive/trilogy_theorem_map.html)
+- **Note I (`prl1_vertex_cuts/`) — Directed Vertex Cuts & Linear Subadditivity in Open-System Biological Control**
+  - Working Draft (4 pp.): [`prl1_vertex_cuts/manuscript/main.pdf`](prl1_vertex_cuts/manuscript/main.pdf) | Supplemental Material (16 pp.): [`prl1_vertex_cuts/manuscript/supplemental.pdf`](prl1_vertex_cuts/manuscript/supplemental.pdf)
   - Lean 4.16.0 Formalization (10 theorems): [`lean/OpenSystemKineticHorizon.lean`](lean/OpenSystemKineticHorizon.lean)
-- **PRL #2 — Nonautonomous Kinetic Bounds & Monotone-Invariant Mechanism Identifiability in Driven Biochemical Switches**
-  - Main Letter (4 pp.): [`prl2_kinetic_bridge/manuscript/main.pdf`](prl2_kinetic_bridge/manuscript/main.pdf) | Supplemental Material (6 pp.): [`prl2_kinetic_bridge/manuscript/supplemental.pdf`](prl2_kinetic_bridge/manuscript/supplemental.pdf)
+- **Note II (`prl2_kinetic_bridge/`) — Nonautonomous Kinetic Bounds & Monotone-Invariant Mechanism Identifiability in Driven Biochemical Switches**
+  - Working Draft (4 pp.): [`prl2_kinetic_bridge/manuscript/main.pdf`](prl2_kinetic_bridge/manuscript/main.pdf) | Supplemental Material (6 pp.): [`prl2_kinetic_bridge/manuscript/supplemental.pdf`](prl2_kinetic_bridge/manuscript/supplemental.pdf)
   - Lean 4.16.0 Formalization (14 theorems): [`lean/KineticMonotoneBridge.lean`](lean/KineticMonotoneBridge.lean)
-- **PRL #3 — Slow-Clearance Mechanism Separation Without Residence-Time Readout Across Arbitrary Linear Signaling Cascades**
-  - Main Letter (4 pp.): [`prl3_cascade_bounds/manuscript/main.pdf`](prl3_cascade_bounds/manuscript/main.pdf) | Supplemental Material (7 pp.): [`prl3_cascade_bounds/manuscript/supplemental.pdf`](prl3_cascade_bounds/manuscript/supplemental.pdf)
-  - Lean 4.16.0 Formalization (16 declarations = 6 cascade lemmas + 10 theorems): [`lean/CascadeFilteredBounds.lean`](lean/CascadeFilteredBounds.lean)
+- **Note III (`prl3_cascade_bounds/`) — Slow-Clearance Mechanism Separation Without Residence-Time Readout Across Arbitrary Linear Signaling Cascades**
+  - Working Draft (4 pp.): [`prl3_cascade_bounds/manuscript/main.pdf`](prl3_cascade_bounds/manuscript/main.pdf) | Supplemental Material (7 pp.): [`prl3_cascade_bounds/manuscript/supplemental.pdf`](prl3_cascade_bounds/manuscript/supplemental.pdf)
+  - Lean 4.16.0 Formalization (16 declarations = 6 helper lemmas + 10 theorems): [`lean/CascadeFilteredBounds.lean`](lean/CascadeFilteredBounds.lean)
 
 ---
 
-## What Is Proved (40 Machine-Checked Lean 4.16.0 Declarations)
+## Formalized Declarations (40 Lean 4.16.0 Declarations)
 
-### Part 1 · Static Axis — Directed Vertex Cuts & Two-Sink Subadditivity ([`lean/OpenSystemKineticHorizon.lean`](lean/OpenSystemKineticHorizon.lean), 10 Theorems)
+### Note I · Static Axis — Directed Vertex Cuts & Two-Sink Subadditivity ([`lean/OpenSystemKineticHorizon.lean`](lean/OpenSystemKineticHorizon.lean), 10 Theorems)
 
-| # | Lean 4 Declaration | Core Mathematical Statement |
+| # | Lean 4 Declaration | Formalized Mathematical Statement |
 | :-: | :--- | :--- |
 | 1 | `open_system_matrix_resolvent_wellposed` | $L^1$ coercivity, invertibility, and unique steady state of $\mathbf{M} = \gamma\mathbf{I} - \mathbf{W} + \operatorname{diag}(\mathbf{r})$ |
 | 2 | `open_system_resolvent_exact_horizon` | Exact resolvent floor and monotonicity under diagonal clearance |
@@ -44,30 +46,30 @@ Clean, self-contained companion repository bundling **three 4-page APS PRL manus
 | 9 | `network_composition_feedback_and_sensitivity_laws` | Network composition, feedback, and exact sensitivity identities |
 | 10 | `finite_rate_resolvent_dissipation_and_poisson_cme` | Finite-rate two-sink phase band $\max(0, u_1+u_2-1) \le u_{12} \le \min(u_1, u_2)$ and open-CME product-Poisson lift |
 
-### Part 2 · Dynamic Five-Condition Corner — $\Phi$-Invariant Switch Identifiability ([`lean/KineticMonotoneBridge.lean`](lean/KineticMonotoneBridge.lean), 14 Theorems)
+### Note II · Dynamic Corner — $\Phi$-Invariant Switch Identifiability ([`lean/KineticMonotoneBridge.lean`](lean/KineticMonotoneBridge.lean), 14 Theorems)
 
-| Group | Lean 4 Declarations | Core Mathematical Statement |
+| Group | Lean 4 Declarations | Formalized Mathematical Statement |
 | :--- | :--- | :--- |
 | **K1** | `theorem_K1a`, `theorem_K1b`, `theorem_K1c` | Independent two-site dimers remain on the binomial manifold for any nonautonomous $c(t) \ge 0$, pinning $\max_t Y(t) \equiv \Phi(1/2)$ regardless of $k_{\mathrm{off}}$ or washout speed |
 | **K2** | `theorem_K2a`, `theorem_K2b`, `theorem_K2c` | Cooperative dimer static peak $P_{\mathrm{ss}}(\alpha) = (1+\sqrt{\alpha})^{-1}$; washout exceeds static peak **iff $\alpha < 1$** for any strictly increasing $\Phi$; uniform off-rate scaling invariance |
-| **K3** | `theorem_K3a`, `theorem_K3b`, `theorem_K3c`, `theorem_K3d`, `theorem_K3e` | Primed nonequilibrium latch: strict $k_{\mathrm{off}}$ monotonicity, Lyapunov re-binding ceiling, rapid-equilibrium ceiling $P_{\mathrm{QE}}(\nu) < \nu/e$, logarithmic-mean peak-time bracket $2/(k_{\mathrm{off}}+k_{\mathrm{deact}}) < t^* < (k_{\mathrm{off}}k_{\mathrm{deact}})^{-1/2}$, and universal finite-$r$ slow-taper quenching $L_A(t) \le \frac{\nu}{1 + \nu/\max(1,r)} < \nu$ |
+| **K3** | `theorem_K3a`, `theorem_K3b`, `theorem_K3c`, `theorem_K3d`, `theorem_K3e` | Primed nonequilibrium latch: strict $k_{\mathrm{off}}$ monotonicity, Lyapunov re-binding ceiling, rapid-equilibrium ceiling $P_{\mathrm{QE}}(\nu) < \nu/e$, logarithmic-mean peak-time bracket $2/(k_{\mathrm{off}}+k_{\mathrm{deact}}) < t^* < (k_{\mathrm{off}}k_{\mathrm{deact}})^{-1/2}$, and finite-$r$ slow-taper quenching $L_A(t) \le \frac{\nu}{1 + \nu/\max(1,r)} < \nu$ |
 | **K4** | `theorem_K4a`, `theorem_K4b`, `theorem_K4c` | Monomer–dimer disruptor wall $f_{\mathrm{dis}} \ge (1+K_A)/2$ abolishing paradoxical activation and preserving $\Phi$-invariant crossover doses $c_{\mathrm{cross}}$ |
 
-### Part 3 · Finite-Bandwidth Low-Pass Cascades — Ordered $k_{\mathrm{el}} \to 0^+$ Separation & Quantifier Sharpness ([`lean/CascadeFilteredBounds.lean`](lean/CascadeFilteredBounds.lean), 16 Declarations)
+### Note III · Finite-Bandwidth Low-Pass Cascades — Ordered $k_{\mathrm{el}} \to 0^+$ Separation & Quantifier Sharpness ([`lean/CascadeFilteredBounds.lean`](lean/CascadeFilteredBounds.lean), 16 Declarations)
 
-| Group | Lean 4 Declarations | Core Mathematical Statement |
+| Group | Lean 4 Declarations | Formalized Mathematical Statement |
 | :--- | :--- | :--- |
 | **Cascade Core** | `filter_Linf_contraction`, `filter_nonneg_on`, `filter_dwell_lower_bound`, `cascade_Linf_contraction`, `cascade_nonneg_on`, `cascade_dwell_lower_bound` | Inductive $L^\infty$-contraction ($A \le M \Rightarrow z_N \le M$), positivity preservation, and explicit $N$-stage dwell-window lower bounds |
 | **C1a–C1** | `theorem_C1a`, `theorem_C1` | Protocol-independent latch telescoping conservation ledger, monotone $\mathrm{pJAK2} = L_B + L_A$ decay, and filtered latch triple ceiling $\min(\min_j k_j/k_{\mathrm{deact}}, P_{\mathrm{inst}}(r), C(r,\gamma)) < \gamma$ |
 | **C2–C2b** | `theorem_C2`, `theorem_C2b` | Survival of independent & $\alpha \ge 1$ static ceilings vs. dynamic unpinning ($\alpha = 1$) and two-sided $\alpha < 1$ washout-excess split under linear filtering |
-| **C3** | `theorem_C3` | Exact $c \equiv 0$ 3-pole washout certification, pointwise $k_{\mathrm{off}} \leftrightarrow k_z$ symmetry (erasing washout $k_{\mathrm{off}}$ inversion), and strict delay $t_z^* > \max t_{\mathrm{Bat}}$ explaining JAK2 $\mathrm{pJAK2}\downarrow \to \mathrm{pSTAT}$ 60 min peak |
+| **C3** | `theorem_C3` | Exact $c \equiv 0$ 3-pole washout certification, pointwise $k_{\mathrm{off}} \leftrightarrow k_z$ symmetry (erasing washout $k_{\mathrm{off}}$ inversion), and strict delay $t_z^* > \max t_{\mathrm{Bat}}$ |
 | **C4–C4e** | `theorem_C4`, `theorem_C4b`, `theorem_C4c`, `theorem_C4d`, `theorem_C4e` | Ordered limit (fix $(N, k_j)$ first, then $k_{\mathrm{el}} \to 0^+$) pinches cooperative dimers two-sidedly into $(P_{\mathrm{ss}}(\alpha)-\varepsilon, P_{\mathrm{ss}}(\alpha)+\varepsilon]$ and glues with latch quenching for $\Phi$-invariant separation (`C4e`); reversed order $k_z/k_{\mathrm{el}} \to 0$ collapses dimers beneath $(4/\sqrt{\alpha})(k_z/k_{\mathrm{el}}) \to 0$ (`C4d`) |
 
 ---
 
-## Reproducible Verification
+## Reproducible Local & CI Checks
 
-Verify all **40 Lean 4.16.0 declarations** (standard-axiom whitelist, 0 `sorry`, 0 warnings), all **17 Python unit tests** (8 PRL #2 + 9 PRL #3), and the **Node.js interactive HTML math & ODE audit** (`< 1e-12` closed-form + SciPy Radau check):
+Run Lean 4.16.0 type-checking and standard-axiom whitelist auditing (0 `sorry`, 0 Lean compiler warnings), all 17 Python unit tests (8 for Note II + 9 for Note III), and the Node.js JS-vs-Python numerical audit:
 
 ```bash
 make verify
@@ -77,9 +79,9 @@ make verify
 
 ## Acknowledgments / 致谢
 
-- **Gemini**: Gratefully acknowledged for sustained collaboration across the theoretical framing, all 40 machine-checked Lean 4.16.0 formal proofs, automated numerical & CI auditing, and interactive visualization engineering.
-- **Grok**: Gratefully acknowledged for incisive adversarial stress-testing, counterexample discovery (including quantifier-order sharpness `C4d` and waveform-fiber limits), and crisp theorem-splitting critique.
-- **致谢（中文）**：衷心感谢 **Gemini** 在整体理论架构推进、40 条 Lean 4.16.0 形式化证明工程、自动化审计与交互可视化中的持续协助，以及 **Grok** 在反例试错、边界尖锐性审视与核心定理拆分上的敏锐洞察。
+- **Gemini**: Thanked for sustained collaboration across theoretical structuring, Lean 4.16.0 formalization, automated numerical & CI checks, and interactive visualizations.
+- **Grok**: Thanked for incisive adversarial stress-testing, counterexample discovery (including quantifier-order sharpness `C4d` and waveform-fiber limits), and critique of theorem splits.
+- **致谢（中文）**：感谢 **Gemini** 在理论结构整理、Lean 4.16.0 形式化证明编写、自动化数值/CI 测试与交互可视化中的持续协助，以及 **Grok** 在反例试错、边界尖锐性审视与核心命题拆解中的敏锐意见。
 
 ---
 
@@ -88,20 +90,20 @@ make verify
 ```text
 kinetic-control-bounds/
 ├── index.html                                     # Bilingual EN/中文 GitHub Pages landing page
-├── Makefile                                       # One-command 40-decl Lean + 17 Python + JS audit
+├── Makefile                                       # One-command Lean + 17 Python + JS audit
 ├── .github/workflows/verify_prl_trilogy.yml       # CI workflow (Lean 4.16.0 + Python + Node)
 ├── lean/
 │   ├── lean-toolchain                             # leanprover/lean4:v4.16.0
 │   ├── lakefile.lean & lake-manifest.json         # Pinned Mathlib v4.16.0
-│   ├── OpenSystemKineticHorizon.lean              # PRL #1 (10 theorems)
-│   ├── KineticMonotoneBridge.lean                 # PRL #2 (14 theorems)
-│   └── CascadeFilteredBounds.lean                 # PRL #3 (16 decls: 6 lemmas + 10 theorems)
-├── prl1_vertex_cuts/                              # PRL #1 4p Letter + 16p SM + figures + audits
-├── prl2_kinetic_bridge/                           # PRL #2 4p Letter + 6p SM + data + 8 tests
-├── prl3_cascade_bounds/                           # PRL #3 4p Letter + 7p SM + figures + 9 tests
+│   ├── OpenSystemKineticHorizon.lean              # Note I (10 theorems)
+│   ├── KineticMonotoneBridge.lean                 # Note II (14 theorems)
+│   └── CascadeFilteredBounds.lean                 # Note III (16 decls: 6 lemmas + 10 theorems)
+├── prl1_vertex_cuts/                              # Note I 4p draft + 16p SM + figures + audits
+├── prl2_kinetic_bridge/                           # Note II 4p draft + 6p SM + data + 8 tests
+├── prl3_cascade_bounds/                           # Note III 4p draft + 7p SM + figures + 9 tests
 └── interactive/
-    ├── prl_trilogy_parameter_explorer.html        # Unified 3-tab PRL #1/#2/#3 parameter simulator
-    ├── trilogy_theorem_map.html                   # Interactive 40-declaration theorem dependency map
-    ├── prl1_prl2_parameter_explorer.html          # Seamless redirect preserving earlier shared links
-    └── audit_explorer_math.py                     # Automated Node.js + Python + SciPy exactness check
+    ├── prl_trilogy_parameter_explorer.html        # Unified 3-tab parameter simulator
+    ├── trilogy_theorem_map.html                   # Interactive 40-declaration dependency map
+    ├── prl1_prl2_parameter_explorer.html          # Redirect preserving earlier URL
+    └── audit_explorer_math.py                     # Automated Node.js + Python + SciPy check
 ```

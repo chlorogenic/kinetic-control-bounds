@@ -203,7 +203,7 @@ def _validate_binary(dest: Path, data: bytes, url: str) -> None:
 def _fetch_bytes(url: str, timeout: int = 120) -> bytes:
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "Mozilla/5.0 (compatible; druggable-target-formalization/1.0)"},
+        headers={"User-Agent": "Mozilla/5.0 (compatible; kinetic-control-bounds/1.0)"},
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read()

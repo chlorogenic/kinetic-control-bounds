@@ -1,4 +1,4 @@
-name: "Verify PRL #1, #2 & #3 (Lean 4.16.0 + Tests)"
+name: "Verify Lean 4.16.0 Proofs & Numerical Audits"
 
 on:
   push:
@@ -8,11 +8,11 @@ on:
 
 jobs:
   lean-verify:
-    name: "Lean 4.16.0 Proof & 40-Decl Axiom Audit (0 sorry)"
+    name: "Lean 4.16.0 Type-Check & 40-Decl Axiom Audit (0 sorry)"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install elan and Lean 4.16.0
         run: |
@@ -24,28 +24,28 @@ jobs:
         working-directory: lean
         run: lake exe cache get
 
-      - name: "Compile PRL #1 (10), PRL #2 (14) & PRL #3 (16) Lean Proofs"
+      - name: "Compile Note I (10), Note II (14) & Note III (16) Lean Proofs"
         run: make lean
 
   python-and-explorer-audit:
-    name: "17 Python Unit Tests & Interactive HTML Math Audit"
+    name: "17 Python Unit Tests & Interactive HTML JS Audit"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
       - name: Install numerical dependencies
         run: pip install numpy scipy matplotlib
 
-      - name: "Run PRL #2 (8) + PRL #3 (9) unit tests & HTML JS audit"
+      - name: "Run Note II (8) + Note III (9) unit tests & HTML JS audit"
         run: make test-python test-explorer
