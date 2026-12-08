@@ -79,7 +79,7 @@
       </div>
 
       <div class="col-4 card pad">
-        <div id="ins-tag" class="ins-tag" style="color:var(--blue)">Note I · Static Axis</div>
+        <div id="ins-tag" class="ins-tag" style="color:var(--blue)">Note I · Steady-State Topology</div>
         <h2 id="ins-title" class="ins-title">Select a node</h2>
         <div class="meta-row">
           <div class="meta-box"><div class="meta-lbl">Lean 4 File</div><div id="ins-file" class="meta-val"></div></div>
@@ -105,15 +105,15 @@
       <div class="split-grid">
         <div class="split-box" style="border-top: 3px solid var(--teal);">
           <div class="split-head" style="color:var(--teal);">1. Free L&infin; Contraction · 免费下传 (C1a, C1, C2)</div>
-          <p><strong>A &le; M &rArr; z<sub>N</sub> &le; M</strong> 对任意 N 级低通级联与未知单调 &Phi; 均自动成立：独立二聚体上界 &Phi;(1/2)、&alpha; &ge; 1 协同二聚体稳态上界、以及有限 r 锁存慢撤药淬灭上界 &gamma; 全部无损下传。</p>
+          <p><strong>A &le; M &rArr; z<sub>N</sub> &le; M</strong> 对任意 N 级低通级联与未知严格递增映射 &Phi; 均自动成立：独立二聚体上界 &Phi;(1/2)、&alpha; &ge; 1 协同二聚体稳态上界、以及有限 r 锁存慢清除衰减上界 &gamma; 全部无损下传。</p>
         </div>
         <div class="split-box" style="border-top: 3px solid var(--indigo);">
-          <div class="split-head" style="color:var(--indigo);">2. Ordered Dwell-Time Pinch · 有序停留夹逼 (C4–C4e vs C4d)</div>
-          <p>先固定级联 (N, k<sub>j</sub>) 再取 k<sub>el</sub> &rarr; 0<sup>+</sup>，协同二聚体经 Metzler 停留时间双边夹逼到 P<sub>ss</sub>(&alpha;) &plusmn; &epsilon;，与锁存淬灭界拼接实现 &Phi;-不变机制分离 (<code>C4e</code>)；反序 k<sub>z</sub>/k<sub>el</sub> &rarr; 0 则二聚体坍塌 (<code>C4d</code>)。</p>
+          <div class="split-head" style="color:var(--indigo);">2. Ordered Dwell-Time Bracketing · 有序停留夹逼 (C4–C4e vs C4d)</div>
+          <p>先固定级联 (N, k<sub>j</sub>) 再取 k<sub>el</sub> &rarr; 0<sup>+</sup>，协同二聚体经 Metzler 停留时间双边夹逼于 P<sub>ss</sub>(&alpha;) &plusmn; &epsilon;，与锁存衰减界拼接实现 &Phi;-不变机制分离 (<code>C4e</code>)；极限反序 k<sub>z</sub>/k<sub>el</sub> &rarr; 0 则二聚体坍塌 (<code>C4d</code>)。</p>
         </div>
         <div class="split-box" style="border-top: 3px solid var(--alert);">
-          <div class="split-head" style="color:var(--alert);">3. Waveform-Fiber Loss · 波形纤维丢失 (C2b, C3)</div>
-          <p>依赖脉冲内部波形速率的瞬时冲刷判据在滤波下失效：&alpha;=1 动态钉扎解绑、&alpha;&lt;1 冲刷反超分裂，且三极点对称性 (k<sub>off</sub> &harr; k<sub>z</sub>) 抹除达峰时间反演；JAK2 撤药中 pJAK2 &darr; 对 60 min pSTAT 延迟峰排除了无记忆读出 Y=&Phi;(A)，而同化合物、匹配游离浓度的快慢撤药对照实验仍属空缺。</p>
+          <div class="split-head" style="color:var(--alert);">3. Convolution-Fiber Loss · 卷积纤维信息丢失 (C2b, C3)</div>
+          <p>依赖脉冲内部波形速率的瞬时洗脱判据在滤波下失效：&alpha;=1 动态钉扎解绑、&alpha;&lt;1 洗脱反超分裂，且三极点对称性 (k<sub>off</sub> &harr; k<sub>z</sub>) 抹除达峰时间反演；JAK2 撤药中 pJAK2 &darr; 对 60 min pSTAT 延迟峰排除了无记忆读出 Y=&Phi;(A)，而同化合物、匹配游离浓度的快慢撤药对照实验仍属空缺。</p>
         </div>
       </div>
     </div>
@@ -124,13 +124,13 @@
       // Note I column (x = 20, w = 220)
       {
         id: "p1-cut", x: 20, y: 52, w: 220, h: 112, color: "#0f4c81",
-        tag: "Note I · Static Axis", count: "7 Lean Theorems",
-        title: "Directed Vertex Cuts & Movable Horizon",
-        short: "Thms. 1–7: Resolvent Floor & Cut Iff",
+        tag: "Note I · Steady-State Topology", count: "7 Lean Theorems",
+        title: "Directed Vertex Cuts & State-Dependent Clearance Cut",
+        short: "Thms. 1–7: Resolvent Bound & Cut Iff",
         sub: "H^∞(S)=0 ⇔ S cuts b→a; H_ss = p_O/(1+Da)",
         file: "OpenSystemKineticHorizon.lean",
         formula: "lim_{c→∞} A(c) = H^∞(S) = 0 ⇔ S cuts every supp(b) → supp(a) directed walk; H_ss(OFF) = p_O / (1 + Da)",
-        zh: "证明开放线性马氏网络的稳态残余活性下界由有向顶点割决定：不切断活性产生路径 O→输出 的被动夹持，其稳态地板为 p_O/(1+Da)。KRAS 因果检验同时标注边界注记 B1：细胞内有效失活速率与纯化水解常数可相差 1–2 个数量级。",
+        zh: "证明开放线性马氏网络的稳态残余活性下界由有向顶点割决定：不切断活性产生路径 O→输出 的被动夹持，其稳态下界为 p_O/(1+Da)。KRAS 因果检验同时标注边界注记 B1：细胞内有效失活速率与纯化水解常数可相差 1–2 个数量级。",
         en: "Establishes M-matrix resolvent coercivity, exact finite-time monotonicity, dark-channel invariance, and the directed vertex-cut criterion. Empirical KRAS cut-shift audit carries caveat B1 (1–2 orders of magnitude gap between cellular and purified rates).",
         decls: ["open_system_matrix_resolvent_wellposed", "open_system_resolvent_exact_horizon", "finite_time_horizon_flow_and_scale_monotonicity", "two_axis_orthogonality_and_off_on_duality", "matrix_dark_channel_invariance_and_pathway_horizon", "two_threshold_cell_fate_dichotomy_and_persister_trap", "directed_vertex_cut_horizon_iff_and_bounds"],
         pdf: "../prl1_vertex_cuts/manuscript/main.pdf",
@@ -138,14 +138,14 @@
       },
       {
         id: "p1-band", x: 20, y: 196, w: 220, h: 118, color: "#0f4c81",
-        tag: "Note I · Static Axis", count: "3 Lean Theorems",
-        title: "Rank-1 Schur Submodularity & Two-Sink Band",
+        tag: "Note I · Steady-State Topology", count: "3 Lean Theorems",
+        title: "Rank-1 Schur Reduction & Two-Sink Phase Band",
         short: "Thms. 8–10: Σ ≤ 0 & Two-Sink Band",
         sub: "max(0, u₁+u₂-1) ≤ u₁₂ ≤ min(u₁,u₂) + CME",
         file: "OpenSystemKineticHorizon.lean",
         formula: "Δ_S(v) = h_v x_v / G_vv,  Σ_S(v₁,v₂) ≤ 0;  max(0, u₁+u₂−1) ≤ u₁₂ ≤ min(u₁, u₂)",
-        zh: "利用秩 1 Schur 补证明任意固定网络上的单点清除增益满足普适次模性（非超加性 Σ ≤ 0），并将任意有限速率双靶联合生存率精确夹逼在相带 [max(0,u₁+u₂-1), min(u₁,u₂)] 内，并提升至开系统化学主方程（乘积泊松分布）。",
-        en: "Proves universal linear submodularity via rank-1 Schur updates, exact finite-rate two-sink survival phase bands, and exact open-CME product-Poisson lifting.",
+        zh: "利用秩 1 Schur 补证明任意固定网络上的单点清除增益满足次模性（线性次可加性 Σ ≤ 0），并将有限速率双汇联合生存率精确夹逼在相带 [max(0,u₁+u₂-1), min(u₁,u₂)] 内，并推广至开系统化学主方程（乘积泊松分布）。",
+        en: "Proves clearance-gain submodularity and linear subadditivity via rank-1 Schur-complement updates, finite-rate two-sink survival phase bands, and extension to the open chemical master equation.",
         decls: ["rank1_cut_drop_and_universal_submodularity", "network_composition_feedback_and_sensitivity_laws", "finite_rate_resolvent_dissipation_and_poisson_cme"],
         pdf: "../prl1_vertex_cuts/manuscript/main.pdf",
         sim: "prl_trilogy_parameter_explorer.html#note1"
@@ -153,28 +153,28 @@
       // Note II column (x = 270, w = 220)
       {
         id: "p2-dimer", x: 270, y: 52, w: 220, h: 112, color: "#0d9488",
-        tag: "Note II · Dynamic Corner", count: "6 Lean Theorems",
-        title: "Φ-Invariant Dimer Binomial & α<1 Dichotomy",
+        tag: "Note II · Nonautonomous Switches", count: "6 Lean Theorems",
+        title: "Φ-Invariant Binomial Manifold & α<1 Dichotomy",
         short: "K1a–K2c: Binomial & α<1 Dichotomy",
         sub: "Y(t) ≤ Φ(1/2); Washout > Static ⇔ α < 1",
         file: "KineticMonotoneBridge.lean",
         formula: "α = 1 ⇒ max_t Y(t) ≡ Φ(1/2);   Washout > Static ⇔ α < 1  (∀ strictly increasing Φ)",
-        zh: "在任意非自治药代曲线 c(t) ≥ 0 与未知单调读出 Φ 下，独立二聚体始终保持在二项流形上且峰值锁定于 Φ(1/2)；对协同二聚体，瞬时冲刷峰值严格超过静态峰值当且仅当负协同 α < 1，且跨越点严格独立于传感器非线性。",
-        en: "Proves exact nonautonomous binomial invariance for independent dimers and the Φ-invariant α < 1 washout-overshoot dichotomy with uniform k_off scaling invariance.",
+        zh: "在任意非自治药代曲线 c(t) ≥ 0 与未知严格递增观测映射 Φ 下，独立二聚体始终保持在二项流形上且峰值锁定于 Φ(1/2)；对协同二聚体，瞬时洗脱峰值严格超过静态峰值当且仅当负协同 α < 1，且跨越点独立于传感器非线性。",
+        en: "Proves exact nonautonomous binomial-manifold invariance for independent dimers and the Φ-invariant α < 1 washout-overshoot dichotomy with uniform k_off scaling invariance.",
         decls: ["theorem_K1a", "theorem_K1b", "theorem_K1c", "theorem_K2a", "theorem_K2b", "theorem_K2c"],
         pdf: "../prl2_kinetic_bridge/manuscript/main.pdf",
         sim: "prl_trilogy_parameter_explorer.html#note2"
       },
       {
         id: "p2-latch", x: 270, y: 196, w: 220, h: 118, color: "#0d9488",
-        tag: "Note II · Dynamic Corner", count: "8 Lean Theorems",
-        title: "Primed Latch K3e Quenching & 5-Class Corner",
-        short: "K3a–K4c: K3e Quenching & Disruptors",
+        tag: "Note II · Nonautonomous Switches", count: "8 Lean Theorems",
+        title: "Primed Switch K3e Attenuation & Disruptor Threshold",
+        short: "K3a–K4c: K3e Attenuation & Disruptors",
         sub: "L_A(t) ≤ ν/(1+ν/max(1,r)) < ν; f_dis ≥ (1+K_A)/2",
         file: "KineticMonotoneBridge.lean",
         formula: "L_A(t) ≤ ν / (1 + ν/max(1, r)) < ν  (K3e);   2/(k_off+k_d) < t* < (k_off k_d)^(-1/2)  (K3d)",
-        zh: "为预激活非平衡锁存建立重结合 Lyapunov 上界、对数平均达峰时间括号、任意有限 r 慢撤药淬灭界 K3e，以及二聚体破坏剂阈值 K4a–K4c。四套公开数据逐边界判决：PLX8394 的无量纲墙 f ≥ (1+K_A)/2 因 K_A 未测而标为未决，慢撤药淬灭亦仍为开放检验。",
-        en: "Proves k_off monotonicity, rebinding ceiling, peak-time bracket, finite-r slow-taper quenching (K3e), and disruptor wall (K4a–K4c). In the 4-dataset boundary audit, the quantitative PLX8394 wall (unmeasured K_A) and slow-taper quenching are explicitly marked undecided.",
+        zh: "为预激活两态非平衡开关（动力学锁存）建立重结合 Lyapunov 上界、对数平均达峰时间括号、有限 r 慢清除衰减上界 K3e，以及二聚体解聚临界阈值 K4a–K4c。四套公开数据逐边界判决：PLX8394 的临界阈值 f ≥ (1+K_A)/2 因 K_A 未测而标为未决，慢清除衰减亦仍为开放检验。",
+        en: "Proves k_off monotonicity, rebinding upper bound, peak-time bracket, finite-r slow-clearance attenuation (K3e), and dimer-disruption threshold (K4a–K4c). In the 4-dataset boundary audit, the quantitative PLX8394 threshold (unmeasured K_A) and slow-clearance attenuation are explicitly marked undecided.",
         decls: ["theorem_K3a", "theorem_K3b", "theorem_K3c", "theorem_K3d", "theorem_K3e", "theorem_K4a", "theorem_K4b", "theorem_K4c"],
         pdf: "../prl2_kinetic_bridge/manuscript/main.pdf",
         sim: "prl_trilogy_parameter_explorer.html#note2"
@@ -182,28 +182,28 @@
       // Note III column (x = 520, w = 220)
       {
         id: "p3-linf", x: 520, y: 52, w: 220, h: 112, color: "#4338ca",
-        tag: "Note III · Cascade Filter", count: "9 Lean Decls (6 Lemmas + 3 Thms)",
-        title: "Free L∞ Contraction & Latch Triple Ceiling",
+        tag: "Note III · Linear Cascades", count: "9 Lean Decls (6 Lemmas + 3 Thms)",
+        title: "Inductive L∞ Contraction & Latch Triple Upper Bound",
         short: "6 Lemmas + C1a, C1, C2: L∞ Transfer",
         sub: "A ≤ M ⇒ z_N ≤ M; z_N ≤ min(k_j/k_d, P_inst, C(r,γ))",
         file: "CascadeFilteredBounds.lean",
         formula: "z_N(t) ≤ min(min_j k_j/k_deact, P_inst(r), C(r, γ)) < γ;   pJAK2 = L_B + L_A ↓ monotonically",
-        zh: "通过归纳 L∞ 压缩引理证明全部上游上界均可免费无损下传至任意 N 级低通级联：锁存满足任意给药协议下的叠缩守恒账本与三重上界（含 pJAK2 严格单调递减），独立与 α≥1 协同二聚体上界亦原样存活。",
-        en: "Inductively forwards upstream L∞ ceilings uniformly across arbitrary N-stage linear cascades and unknown Φ, proving protocol-independent pJAK2 monotonicity and the latch triple ceiling.",
+        zh: "通过归纳 L∞ 压缩引理证明上游上界可无损下传至任意 N 级低通级联：锁存满足任意给药协议下的叠缩守恒账本与三重上界（含 pJAK2 严格单调递减），独立与 α≥1 协同二聚体上界亦原样保持。",
+        en: "Inductively forwards upstream L∞ upper bounds uniformly across arbitrary N-stage linear cascades and unknown Φ, proving protocol-independent pJAK2 monotonicity and the latch triple upper bound.",
         decls: ["filter_Linf_contraction", "filter_nonneg_on", "filter_dwell_lower_bound", "cascade_Linf_contraction", "cascade_nonneg_on", "cascade_dwell_lower_bound", "theorem_C1a", "theorem_C1", "theorem_C2"],
         pdf: "../prl3_cascade_bounds/manuscript/main.pdf",
         sim: "prl_trilogy_parameter_explorer.html#note3"
       },
       {
         id: "p3-fiber", x: 520, y: 196, w: 220, h: 118, color: "#c2410c",
-        tag: "Note III · Waveform Fiber", count: "2 Lean Theorems",
+        tag: "Note III · Convolution Fiber", count: "2 Lean Theorems",
         title: "Fiber Breakdown & JAK2 3-Pole Symmetry",
         short: "C2b, C3: Fiber Loss & k_off ↔ k_z",
         sub: "Unpinning; t_z* > max t_Bat; z₁(k_off,k_z) = z₁(k_z,k_off)",
         file: "CascadeFilteredBounds.lean",
         formula: "z₁(k_off, k_deact, k_z; t) ≡ z₁(k_z, k_deact, k_off; t);   t_z* > max pairwise t_Bat",
-        zh: "刻画卷积纤维内部的信息丢失：有限冲刷面积打破 α=1 动态钉扎并使 α<1 反超分裂，三极点对称性抹除达峰时间对 k_off 的反演。单调 pJAK2 下降对 60 min pSTAT 延迟峰排除了无记忆读出 Y=Φ(A)；同化合物、匹配游离浓度的快慢撤药对照实验仍属空缺。",
-        en: "Proves dynamic unpinning under filtering, two-sided α < 1 split, exact k_off ↔ k_z washout symmetry, and strict peak delay. Monotone pJAK2 vs. ~60 min pSTAT peak rules out memoryless Y = Φ(A), while same-compound free-exposure-matched taper experiments remain open.",
+        zh: "刻画卷积纤维内部的信息丢失：有限洗脱面积打破 α=1 动态钉扎并使 α<1 反超分裂，三极点对称性抹除达峰时间对 k_off 的反演。单调 pJAK2 下降对 60 min pSTAT 延迟峰排除了无记忆读出 Y=Φ(A)；同化合物、匹配游离浓度的快慢撤药对照实验仍属空缺。",
+        en: "Proves dynamic unpinning under filtering, two-sided α < 1 split, exact k_off ↔ k_z washout symmetry, and strict peak delay. Monotone pJAK2 vs. ~60 min pSTAT peak rules out memoryless Y = Φ(A), while same-compound free-exposure-matched withdrawal experiments remain open.",
         decls: ["theorem_C2b_independent_dimer_unpinning_and_fast_excess_transmission", "theorem_C3_cascade_peak_time_symmetry_and_pairwise_lower_bound"],
         pdf: "../prl3_cascade_bounds/manuscript/main.pdf",
         sim: "prl_trilogy_parameter_explorer.html#note3"
@@ -211,13 +211,13 @@
       {
         id: "p3-pinch", x: 520, y: 344, w: 220, h: 108, color: "#4338ca",
         tag: "Note III · Ordered Limit", count: "5 Lean Theorems",
-        title: "Ordered C4e Pinch vs. C4d Reversed Collapse",
-        short: "C4–C4e vs C4d: Quantifier Sharpness",
-        sub: "Fix (N,k_j) first → pinch P_ss±ε; k_z/k_el→0 ⇒ z₁→0",
+        title: "Ordered C4e Bracketing vs. C4d Reversed Collapse",
+        short: "C4–C4e vs C4d: Limit-Order Sharpness",
+        sub: "Fix (N,k_j) first → P_ss±ε; k_z/k_el→0 ⇒ z₁→0",
         file: "CascadeFilteredBounds.lean",
         formula: "Fix (N,k_j) first, k_el→0⁺ ⇒ z_N* ∈ (P_ss−ε, P_ss+ε] (C4e);  k_z/k_el→0 ⇒ z₁ ≤ (4/√α)(k_z/k_el)→0 (C4d)",
-        zh: "先固定任意 N 级低通级联再令清除率 k_el → 0⁺，协同二聚体借 1/k_el 停留时间双边夹逼于稳态平台 P_ss(α)±ε，与锁存淬灭界拼接恢复 Φ-不变分离（C4e）；但若颠倒量词次序令 k_z/k_el → 0，二聚体亦被压碎至 0（C4d）。",
-        en: "Combines the dwell-time Metzler lower bound and latch ceiling into a Φ-invariant slow-clearance separation theorem (C4e) and proves quantifier-order sharpness via an explicit N=1 collapse bound (C4d).",
+        zh: "先固定任意 N 级低通级联再令清除率 k_el → 0⁺，协同二聚体借 1/k_el 停留时间双边夹逼于稳态平台 P_ss(α)±ε，与锁存衰减界拼接恢复 Φ-不变分离（C4e）；但若颠倒极限次序令 k_z/k_el → 0，二聚体亦被压制至 0（C4d）。",
+        en: "Combines the dwell-time Metzler lower bound and latch upper bound into a Φ-invariant slow-clearance separation theorem (C4e) and proves limit-order sharpness via an explicit N=1 suppression bound (C4d).",
         decls: ["theorem_C4", "theorem_C4b", "theorem_C4c", "theorem_C4d", "theorem_C4e"],
         pdf: "../prl3_cascade_bounds/manuscript/main.pdf",
         sim: "prl_trilogy_parameter_explorer.html#note3"
@@ -249,9 +249,9 @@
 
       // Column banners
       [
-        [20, "Note I · Static Axis (10 Lean)", "#0f4c81"],
-        [270, "Note II · Dynamic Corner (14 Lean)", "#0d9488"],
-        [520, "Note III · Cascade Filter (16 Lean)", "#4338ca"]
+        [20, "Note I · Network Topology (10 Lean)", "#0f4c81"],
+        [270, "Note II · Switch Bounds (14 Lean)", "#0d9488"],
+        [520, "Note III · Linear Cascades (16 Lean)", "#4338ca"]
       ].forEach(([cx, lbl, col]) => {
         svg.appendChild(svgEl("rect", { x: cx, y: 10, width: 220, height: 28, rx: 7, fill: col, opacity: "0.12" }));
         svg.appendChild(svgEl("text", { x: cx + 110, y: 28, "text-anchor": "middle", "font-size": "12", "font-weight": "800", fill: col }, lbl));
@@ -306,9 +306,9 @@
       // Summary note in empty lower-left space
       svg.appendChild(svgEl("rect", { x: 20, y: 344, width: 470, height: 108, rx: 10, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-dasharray": "5 4" }));
       svg.appendChild(svgEl("text", { x: 36, y: 370, "font-size": "12.5", "font-weight": "800", fill: "#0f172a" }, "Formalized Spine · 40 Lean 4.16.0 Declarations (0 sorry)"));
-      svg.appendChild(svgEl("text", { x: 36, y: 393, "font-size": "11.5", fill: "#334155" }, "• Note I (10): Steady-state network vertex cuts & two-sink phase band."));
-      svg.appendChild(svgEl("text", { x: 36, y: 413, "font-size": "11.5", fill: "#334155" }, "• Note II (14): Nonautonomous Φ-invariant switch corner & finite-r K3e."));
-      svg.appendChild(svgEl("text", { x: 36, y: 433, "font-size": "11.5", fill: "#334155" }, "• Note III (16): Arbitrary N-stage low-pass cascade (L∞, C4e pinch, C4d collapse)."));
+      svg.appendChild(svgEl("text", { x: 36, y: 393, "font-size": "11.5", fill: "#334155" }, "• Note I (10): Steady-state vertex cuts & finite-rate two-sink phase band."));
+      svg.appendChild(svgEl("text", { x: 36, y: 413, "font-size": "11.5", fill: "#334155" }, "• Note II (14): Nonautonomous Φ-invariant switch bounds & finite-r K3e."));
+      svg.appendChild(svgEl("text", { x: 36, y: 433, "font-size": "11.5", fill: "#334155" }, "• Note III (16): Arbitrary N-stage low-pass cascades (L∞, C4e, C4d)."));
     }
 
     function selectNode(id) {

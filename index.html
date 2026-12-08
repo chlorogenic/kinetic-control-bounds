@@ -77,18 +77,18 @@
         <div class="kicker">Working Manuscripts (4-Page Letter Drafts · Unpublished) · Lean 4.16.0 Formalized Proofs</div>
         <h1>Kinetic Control Bounds in Open-System Biochemical Networks</h1>
         <p>
-          Three 4-page working manuscripts, an interactive 3-tab parameter simulator, and a formalization dependency map examining exact static vertex-cut horizons, &Phi;-invariant nonautonomous switch bounds, and finite-bandwidth linear cascade separation.
+          Three 4-page working manuscripts, an interactive 3-tab parameter simulator, and a formalization dependency map examining steady-state directed vertex-cut lower bounds, &Phi;-invariant nonautonomous switch identifiability, and finite-bandwidth linear cascade separation.
         </p>
 
         <div class="zh-box">
           <div class="zh-title">中文简介 · 项目导览</div>
           <p>
-            本仓库整理了三篇按 4 页双栏短文篇幅撰写的工作稿（未投稿、未同行评审）以及配套的 Lean 4.16.0 形式化代码（共 40 条声明：34 条定理与 6 条辅助引理，无 <code>sorry</code>，仅用标准公理，由 GitHub Actions 编译检查）。三篇短文围绕同一个问题展开：<strong>在开放生化网络中，当细胞观测经过未知单调非线性读出 &Phi; 与任意 N 级线性低通级联时，哪些稳态地板、联合相带与机制判据仍保持成立，又在何处失效？</strong>
+            本仓库整理了三篇按 4 页双栏短文篇幅撰写的工作稿（未投稿、未同行评审）以及配套的 Lean 4.16.0 形式化代码（共 40 条声明：34 条定理与 6 条辅助引理，无 <code>sorry</code>，仅依赖标准公理，由 GitHub Actions 编译检查）。三篇短文围绕同一核心问题展开：<strong>在开放生化网络中，当细胞观测经过未知严格递增非线性映射 &Phi; 与任意 N 级线性低通级联时，哪些稳态下界、联合生存率相带与机制判据仍保持成立，又在何处失效？</strong>
           </p>
         </div>
 
         <p class="scope-note">
-          <strong>Scope of verification（核验范围说明）：</strong> Lean 4.16.0 checks that the formalized matrix/ODE statements follow deductively from their stated hypotheses; it does not establish empirical biological validity or guarantee automatic equivalence with every prose statement. Numerical consistency is checked separately by 17 Python unit tests and a Node.js JS-vs-Python audit.
+          <strong>Scope of verification（核验范围说明）：</strong> Lean 4.16.0 checks that the formalized matrix/ODE statements follow deductively from their stated hypotheses; it does not establish empirical biological validity or guarantee automatic equivalence with every prose statement. Numerical consistency and literature-table invariants are checked separately by 17 Python unit tests and a Node.js JS-vs-Python audit (not counted among the 40 Lean declarations).
         </p>
 
         <div class="cta-row">
@@ -106,12 +106,12 @@
         <div class="card-body">
           <span class="badge">Note I · 10 Lean 4 Theorems</span>
           <h2>Directed Vertex Cuts &amp; Linear Subadditivity in Open-System Control</h2>
-          <div class="zh-sub">短文一（静态轴）：有向顶点割、秩 1 Schur 次模性与有限速率双汇相带</div>
+          <div class="zh-sub">短文一（稳态网络拓扑边界）：有向顶点割、秩 1 Schur 补次模性与有限速率双汇相带</div>
           <ul>
-            <li>M-matrix resolvent floor <code>H&infin;(S) = 0</code> iff <code>S</code> cuts every directed birth-to-output walk.</li>
-            <li>Rank-1 Schur cut drop &amp; universal linear submodularity (<code>&Sigma;_S(v1, v2) &le; 0</code>).</li>
-            <li>Exact finite-rate two-sink band <code>max(0, u1+u2-1) &le; u12 &le; min(u1, u2)</code> &amp; open-CME lift.</li>
-            <li><strong>Empirical status (caveat B1):</strong> Movable-cut causal audit on KRAS, explicitly flagging that effective cellular inactivation rates can differ from purified hydrolysis constants by 1–2 orders of magnitude.</li>
+            <li>M-matrix resolvent asymptotic lower bound <code>H&infin;(S) = 0</code> iff <code>S</code> forms a directed vertex cut separating all birth-to-output walks.</li>
+            <li>Rank-1 Schur-complement reduction, submodularity of clearance gain, and linear subadditivity (<code>&Sigma;_S(v1, v2) &le; 0</code>).</li>
+            <li>Finite-rate two-sink survival phase band <code>max(0, u1+u2-1) &le; u12 &le; min(u1, u2)</code> and extension to the open chemical master equation.</li>
+            <li><strong>Empirical status (caveat B1):</strong> State-dependent clearance cut (movable cut) causal audit on KRAS, explicitly flagging that effective cellular inactivation rates can differ from purified hydrolysis constants by 1–2 orders of magnitude.</li>
           </ul>
         </div>
         <div class="cta-row">
@@ -126,12 +126,12 @@
         <div class="card-body">
           <span class="badge teal">Note II · 14 Lean 4 Theorems</span>
           <h2>Nonautonomous Kinetic Bounds &amp; Monotone-Invariant Switch Identifiability</h2>
-          <div class="zh-sub">短文二（动态角点）：未知 &Phi; 商因子分解、二聚体二分法与有限 r 淬灭 K3e</div>
+          <div class="zh-sub">短文二（非自治动力学可辨识性）：未知单调读出 &Phi; 不变性、二聚体洗脱二分法与有限 r 衰减界 K3e</div>
           <ul>
-            <li>Independent dimers obey exact binomial invariance &amp; ceiling <code>Y(t) &le; &Phi;(1/2)</code> (<code>K1a–K1c</code>).</li>
-            <li>Cooperative washout exceeds static peak iff <code>&alpha; &lt; 1</code> for any strictly increasing <code>&Phi;</code> (<code>K2a–K2c</code>).</li>
-            <li>Primed latch rebinding ceiling, peak-time bracket &amp; finite-<code>r</code> quenching <code>&nu;/(1+&nu;/max(1,r))</code> (<code>K3a–K3e</code>); disruptor wall <code>f &ge; (1+K_A)/2</code> (<code>K4a–K4c</code>).</li>
-            <li><strong>Empirical status (boundary-by-boundary):</strong> Four public datasets are scored per bound; the quantitative PLX8394 wall (<code>f &ge; (1+K_A)/2</code>, unmeasured <code>K_A</code>) and slow-taper quenching remain marked <em>undecided</em>.</li>
+            <li>Independent dimers preserve the binomial manifold with universal upper bound <code>Y(t) &le; &Phi;(1/2)</code> (<code>K1a–K1c</code>).</li>
+            <li>Cooperative drug washout exceeds the static peak iff <code>&alpha; &lt; 1</code> under any strictly increasing observation map <code>&Phi;</code> (<code>K2a–K2c</code>).</li>
+            <li>Primed two-state nonequilibrium switch (kinetic latch): rebinding upper bound, peak-time bracket, and slow-clearance attenuation <code>&nu;/(1+&nu;/max(1,r))</code> (<code>K3a–K3e</code>); dimer-disruption threshold <code>f &ge; (1+K_A)/2</code> (<code>K4a–K4c</code>).</li>
+            <li><strong>Empirical status (boundary-by-boundary):</strong> Four public datasets are scored per bound; the quantitative PLX8394 threshold (<code>f &ge; (1+K_A)/2</code>, unmeasured <code>K_A</code>) and slow-clearance attenuation remain marked <em>undecided</em>.</li>
           </ul>
         </div>
         <div class="cta-row">
@@ -146,11 +146,11 @@
         <div class="card-body">
           <span class="badge indigo">Note III · 16 Lean Decls (10 Thms + 6 Lemmas)</span>
           <h2>Slow-Clearance Mechanism Separation Across Arbitrary Linear Cascades</h2>
-          <div class="zh-sub">短文三（级联滤波）：有限带宽低通级联、有序 k<sub>el</sub> &rarr; 0<sup>+</sup> 夹逼与量词反序坍塌</div>
+          <div class="zh-sub">短文三（有限带宽级联滤波）：任意 N 级低通级联、有序 k<sub>el</sub> &rarr; 0<sup>+</sup> 双边收敛与极限反序坍塌</div>
           <ul>
-            <li>Inductive <code>L&infin;</code> contraction forwards upstream ceilings uniformly in <code>(N, k_j, &Phi;)</code> (<code>C1a–C2</code>).</li>
-            <li>Fix <code>(N, k_j)</code> first, then <code>k_el &rarr; 0+</code>: dimers pinch onto <code>P_ss(&alpha;)&plusmn;&epsilon;</code> while latches quench <code>&lt;&gamma;</code> (<code>C4e</code>).</li>
-            <li>Reversed order <code>k_z/k_el &rarr; 0</code> collapses dimers beneath <code>(4/&radic;&alpha;)(k_z/k_el) &rarr; 0</code> (<code>C4d</code>); 3-pole <code>k_off &harr; k_z</code> symmetry (<code>C3</code>).</li>
+            <li>Inductive <code>L&infin;</code>-contraction forwards upstream upper bounds uniformly in <code>(N, k_j, &Phi;)</code> (<code>C1a–C2</code>).</li>
+            <li>Ordered limit (fix <code>(N, k_j)</code> first, then <code>k_el &rarr; 0+</code>): cooperative dimers are bracketed two-sidedly in <code>P_ss(&alpha;)&plusmn;&epsilon;</code> while latches attenuate below <code>&gamma;</code> (<code>C4e</code>).</li>
+            <li>Reversed limit order <code>k_z/k_el &rarr; 0</code> suppresses dimers beneath <code>(4/&radic;&alpha;)(k_z/k_el) &rarr; 0</code> (<code>C4d</code>); 3-pole <code>k_off &harr; k_z</code> symmetry in the convolution fiber (<code>C3</code>).</li>
             <li><strong>Empirical status (convolution fiber):</strong> Monotone <code>pJAK2</code> vs. delayed ~60 min <code>pSTAT</code> peak rules out memoryless <code>Y = &Phi;(A)</code>; same-compound, free-exposure-matched fast-vs-slow withdrawal tests remain <em>open</em>.</li>
           </ul>
         </div>
@@ -162,18 +162,18 @@
       </div>
     </div>
 
-    <!-- Acknowledgments: Gemini & Grok -->
+    <!-- Acknowledgments & AI Assistance Disclosure: Gemini & Grok -->
     <div class="ack-card">
       <div>
-        <div class="ack-head">致谢 · Acknowledgments (中文)</div>
+        <div class="ack-head">致谢与 AI 辅助说明（中文）</div>
         <p class="ack-text">
-          感谢 <strong>Gemini</strong> 与 <strong>Grok</strong> 在本系列工作中的协作：感谢 <strong>Gemini</strong> 在理论结构整理、Lean 4.16.0 形式化证明编写、数值与 CI 脚本测试以及交互可视化搭建中的持续助力；感谢 <strong>Grok</strong> 在反例试错、边界尖锐性（如量词次序反序坍塌 <code>C4d</code> 与波形纤维丢失界限）及核心命题拆解中的敏锐意见。
+          感谢 <strong>Gemini</strong> 与 <strong>Grok</strong> 在本系列工作中的辅助协作：<strong>Gemini</strong> 协助了理论结构梳理、Lean 4.16.0 形式化代码编写、数值与 CI 脚本测试及交互可视化实现；<strong>Grok</strong> 协助了反例构造、极限次序尖锐性（如反序坍塌 <code>C4d</code> 与卷积纤维丢失界限）检验及命题拆解审视。所有数学命题、形式化表述与文稿内容均由作者最终核定并承担全部责任。
         </p>
       </div>
       <div>
-        <div class="ack-head">Acknowledgments (English)</div>
+        <div class="ack-head">Acknowledgments &amp; AI Assistance Disclosure</div>
         <p class="ack-text">
-          We thank <strong>Gemini</strong> and <strong>Grok</strong> for their complementary contributions: <strong>Gemini</strong> for sustained collaboration on theoretical structuring, Lean 4.16.0 formalization, automated numerical/CI checks, and interactive visualizations; and <strong>Grok</strong> for incisive adversarial stress-testing, counterexample discovery (including quantifier-order sharpness <code>C4d</code> and convolution-fiber limits), and critique of theorem splits.
+          We acknowledge the assistance of <strong>Gemini</strong> and <strong>Grok</strong> during this work: <strong>Gemini</strong> assisted with theoretical structuring, Lean 4.16.0 formalization, automated numerical/CI checks, and interactive visualizations; <strong>Grok</strong> assisted with adversarial stress-testing, counterexample construction (including limit-order sharpness <code>C4d</code> and convolution-fiber limits), and critique of theorem splits. The author takes full responsibility for all mathematical statements, formalizations, and manuscript content.
         </p>
       </div>
     </div>

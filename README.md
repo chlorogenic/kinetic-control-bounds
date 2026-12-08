@@ -36,39 +36,39 @@ Self-contained companion repository bundling **three unpublished 4-page working 
 
 ## Formalized Declarations (40 Lean 4.16.0 Declarations)
 
-### Note I · Static Axis — Directed Vertex Cuts & Two-Sink Subadditivity ([`lean/OpenSystemKineticHorizon.lean`](lean/OpenSystemKineticHorizon.lean), 10 Theorems)
+### Note I · Steady-State Network Topology — Directed Vertex Cuts & Two-Sink Subadditivity ([`lean/OpenSystemKineticHorizon.lean`](lean/OpenSystemKineticHorizon.lean), 10 Theorems)
 
 | # | Lean 4 Declaration | Formalized Mathematical Statement |
 | :-: | :--- | :--- |
 | 1 | `open_system_matrix_resolvent_wellposed` | $L^1$ coercivity, invertibility, and unique steady state of $\mathbf{M} = \gamma\mathbf{I} - \mathbf{W} + \operatorname{diag}(\mathbf{r})$ |
-| 2 | `open_system_resolvent_exact_horizon` | Exact resolvent floor and monotonicity under diagonal clearance |
+| 2 | `open_system_resolvent_exact_horizon` | Exact resolvent lower bound and monotonicity under diagonal clearance |
 | 3 | `finite_time_horizon_flow_and_scale_monotonicity` | Finite-time flow monotonicity and rate-scale ordering |
-| 4 | `two_axis_orthogonality_and_off_on_duality` | Two-axis orthogonality and OFF vs. ON movable-cut duality ($\mathcal{H}^{\mathrm{ss}} = p_O/(1+\mathrm{Da})$) |
-| 5 | `matrix_dark_channel_invariance_and_pathway_horizon` | Dark-channel invariance and pathway horizon bounds |
-| 6 | `two_threshold_cell_fate_dichotomy_and_persister_trap` | Two-threshold fate dichotomy and persister-floor trap |
-| 7 | `directed_vertex_cut_horizon_iff_and_bounds` | $\lim_{c\to\infty} A(c) = \mathcal{H}^\infty(S) = 0 \iff S$ cuts all $\operatorname{supp}\mathbf{b}\to\operatorname{supp}\mathbf{a}$ directed walks |
-| 8 | `rank1_cut_drop_and_universal_submodularity` | Rank-1 Schur drop $\Delta_S(v) = h_v^{(S)}x_v^{(S)}/G_{vv}^{(S)}$ and universal linear submodularity $\Sigma_S(v_1,v_2) \le 0$ |
+| 4 | `two_axis_orthogonality_and_off_on_duality` | Two-axis orthogonality and OFF vs. ON state-dependent clearance cut duality ($\mathcal{H}^{\mathrm{ss}} = p_O/(1+\mathrm{Da})$) |
+| 5 | `matrix_dark_channel_invariance_and_pathway_horizon` | Dark-channel invariance and pathway asymptotic lower bounds |
+| 6 | `two_threshold_cell_fate_dichotomy_and_persister_trap` | Two-threshold fate dichotomy and residual-survival lower bound |
+| 7 | `directed_vertex_cut_horizon_iff_and_bounds` | $\lim_{c\to\infty} A(c) = \mathcal{H}^\infty(S) = 0 \iff S$ forms a directed vertex cut separating $\operatorname{supp}\mathbf{b}\to\operatorname{supp}\mathbf{a}$ |
+| 8 | `rank1_cut_drop_and_universal_submodularity` | Rank-1 Schur-complement reduction $\Delta_S(v) = h_v^{(S)}x_v^{(S)}/G_{vv}^{(S)}$, submodularity of clearance gain, and linear subadditivity $\Sigma_S(v_1,v_2) \le 0$ |
 | 9 | `network_composition_feedback_and_sensitivity_laws` | Network composition, feedback, and exact sensitivity identities |
-| 10 | `finite_rate_resolvent_dissipation_and_poisson_cme` | Finite-rate two-sink phase band $\max(0, u_1+u_2-1) \le u_{12} \le \min(u_1, u_2)$ and open-CME product-Poisson lift |
+| 10 | `finite_rate_resolvent_dissipation_and_poisson_cme` | Finite-rate two-sink survival phase band $\max(0, u_1+u_2-1) \le u_{12} \le \min(u_1, u_2)$ and extension to the open chemical master equation |
 
-### Note II · Dynamic Corner — $\Phi$-Invariant Switch Identifiability ([`lean/KineticMonotoneBridge.lean`](lean/KineticMonotoneBridge.lean), 14 Theorems)
+### Note II · Nonautonomous Switch Identifiability — Monotone Readout Invariance ([`lean/KineticMonotoneBridge.lean`](lean/KineticMonotoneBridge.lean), 14 Theorems)
 
 | Group | Lean 4 Declarations | Formalized Mathematical Statement |
 | :--- | :--- | :--- |
-| **K1** | `theorem_K1a`, `theorem_K1b`, `theorem_K1c` | Independent two-site dimers remain on the binomial manifold for any nonautonomous $c(t) \ge 0$, pinning $\max_t Y(t) \equiv \Phi(1/2)$ regardless of $k_{\mathrm{off}}$ or washout speed |
-| **K2** | `theorem_K2a`, `theorem_K2b`, `theorem_K2c` | Cooperative dimer static peak $P_{\mathrm{ss}}(\alpha) = (1+\sqrt{\alpha})^{-1}$; washout exceeds static peak **iff $\alpha < 1$** for any strictly increasing $\Phi$; uniform off-rate scaling invariance |
-| **K3** | `theorem_K3a`, `theorem_K3b`, `theorem_K3c`, `theorem_K3d`, `theorem_K3e` | Primed nonequilibrium latch: strict $k_{\mathrm{off}}$ monotonicity, Lyapunov re-binding ceiling, rapid-equilibrium ceiling $P_{\mathrm{QE}}(\nu) < \nu/e$, logarithmic-mean peak-time bracket $2/(k_{\mathrm{off}}+k_{\mathrm{deact}}) < t^* < (k_{\mathrm{off}}k_{\mathrm{deact}})^{-1/2}$, and finite-$r$ slow-taper quenching $L_A(t) \le \frac{\nu}{1 + \nu/\max(1,r)} < \nu$ |
-| **K4** | `theorem_K4a`, `theorem_K4b`, `theorem_K4c` | Monomer–dimer disruptor wall $f_{\mathrm{dis}} \ge (1+K_A)/2$ abolishing paradoxical activation and preserving $\Phi$-invariant crossover doses $c_{\mathrm{cross}}$ |
+| **K1** | `theorem_K1a`, `theorem_K1b`, `theorem_K1c` | Independent two-site dimers preserve the binomial manifold for any nonautonomous $c(t) \ge 0$, pinning $\max_t Y(t) \equiv \Phi(1/2)$ regardless of $k_{\mathrm{off}}$ or washout speed |
+| **K2** | `theorem_K2a`, `theorem_K2b`, `theorem_K2c` | Cooperative dimer static peak $P_{\mathrm{ss}}(\alpha) = (1+\sqrt{\alpha})^{-1}$; drug washout exceeds the static peak **iff $\alpha < 1$** under any strictly increasing observation map $\Phi$; uniform off-rate scaling invariance |
+| **K3** | `theorem_K3a`, `theorem_K3b`, `theorem_K3c`, `theorem_K3d`, `theorem_K3e` | Primed two-state nonequilibrium switch (kinetic latch): strict $k_{\mathrm{off}}$ monotonicity, Lyapunov re-binding upper bound, rapid-equilibrium upper bound $P_{\mathrm{QE}}(\nu) < \nu/e$, logarithmic-mean peak-time bracket $2/(k_{\mathrm{off}}+k_{\mathrm{deact}}) < t^* < (k_{\mathrm{off}}k_{\mathrm{deact}})^{-1/2}$, and finite-$r$ slow-clearance attenuation $L_A(t) \le \frac{\nu}{1 + \nu/\max(1,r)} < \nu$ |
+| **K4** | `theorem_K4a`, `theorem_K4b`, `theorem_K4c` | Monomer–dimer disruption threshold $f_{\mathrm{dis}} \ge (1+K_A)/2$ abolishing paradoxical activation and preserving $\Phi$-invariant crossover doses $c_{\mathrm{cross}}$ |
 
-### Note III · Finite-Bandwidth Low-Pass Cascades — Ordered $k_{\mathrm{el}} \to 0^+$ Separation & Quantifier Sharpness ([`lean/CascadeFilteredBounds.lean`](lean/CascadeFilteredBounds.lean), 16 Declarations)
+### Note III · Finite-Bandwidth Low-Pass Cascades — Ordered $k_{\mathrm{el}} \to 0^+$ Separation & Limit-Order Sharpness ([`lean/CascadeFilteredBounds.lean`](lean/CascadeFilteredBounds.lean), 16 Declarations)
 
 | Group | Lean 4 Declarations | Formalized Mathematical Statement |
 | :--- | :--- | :--- |
 | **Cascade Core** | `filter_Linf_contraction`, `filter_nonneg_on`, `filter_dwell_lower_bound`, `cascade_Linf_contraction`, `cascade_nonneg_on`, `cascade_dwell_lower_bound` | Inductive $L^\infty$-contraction ($A \le M \Rightarrow z_N \le M$), positivity preservation, and explicit $N$-stage dwell-window lower bounds |
-| **C1a–C1** | `theorem_C1a`, `theorem_C1` | Protocol-independent latch telescoping conservation ledger, monotone $\mathrm{pJAK2} = L_B + L_A$ decay, and filtered latch triple ceiling $\min(\min_j k_j/k_{\mathrm{deact}}, P_{\mathrm{inst}}(r), C(r,\gamma)) < \gamma$ |
-| **C2–C2b** | `theorem_C2`, `theorem_C2b` | Survival of independent & $\alpha \ge 1$ static ceilings vs. dynamic unpinning ($\alpha = 1$) and two-sided $\alpha < 1$ washout-excess split under linear filtering |
-| **C3** | `theorem_C3` | Exact $c \equiv 0$ 3-pole washout certification, pointwise $k_{\mathrm{off}} \leftrightarrow k_z$ symmetry (erasing washout $k_{\mathrm{off}}$ inversion), and strict delay $t_z^* > \max t_{\mathrm{Bat}}$ |
-| **C4–C4e** | `theorem_C4`, `theorem_C4b`, `theorem_C4c`, `theorem_C4d`, `theorem_C4e` | Ordered limit (fix $(N, k_j)$ first, then $k_{\mathrm{el}} \to 0^+$) pinches cooperative dimers two-sidedly into $(P_{\mathrm{ss}}(\alpha)-\varepsilon, P_{\mathrm{ss}}(\alpha)+\varepsilon]$ and glues with latch quenching for $\Phi$-invariant separation (`C4e`); reversed order $k_z/k_{\mathrm{el}} \to 0$ collapses dimers beneath $(4/\sqrt{\alpha})(k_z/k_{\mathrm{el}}) \to 0$ (`C4d`) |
+| **C1a–C1** | `theorem_C1a`, `theorem_C1` | Protocol-independent latch telescoping conservation ledger, monotone $\mathrm{pJAK2} = L_B + L_A$ decay, and filtered latch triple upper bound $\min(\min_j k_j/k_{\mathrm{deact}}, P_{\mathrm{inst}}(r), C(r,\gamma)) < \gamma$ |
+| **C2–C2b** | `theorem_C2`, `theorem_C2b` | Survival of independent & $\alpha \ge 1$ static upper bounds vs. dynamic unpinning ($\alpha = 1$) and two-sided $\alpha < 1$ washout-excess split under linear filtering |
+| **C3** | `theorem_C3` | Exact $c \equiv 0$ 3-pole washout certification, pointwise $k_{\mathrm{off}} \leftrightarrow k_z$ symmetry in the convolution fiber (erasing washout $k_{\mathrm{off}}$ inversion), and strict delay $t_z^* > \max t_{\mathrm{Bat}}$ |
+| **C4–C4e** | `theorem_C4`, `theorem_C4b`, `theorem_C4c`, `theorem_C4d`, `theorem_C4e` | Ordered limit (fix $(N, k_j)$ first, then $k_{\mathrm{el}} \to 0^+$) brackets cooperative dimers two-sidedly in $(P_{\mathrm{ss}}(\alpha)-\varepsilon, P_{\mathrm{ss}}(\alpha)+\varepsilon]$ and combines with latch attenuation for $\Phi$-invariant separation (`C4e`); reversed limit order $k_z/k_{\mathrm{el}} \to 0$ suppresses dimers beneath $(4/\sqrt{\alpha})(k_z/k_{\mathrm{el}}) \to 0$ (`C4d`) |
 
 ---
 
@@ -82,11 +82,12 @@ make verify
 
 ---
 
-## Acknowledgments / 致谢
+## Acknowledgments & AI Assistance Disclosure / 致谢与 AI 辅助说明
 
-- **Gemini**: Thanked for sustained collaboration across theoretical structuring, Lean 4.16.0 formalization, automated numerical & CI checks, and interactive visualizations.
-- **Grok**: Thanked for incisive adversarial stress-testing, counterexample discovery (including quantifier-order sharpness `C4d` and waveform-fiber limits), and critique of theorem splits.
-- **致谢（中文）**：感谢 **Gemini** 在理论结构整理、Lean 4.16.0 形式化证明编写、自动化数值/CI 测试与交互可视化中的持续协助，以及 **Grok** 在反例试错、边界尖锐性审视与核心命题拆解中的敏锐意见。
+- **Gemini**: Assisted with theoretical structuring, Lean 4.16.0 formalization, automated numerical & CI checks, and interactive visualizations.
+- **Grok**: Assisted with adversarial stress-testing, counterexample construction (including limit-order sharpness `C4d` and convolution-fiber limits), and critique of theorem splits.
+- **Responsibility**: The author takes full responsibility for all mathematical statements, formalizations, and manuscript content.
+- **中文说明**：感谢 **Gemini** 协助理论结构梳理、Lean 4.16.0 形式化代码编写、数值与 CI 脚本测试及交互可视化实现，感谢 **Grok** 协助反例构造、极限次序尖锐性检验与命题拆解审视。所有数学命题、形式化表述与文稿内容均由作者最终核定并承担全部责任。
 
 ---
 
