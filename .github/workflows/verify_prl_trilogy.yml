@@ -1,4 +1,4 @@
-name: "Verify PRL #1 & PRL #2 (Lean 4.16.0 + Tests)"
+name: "Verify PRL #1, #2 & #3 (Lean 4.16.0 + Tests)"
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   lean-verify:
-    name: "Lean 4.16.0 Proof & 24-Theorem Axiom Audit (0 sorry)"
+    name: "Lean 4.16.0 Proof & 40-Decl Axiom Audit (0 sorry)"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -24,11 +24,11 @@ jobs:
         working-directory: lean
         run: lake exe cache get
 
-      - name: Compile OpenSystemKineticHorizon (10) & KineticMonotoneBridge (14)
+      - name: "Compile PRL #1 (10), PRL #2 (14) & PRL #3 (16) Lean Proofs"
         run: make lean
 
   python-and-explorer-audit:
-    name: "Python Unit Tests & Interactive HTML Math Audit"
+    name: "17 Python Unit Tests & Interactive HTML Math Audit"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -47,5 +47,5 @@ jobs:
       - name: Install numerical dependencies
         run: pip install numpy scipy matplotlib
 
-      - name: "Run PRL #2 unit tests & HTML explorer exactness audit"
+      - name: "Run PRL #2 (8) + PRL #3 (9) unit tests & HTML JS audit"
         run: make test-python test-explorer

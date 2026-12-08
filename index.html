@@ -1,93 +1,176 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinetic Control Bounds — Machine-Checked PRL #1 &amp; PRL #2</title>
+  <title>Kinetic Control Bounds — Machine-Checked PRL #1 · #2 · #3 Trilogy</title>
   <style>
     :root {
       --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --body: #334155;
       --muted: #64748b; --border: #e2e8f0; --blue: #0f4c81; --teal: #0d9488;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --indigo: #4338ca; --alert: #c2410c;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 28px 16px 48px; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }
-    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    body { margin: 0; padding: 28px 16px 52px; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+    .wrap { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
     .hero { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(15,23,42,0.06); }
-    .bar { height: 5px; background: linear-gradient(90deg, var(--blue), var(--teal)); }
+    .bar { height: 5px; background: linear-gradient(90deg, var(--blue), var(--teal), var(--indigo)); }
     .hero-in { padding: 26px 28px; }
     .kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); }
     h1 { margin: 6px 0 10px; font-size: 28px; line-height: 1.22; letter-spacing: -0.02em; }
-    p { margin: 0 0 12px; color: var(--body); font-size: 14.5px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 9px; text-decoration: none; font-size: 13.5px; font-weight: 700; border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
+    p { margin: 0 0 10px; color: var(--body); font-size: 14.5px; }
+    .zh-box {
+      margin: 14px 0 4px;
+      padding: 14px 16px;
+      background: #f1f5f9;
+      border-left: 3.5px solid var(--blue);
+      border-radius: 0 10px 10px 0;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .zh-box .zh-title { font-weight: 800; font-size: 13px; color: var(--blue); margin-bottom: 4px; }
+    .zh-box p { margin: 0; font-size: 13.8px; color: var(--body); }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 9px; text-decoration: none; font-size: 13px; font-weight: 700; border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
     .btn.primary { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+    .btn.indigo { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
     .btn:hover { opacity: 0.92; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .card-body { flex: 1; display: flex; flex-direction: column; gap: 9px; }
     .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(15,76,129,0.10); color: var(--blue); width: fit-content; }
     .badge.teal { background: rgba(13,148,136,0.12); color: var(--teal); }
-    h2 { margin: 0; font-size: 18px; line-height: 1.3; }
-    ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--body); display: flex; flex-direction: column; gap: 6px; }
-    code { font-family: var(--mono); font-size: 12px; }
+    .badge.indigo { background: rgba(67,56,202,0.12); color: var(--indigo); }
+    h2 { margin: 0; font-size: 17px; line-height: 1.32; }
+    .zh-sub { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: -2px; }
+    ul { margin: 0; padding-left: 17px; font-size: 13px; color: var(--body); display: flex; flex-direction: column; gap: 6px; }
+    code { font-family: var(--mono); font-size: 11.5px; }
+    .ack-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 780px) { .ack-card { grid-template-columns: 1fr; } }
+    .ack-head { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue); margin-bottom: 6px; }
+    .ack-text { margin: 0; font-size: 13.5px; color: var(--body); }
     .foot { text-align: center; font-size: 12.5px; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <!-- Hero -->
     <div class="hero">
       <div class="bar"></div>
       <div class="hero-in">
-        <div class="kicker">Lean 4.16.0 Verified · 24/24 Theorems · 0 sorry · Standard Axioms Only</div>
+        <div class="kicker">Lean 4.16.0 Verified Trilogy · 40 Machine-Checked Declarations · 0 sorry · Standard Axioms Only</div>
         <h1>Kinetic Control Bounds in Open-System Biochemical Networks</h1>
         <p>
-          Two self-contained companion theoretical physics manuscripts and an interactive parameter explorer characterizing exact static vertex-cut horizons, finite-rate two-sink linear subadditivity, and monotone-invariant (&Phi;-free) dynamical mechanism identifiability.
+          Three self-contained companion theoretical physics manuscripts (PRL #1–#3), an interactive 3-tab parameter simulator, and a theorem dependency atlas characterizing exact static vertex-cut horizons, &Phi;-invariant nonautonomous switch identifiability, and finite-bandwidth low-pass cascade separation.
         </p>
+
+        <div class="zh-box">
+          <div class="zh-title">中文简介 · 项目导览</div>
+          <p>
+            本仓库整理了三篇自洽的理论物理短文（<strong>PRL #1 / #2 / #3</strong>）及其 <strong>40 条 Lean 4.16.0 机器证明声明</strong>（零 <code>sorry</code>，仅依赖标准公理，GitHub Actions 在线全量复核）。三篇短文围绕同一个核心问题展开：<strong>当药物作用于开放生化网络、且细胞读出经过未知单调非线性传感器 &Phi; 与任意 N 级低通滤波级联时，哪些稳态地板、联合相带与机制判据仍保持精确不变，又在何处发生尖锐失效？</strong> 点击下方按钮可直接在浏览器中拖动参数体验所有相变边界与反例，或阅读对应 PDF 稿件。
+          </p>
+        </div>
+
         <div class="cta-row">
-          <a class="btn primary" href="interactive/prl1_prl2_parameter_explorer.html">Launch Interactive Parameter Explorer &rarr;</a>
-          <a class="btn" href="prl1_vertex_cuts/manuscript/main.pdf">PRL #1 PDF (4p)</a>
-          <a class="btn" href="prl2_kinetic_bridge/manuscript/main.pdf">PRL #2 PDF (4p)</a>
-          <a class="btn" href="https://github.com/chlorogenic/kinetic-control-bounds">GitHub Repository</a>
+          <a class="btn primary" href="interactive/prl_trilogy_parameter_explorer.html">Launch 3-Tab Parameter Explorer 交互参数模拟器 &rarr;</a>
+          <a class="btn indigo" href="interactive/trilogy_theorem_map.html">Interactive Theorem Map 定理图谱</a>
+          <a class="btn" href="https://github.com/chlorogenic/kinetic-control-bounds">GitHub Repository &amp; CI</a>
         </div>
       </div>
     </div>
 
-    <div class="grid">
+    <!-- PRL Trilogy Grid -->
+    <div class="grid-3">
+      <!-- PRL #1 -->
       <div class="card">
-        <span class="badge">PRL #1 · 10 Lean 4 Theorems</span>
-        <h2>Directed Vertex Cuts &amp; Linear Subadditivity in Open-System Biological Control</h2>
-        <ul>
-          <li>Exact M-matrix resolvent floor <code>H&infin;(S) = 0</code> iff <code>S</code> forms a directed vertex cut.</li>
-          <li>Rank-1 Schur cut drop and universal linear submodularity (<code>&Sigma;_S(v1, v2) &le; 0</code>).</li>
-          <li>Exact finite-rate two-sink survival phase band: <code>max(0, u1+u2-1) &le; u12 &le; min(u1, u2)</code>.</li>
-          <li>Minimal 3-state movable cut <code>H_ss = p_O/(1+Da)</code> explaining live-cell vs. test-tube KRAS rates.</li>
-        </ul>
+        <div class="card-body">
+          <span class="badge">PRL #1 · 10 Lean 4 Theorems</span>
+          <h2>Directed Vertex Cuts &amp; Linear Subadditivity in Open-System Control</h2>
+          <div class="zh-sub">静态轴：有向顶点割、秩 1 Schur 次模性与有限速率双汇相带</div>
+          <ul>
+            <li>M-matrix resolvent floor <code>H&infin;(S) = 0</code> iff <code>S</code> cuts every directed birth-to-output walk.</li>
+            <li>Rank-1 Schur cut drop &amp; universal linear submodularity (<code>&Sigma;_S(v1, v2) &le; 0</code>).</li>
+            <li>Exact finite-rate two-sink band <code>max(0, u1+u2-1) &le; u12 &le; min(u1, u2)</code> &amp; open-CME lift.</li>
+            <li>Movable cut <code>H_ss = p_O/(1+Da)</code> reconciling live-cell vs. test-tube KRAS rates.</li>
+          </ul>
+        </div>
         <div class="cta-row">
-          <a class="btn" href="prl1_vertex_cuts/manuscript/main.pdf">Main Letter (4p)</a>
-          <a class="btn" href="prl1_vertex_cuts/manuscript/supplemental.pdf">Supplemental (16p)</a>
+          <a class="btn" href="prl1_vertex_cuts/manuscript/main.pdf">Main (4p)</a>
+          <a class="btn" href="prl1_vertex_cuts/manuscript/supplemental.pdf">SM (16p)</a>
+          <a class="btn" href="interactive/prl_trilogy_parameter_explorer.html#prl1">Simulate &rarr;</a>
         </div>
       </div>
 
+      <!-- PRL #2 -->
       <div class="card">
-        <span class="badge teal">PRL #2 · 14 Lean 4 Theorems</span>
-        <h2>Nonautonomous Kinetic Bounds &amp; Monotone-Invariant Switch Identifiability</h2>
-        <ul>
-          <li>Independent two-site dimers obey exact binomial invariance and ceiling <code>Y(t) &le; &Phi;(1/2)</code> (<code>K1a–K1c</code>).</li>
-          <li>Cooperative dimer washout exceeds static peak iff <code>&alpha; &lt; 1</code>, invariant to any strictly increasing <code>&Phi;</code> (<code>K2a–K2c</code>).</li>
-          <li>Primed nonequilibrium latch Lyapunov rebinding barrier and finite-<code>r</code> slow-taper quenching <code>&nu;/(1+&nu;/max(1,r))</code> (<code>K3a–K3e</code>).</li>
-          <li>Equilibrium dimer-disruptor wall <code>f &ge; (1+K_A)/2</code> &amp; 4-cohort empirical audit (<code>K4a–K4c</code>).</li>
-        </ul>
-        <div class="cta-row">
-          <a class="btn" href="prl2_kinetic_bridge/manuscript/main.pdf">Main Letter (4p)</a>
-          <a class="btn" href="prl2_kinetic_bridge/manuscript/supplemental.pdf">Supplemental (6p)</a>
+        <div class="card-body">
+          <span class="badge teal">PRL #2 · 14 Lean 4 Theorems</span>
+          <h2>Nonautonomous Kinetic Bounds &amp; Monotone-Invariant Switch Identifiability</h2>
+          <div class="zh-sub">动态角点：未知 &Phi; 商因子分解、二聚体二分法与有限 r 淬灭 K3e</div>
+          <ul>
+            <li>Independent dimers obey exact binomial invariance &amp; ceiling <code>Y(t) &le; &Phi;(1/2)</code> (<code>K1a–K1c</code>).</li>
+            <li>Cooperative washout exceeds static peak iff <code>&alpha; &lt; 1</code> for any strictly increasing <code>&Phi;</code> (<code>K2a–K2c</code>).</li>
+            <li>Primed latch rebinding ceiling, peak-time bracket &amp; finite-<code>r</code> quenching <code>&nu;/(1+&nu;/max(1,r))</code> (<code>K3a–K3e</code>).</li>
+            <li>Monomer–dimer disruptor wall <code>f &ge; (1+K_A)/2</code> &amp; 4-cohort empirical audit (<code>K4a–K4c</code>).</li>
+          </ul>
         </div>
+        <div class="cta-row">
+          <a class="btn" href="prl2_kinetic_bridge/manuscript/main.pdf">Main (4p)</a>
+          <a class="btn" href="prl2_kinetic_bridge/manuscript/supplemental.pdf">SM (6p)</a>
+          <a class="btn" href="interactive/prl_trilogy_parameter_explorer.html#prl2">Simulate &rarr;</a>
+        </div>
+      </div>
+
+      <!-- PRL #3 -->
+      <div class="card">
+        <div class="card-body">
+          <span class="badge indigo">PRL #3 · 16 Lean Decls (10 Thms + 6 Lemmas)</span>
+          <h2>Slow-Clearance Mechanism Separation Across Arbitrary Linear Cascades</h2>
+          <div class="zh-sub">级联滤波：有限带宽低通级联、有序 k<sub>el</sub> &rarr; 0<sup>+</sup> 夹逼与量词反序坍塌</div>
+          <ul>
+            <li>Inductive <code>L&infin;</code> contraction forwards all upstream ceilings uniformly in <code>(N, k_j, &Phi;)</code> (<code>C1a–C2</code>).</li>
+            <li>Fix <code>(N, k_j)</code> first, then <code>k_el &rarr; 0+</code>: dimers pinch onto <code>P_ss(&alpha;)&plusmn;&epsilon;</code> while latches quench <code>&lt;&gamma;</code> (<code>C4e</code>).</li>
+            <li>Reversed order <code>k_z/k_el &rarr; 0</code> collapses dimers beneath <code>(4/&radic;&alpha;)(k_z/k_el) &rarr; 0</code> (<code>C4d</code>).</li>
+            <li>3-pole <code>k_off &harr; k_z</code> symmetry &amp; monotone <code>pJAK2</code> vs. delayed 60 min <code>pSTAT</code> peak (<code>C3</code>).</li>
+          </ul>
+        </div>
+        <div class="cta-row">
+          <a class="btn" href="prl3_cascade_bounds/manuscript/main.pdf">Main (4p)</a>
+          <a class="btn" href="prl3_cascade_bounds/manuscript/supplemental.pdf">SM (7p)</a>
+          <a class="btn" href="interactive/prl_trilogy_parameter_explorer.html#prl3">Simulate &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acknowledgments: Gemini & Grok -->
+    <div class="ack-card">
+      <div>
+        <div class="ack-head">致谢 · Acknowledgments (中文)</div>
+        <p class="ack-text">
+          衷心感谢 <strong>Gemini</strong> 与 <strong>Grok</strong> 在本系列研究中的深度协作：感谢 <strong>Gemini</strong> 在整体理论架构推进、40 条 Lean 4.16.0 机器证明工程、自动化数值/公理审计以及交互式可视化搭建中的持续助力；感谢 <strong>Grok</strong> 在高频压力测试、反例构造（如量词次序反序坍塌 <code>C4d</code> 与波形纤维丢失界限）以及关键定理剥离与尖锐性审视中的敏锐洞察。
+        </p>
+      </div>
+      <div>
+        <div class="ack-head">Acknowledgments (English)</div>
+        <p class="ack-text">
+          We gratefully acknowledge <strong>Gemini</strong> and <strong>Grok</strong> for their complementary roles throughout this trilogy: <strong>Gemini</strong> for sustained collaboration on theoretical structuring, all 40 machine-checked Lean 4.16.0 proofs, automated numerical/CI auditing, and interactive visualizers; and <strong>Grok</strong> for incisive adversarial stress-testing, counterexample discovery (including quantifier-order sharpness <code>C4d</code> and convolution-fiber limits), and crisp theorem-splitting critique.
+        </p>
       </div>
     </div>
 
     <div class="foot">
-      Reproduce all 24 Lean 4.16.0 proofs, Python unit tests, and JS explorer exactness checks with <code>make verify</code>.
+      Reproduce all 40 Lean 4.16.0 declarations (0 <code>sorry</code>), 17 Python unit tests, and Node.js explorer checks locally with <code>make verify</code>.
     </div>
   </div>
 </body>

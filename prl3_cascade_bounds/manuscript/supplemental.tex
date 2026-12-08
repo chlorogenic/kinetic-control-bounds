@@ -1,0 +1,213 @@
+\pdfminorversion=7
+\RequirePackage{silence}
+\WarningFilter{nameref}{The definition of \label has changed}
+\documentclass[aps,prl,onecolumn,superscriptaddress,notitlepage,11pt,floatfix]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,array,longtable}
+\usepackage{xcolor}
+\usepackage[bookmarks=false,colorlinks=true,linkcolor=prlblue,citecolor=prlblue,urlcolor=prlblue]{hyperref}
+
+\definecolor{prlblue}{HTML}{005A9C}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+
+\title{Supplemental Material for ``Slow-Clearance Mechanism Separation Without Residence-Time Readout Across Arbitrary Linear Signaling Cascades''}
+
+\input{author_meta}
+
+\date{November 29, 2026}
+
+\maketitle
+
+\tableofcontents
+
+\section{S1. Complete Lean~4 Machine-Checked Theorem Index (\texttt{C1a}--\texttt{C4e})}
+
+All ten mathematical statements underlying the main Letter are formally proved without \texttt{sorry} or \texttt{maxHeartbeats} overrides in \path{cascade_filtered_bounds/lean/CascadeFilteredBounds.lean} under Lean~4 \texttt{v4.16.0} + Mathlib \texttt{v4.16.0} with \texttt{-DautoImplicit=false -DwarningAsError=true}. Executing \texttt{\#print axioms} confirms that every theorem relies solely on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{table}[ht]
+\centering
+\caption{Synchronization between main-text equations and the ten machine-checked Lean~4 theorems in \texttt{CascadeFilteredBounds.lean}, with exact saturation thresholds for the dimer dwell-time Theorem and separation Corollary. Note that the protocol-independent filter-rate ledger (\texttt{C1a}) resides in Sec.~S2.2 below, while the cascade-independent $L^\infty$-contraction latch ceiling (\texttt{C1}) is Eq.~(4).}
+\label{tab:lean_sync}
+\scriptsize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.5cm}l>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Lean~4 Theorem Name (Line)} & \textbf{Main Ref.} & \textbf{Exact Machine-Checked Statement \& Thresholds} \\
+\midrule
+\texttt{C1a} & \path{theorem_C1a_arbitrary_protocol_ledger_and_pjak2_monotonicity} (L655) & Eq.~(5), S2.2 & Arbitrary protocol $u(t)$ (incl.\ $u\equiv 0$): \texttt{AntitoneOn} $(L_B+L_A)$, $\dot W_N=-z_N\le 0$, $0\le z_N\le k_j/k_{\mathrm{deact}}$ \\
+\texttt{C1} & \path{theorem_C1_telescoping_ledger_and_latch_triple_ceiling} (L795) & Eq.~(4) & Exponential clearance ($u_0\ge 1/\gamma$, $(L_B,L_A,z_j)(0)=(1,0,0)$): $z_N\le\min(\min_j k_j/k_{\mathrm{deact}},\,C(r,\gamma))<\gamma$ \\
+\texttt{C2} & \path{theorem_C2_static_ceiling_survival_and_washout_converse_breakdown} (L1010) & Eq.~(6) & \texttt{K1b} ceiling $\Phi(z_N)\le\Phi(1/2)$ and Ref.~\cite{PRL2Companion} \texttt{K2b} ($\alpha\ge 1$) bound preserved; for $\alpha\in(0,1)$, slow $k_z$ forces $z_1\le k_z/k_{\mathrm{off},1}<P_{\mathrm{ss}}$ \\
+\texttt{C2b} & \path{theorem_C2b_independent_dimer_unpinning_and_fast_excess_transmission} (L1103) & Eq.~(6) & Static \texttt{K1b} pinning survives while transient washout pinning dies ($z_1\le k_z/k_{\mathrm{off}}<1/2$); fast cascades transmit $A(t^*)>P$ to $\Phi(z_N(t^*))>\Phi(P)$ \\
+\texttt{C3} & \path{theorem_C3_cascade_peak_time_symmetry_and_pairwise_lower_bound} (L1427) & Eq.~(7) & Certifies $c\equiv 0$ 3-stage ODE + \texttt{AntitoneOn} $(L_B+L_A)$; pointwise $k_{\mathrm{off}}\leftrightarrow k_z$ symmetry; $t_z^*>\max t_{\mathrm{Bat}}$ \\
+\texttt{C4} & \path{theorem_C4_cascade_invariant_slow_taper_separation} (L1887) & Eq.~(8) & Cumulative dimer Metzler lag $0\le F_i^{\mathrm{ss}}-F_i\le k_{\mathrm{el}}/(2\lambda_{\mathrm{dim}}(m))$ on $[0,t_2]$ and $N$-stage dwell lower bound \\
+\texttt{C4b} & \path{theorem_C4b_explicit_slow_taper_threshold} (L2013) & Sec.~S4 & Constructive $k_{\mathrm{el}}^*=\min\!\bigl(\frac{k_{\mathrm{deact}}P_{\mathrm{ss}}}{2},\,\frac{\lambda_{\mathrm{dim}}(2)P_{\mathrm{ss}}}{5},\,\frac{(\min_j k_j)\ln 2}{2N^2}\bigr)>0$ separating across $\Phi(P_{\mathrm{ss}}/2)$ \\
+\texttt{C4c} & \path{theorem_C4c_exact_two_sided_slow_taper_convergence} (L2355) & Eq.~(9) & Fixed $(N,k_j>0)$ first, $u_0\ge 2/\sqrt{\alpha}$, $0\le z_j(0)\le P_{\mathrm{ss}}(\alpha)$: $\forall\varepsilon>0\;\exists k_{\mathrm{el}}^*$: $k_{\mathrm{el}}/k_{\mathrm{deact}}<\varepsilon$, $z_N(t_2)>P_{\mathrm{ss}}-\varepsilon$, $\sup_t z_N\le P_{\mathrm{ss}}+\varepsilon$ \\
+\texttt{C4d} & \path{theorem_C4d_quantifier_order_joint_scaling_quenches_dimer} (L2583) & Eq.~(11) & Quantifier sharpness (QE, $N=1$, $z_1(0)=0$): $\forall t\ge 0,\; z_1(t)\le (4/\sqrt{\alpha})(k_z/k_{\mathrm{el}})\to 0$ as $k_z/k_{\mathrm{el}}\to 0$ \\
+\texttt{C4e} & \path{theorem_C4e_combined_latch_vs_dimer_slow_taper_separation} (L2733) & Eq.~(10) & Unified gluing of \texttt{C1} ($u_0\ge 1/\gamma$) + \texttt{C4c} ($u_0\ge 2/\sqrt{\alpha}$, $0\le z_j(0)\le P_{\mathrm{ss}}$): latch $z_L<\varepsilon$, dimer pinch $(P_{\mathrm{ss}}-\varepsilon,\,P_{\mathrm{ss}}+\varepsilon]$, strict $\Phi$-separation for $\varepsilon\le P_{\mathrm{ss}}/2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{S2. Cascade Contraction, Protocol-Independent Ledger (\texttt{C1a}), and Triple Ceiling (\texttt{C1})}
+
+\subsection{S2.1 Inductive Nonnegativity and $L^\infty$-Contraction}
+For a single linear stage $\dot z = k(u(t)-z)$ ($k>0$) on $[0,T]$:
+\begin{itemize}
+  \item \emph{Nonnegativity}: If $u(t)\ge 0$ on $[0,T]$ and $z(0)\ge 0$, then $\frac{d}{dt}[e^{kt}z(t)] = k e^{kt}u(t)\ge 0$, so $e^{kt}z(t)\ge z(0)\ge 0$ and $z(t)\ge 0$ on $[0,T]$.
+  \item \emph{$L^\infty$-contraction}: If $u(t)\le M$ on $[0,T]$ and $z(0)\le M$, then $\frac{d}{dt}[e^{kt}(z(t)-M)] = k e^{kt}(u(t)-M)\le 0$, so $z(t)\le M$ on $[0,T]$.
+  \item \emph{Dwell-window charging}: If $u(t)\ge L$ on $[a,b]$ and $z(a)\ge 0$, then $\frac{d}{dt}[e^{kt}(z(t)-L)]\ge 0$, yielding
+  \begin{equation}
+    z(b) \ge L\bigl(1 - e^{-k(b-a)}\bigr) + z(a)e^{-k(b-a)} \ge L\bigl(1 - e^{-k(b-a)}\bigr).
+    \label{eq:S_dwell_step}
+  \end{equation}
+\end{itemize}
+Induction on $j=1,\dots,N$ extends nonnegativity and $L^\infty$-contraction to any $N$-stage linear cascade.
+
+\subsection{S2.2 Protocol-Independent Latch Ledger (\texttt{C1a}) and Exponential Specialization (\texttt{C1})}
+Let $(L_B,L_A)$ satisfy Eq.~(2) of the main text for an \emph{arbitrary} function $u:\mathbb{R}\to\mathbb{R}$ yielding nonnegative $(L_B(t),L_A(t))$ on $[0,\infty)$ with $(L_B(0),L_A(0))=(1,0)$ and $z_j(0)=0$. Adding the two equations cancels $\pm k_{\mathrm{off}}u(t)L_A(t)$ identically:
+\begin{equation}
+  \frac{d}{dt}\bigl(L_B+L_A\bigr) = -k_{\mathrm{deact}}L_A \le 0,
+\end{equation}
+proving that $L_B+L_A$ is globally nonincreasing (\texttt{AntitoneOn} on $[0,\infty)$) for every $u(t)$, including instantaneous washout $u\equiv 0$. For every prefix $1\le m\le N$, define
+\begin{equation}
+  W_m(t) \equiv \frac{L_B(t)+L_A(t)}{k_{\mathrm{deact}}} + \sum_{j=1}^{m}\frac{z_j(t)}{k_j}.
+\end{equation}
+Using $\frac{d}{dt}(z_j/k_j)=z_{j-1}-z_j$ ($z_0=L_A$), the sum telescopes exactly to $\dot W_m(t)=-z_m(t)\le 0$. Since $W_m(0)=1/k_{\mathrm{deact}}$ and every summand is nonnegative, $z_m(t)/k_m \le W_m(t) \le 1/k_{\mathrm{deact}}$, i.e., $z_m(t)\le k_m/k_{\mathrm{deact}}$. Inductive $L^\infty$-contraction from stage $m$ to stage $N$ yields $0\le z_N(t)\le k_m/k_{\mathrm{deact}}$ for every $m\in\{1,\dots,N\}$ (\texttt{C1a}).
+
+Specializing to $u(t)=u_0 e^{-k_{\mathrm{el}}t}$ with $u_0\ge 1/\gamma$ ($\gamma=k_{\mathrm{el}}/k_{\mathrm{deact}}$, $r=k_{\mathrm{off}}/k_{\mathrm{deact}}$), the two-dimensional Kamke supersolution from Ref.~\cite{PRL2Companion} (\texttt{K3e}) yields $L_A(t)\le C(r,\gamma)\equiv\gamma/[1+\gamma/\max(1,r)]<\gamma$ for all $t\ge 0$. Applying $N$-stage $L^\infty$-contraction immediately yields $z_N(t)\le C(r,\gamma)<\gamma$ and $\Phi(z_N(t))<\Phi(\gamma)$ (\texttt{C1}).
+
+\section{S3. Static Ceilings, Dynamic Unpinning, Fast Transmission (\texttt{C2}, \texttt{C2b}), and Three-Pole Symmetry (\texttt{C3})}
+
+\subsection{S3.1 Preserved Ceilings vs.\ Washout Ledger (\texttt{C2}) and Dynamic Unpinning (\texttt{C2b})}
+For independent dimers ($\alpha=1$), $D_1=2\theta(1-\theta)\le 1/2$ forwards by $L^\infty$-contraction to $z_N(t)\le 1/2$ and $\Phi(z_N(t))\le\Phi(1/2)$ (\texttt{C2}(1)). Likewise, for $\alpha\ge 1$, the upstream washout bound $A(t)\le P_{\mathrm{ss}}(\alpha)$ proved in~\cite{PRL2Companion} (\texttt{K2b}) forwards identically to $z_N(t)\le P_{\mathrm{ss}}(\alpha)$ (\texttt{C2}(2)).
+
+Under pure washout ($u\equiv 0$, $D_0(0)=0$, $D_0\le 1$, $\dot D_0=k_{\mathrm{off},1}D_1$) into $\dot z_1=k_z(D_1-z_1)$ ($z_1(0)=0$), define $V(t)\equiv z_1(t)/k_z + (1-D_0(t))/k_{\mathrm{off},1}$. Then $\dot V(t)=(D_1-z_1)-D_1=-z_1(t)\le 0$, so $z_1(t)/k_z\le V(t)\le V(0)=1/k_{\mathrm{off},1}$, proving $z_1(t)\le k_z/k_{\mathrm{off},1}$ for all $t\ge 0$. Consequently:
+\begin{itemize}
+  \item For every $\alpha\in(0,1)$ and any $0<k_z<k_{\mathrm{off},1}P_{\mathrm{ss}}(\alpha)$, $\Phi(z_1(t))<\Phi(P_{\mathrm{ss}}(\alpha))$ globally (\texttt{C2}(3)), breaking the converse of \texttt{K2b}.
+  \item For $\alpha=1$ and any $0<k_z<k_{\mathrm{off}}/2$, $\Phi(z_1(t))<\Phi(1/2)$ globally (\texttt{C2b}(1)), breaking transient peak pinning (while at steady state $\dot z_j=0$, $z_N^{\mathrm{ss}}=D_1^{\mathrm{ss}}=1/2$ at $u=1$, preserving static pinning).
+\end{itemize}
+Conversely, if any continuous upstream trajectory obeys $A(t^*)>P$ at some $t^*>0$ with $A\ge 0$, continuity gives a neighborhood $[t^*-\delta,t^*]$ ($\delta>0$) on which $A(t)\ge (A(t^*)+P)/2$. Splitting $[t^*-\delta,t^*]$ into $N$ equal subintervals of length $\delta/N$ and applying Eq.~\eqref{eq:S_dwell_step} inductively shows that for $k^* = (N/\delta)\ln\!\bigl[1 + \frac{2NP}{A(t^*)-P}\bigr]$ and all $k_j>k^*$, we have $z_N(t^*)>P$ and $\Phi(z_N(t^*))>\Phi(P)$ (\texttt{C2b}(2)).
+
+\subsection{S3.2 Exact Three-Pole Washout Kernel, $S_3$ Symmetry, and Pairwise Bateman Delay (\texttt{C3})}
+For distinct positive rates $(k_1,k_2,k_3)=(k_{\mathrm{off}},k_{\mathrm{deact}},k_z)$, the unique solution of $\dot L_B=-k_1 L_B$, $\dot L_A=k_1 L_B-k_2 L_A$, $\dot z_1=k_3(L_A-z_1)$ from $(1,0,0)$ is $z_1(t)=k_1 k_3 H(k_1,k_2,k_3;t)$, where
+\begin{equation}
+  H(k_1,k_2,k_3;t) \equiv
+  \frac{e^{-k_1 t}}{(k_2-k_1)(k_3-k_1)}
+  + \frac{e^{-k_2 t}}{(k_1-k_2)(k_3-k_2)}
+  + \frac{e^{-k_3 t}}{(k_1-k_3)(k_2-k_3)},
+  \label{eq:S_symKernel3}
+\end{equation}
+whose Laplace transform is $\hat z_1(s) = k_1 k_3/[(s+k_1)(s+k_2)(s+k_3)]$. By inspection, $H$ is invariant under all $6$ permutations in $S_3$, so $z_1(k_1,k_2,k_3;t)\equiv z_1(k_3,k_2,k_1;t)$ pointwise for all $t\ge 0$. Furthermore, $L_B+L_A$ obeys $\frac{d}{dt}(L_B+L_A)=-k_2 L_A\le 0$, directly certifying \texttt{AntitoneOn} $(L_B+L_A)$ on $[0,\infty)$ for the $c\equiv 0$ solution.
+
+To prove strict delay past every pairwise Bateman peak time $t_{\mathrm{Bat}}(a,b)=\ln(a/b)/(a-b)$, note that by $S_3$-symmetry it suffices to show $\partial_t H(k_1,k_2,k_3;t)>0$ on $(0,t_{\mathrm{Bat}}(k_1,k_2)]$. Direct differentiation yields
+\begin{equation}
+  \frac{d}{dt}\!\left[e^{k_3 t}\,\partial_t H(k_1,k_2,k_3;t)\right]
+  = e^{k_3 t}\,\frac{k_1 e^{-k_1 t} - k_2 e^{-k_2 t}}{k_1 - k_2}.
+  \label{eq:S_bateman_delay}
+\end{equation}
+For $0<t<t_{\mathrm{Bat}}(k_1,k_2)$, we have $(k_1-k_2)(k_1 e^{-k_1 t}-k_2 e^{-k_2 t})>0$, so the right-hand side of Eq.~\eqref{eq:S_bateman_delay} is strictly positive on $(0,t_{\mathrm{Bat}}(k_1,k_2))$ with initial value $e^0 \partial_t H(0)=0$. Thus $\partial_t H(t)>0$ on $(0,t_{\mathrm{Bat}}(k_1,k_2)]$, and by $S_3$-symmetry $\dot z_1(t)>0$ on $(0,\max\{t_{\mathrm{Bat}}(k_1,k_2),t_{\mathrm{Bat}}(k_1,k_3),t_{\mathrm{Bat}}(k_2,k_3)\}]$. Every stationary peak $t_z^*>0$ ($\dot z_1(t_z^*)=0$) therefore strictly exceeds all three pairwise Bateman times (\texttt{C3}).
+
+\section{S4. Cumulative Metzler Lag, Window Parameters, Tail Barriers, and Quantifier Sharpness (\texttt{C4}--\texttt{C4e})}
+
+\subsection{S4.1 Cumulative-Coordinate Metzler ODE and Lag Bound (\texttt{C4})}
+Let $F_0\equiv D_0$, $F_1\equiv 1-D_2=D_0+D_1$ (so $D_1=F_1-F_0$), with equilibrium curves
+\begin{equation}
+  F_0^{\mathrm{ss}}(u)=\frac{1}{1+2u+\alpha u^2},\qquad
+  F_1^{\mathrm{ss}}(u)=\frac{1+2u}{1+2u+\alpha u^2},\qquad
+  D_1^{\mathrm{ss}}(u)=\frac{2u}{1+2u+\alpha u^2}.
+\end{equation}
+From Eq.~(3) of the main text, $(F_0,F_1)$ obeys the two-dimensional cooperative linear system
+\begin{equation}
+  \begin{aligned}
+    \dot F_0 &= k_{\mathrm{off},1}\bigl[-(2u+1)F_0 + F_1\bigr],\\
+    \dot F_1 &= k_{\mathrm{off},1}\bigl[\rho_{\mathrm{on}}u\,F_0 - (\rho_{\mathrm{on}}u + 2\rho_{\mathrm{off}})F_1 + 2\rho_{\mathrm{off}}\bigr].
+  \end{aligned}
+\end{equation}
+Setting $e_i(t)\equiv F_i^{\mathrm{ss}}(u(t))-F_i(t)$ ($e_i(0)=0$ from equilibrium at $u_0$), the tracking error satisfies
+\begin{equation}
+  \begin{aligned}
+    \dot e_0 &= \dot F_0^{\mathrm{ss}} - k_{\mathrm{off},1}(2u+1)e_0 + k_{\mathrm{off},1}e_1,\\
+    \dot e_1 &= \dot F_1^{\mathrm{ss}} + \rho_{\mathrm{on}}k_{\mathrm{off},1}u\,e_0 - k_{\mathrm{off},1}(\rho_{\mathrm{on}}u+2\rho_{\mathrm{off}})e_1.
+  \end{aligned}
+  \label{eq:S_metzler_error}
+\end{equation}
+The off-diagonal entries $k_{\mathrm{off},1}>0$ and $\rho_{\mathrm{on}}k_{\mathrm{off},1}u>0$ make Eq.~\eqref{eq:S_metzler_error} Metzler-cooperative. Differentiating $F_i^{\mathrm{ss}}(u(t))$ along $\dot u=-k_{\mathrm{el}}u$ gives
+\begin{equation}
+  \dot F_0^{\mathrm{ss}} = \frac{2k_{\mathrm{el}}u(1+\alpha u)}{(1+2u+\alpha u^2)^2} \le \frac{k_{\mathrm{el}}}{2},
+  \qquad
+  \dot F_1^{\mathrm{ss}} = \frac{2k_{\mathrm{el}}\alpha u^2(1+u)}{(1+2u+\alpha u^2)^2} \le \frac{k_{\mathrm{el}}}{2},
+  \label{eq:S_driving_ceil}
+\end{equation}
+since $(1+2u+\alpha u^2)^2 - 4u(1+\alpha u) = (1-2u+\alpha u^2)^2 + 4\alpha u^2(1-u)^2$ is manifestly nonnegative (and symmetrically for $\dot F_1^{\mathrm{ss}}$ via $v=\alpha u$). On $[0,t_2]$ where $u(t)\ge u(t_2)=1/(m\sqrt{\alpha})$ ($m>1$), the two negative row sums of the Metzler matrix are $2k_{\mathrm{off},1}u(t)\ge 2k_{\mathrm{off},1}/(m\sqrt{\alpha})$ and $2\rho_{\mathrm{off}}k_{\mathrm{off},1}$, both bounded below by
+\begin{equation}
+  \lambda_{\mathrm{dim}}(m) \equiv 2k_{\mathrm{off},1}\min\!\left(\frac{1}{m\sqrt{\alpha}},\,\rho_{\mathrm{off}}\right) > 0.
+\end{equation}
+Applying the two-dimensional Metzler comparison principle (via the strict perturbation $e_i - B - \delta e^{\mu t}$ as $\delta\to 0^+$) yields $0\le e_i(t)\le B(m)\equiv k_{\mathrm{el}}/(2\lambda_{\mathrm{dim}}(m))$ for $i\in\{0,1\}$ on $[0,t_2]$. Hence
+\begin{equation}
+  D_1^{\mathrm{ss}}(u(t)) - B(m) \le D_1(t) \le D_1^{\mathrm{ss}}(u(t)) + B(m)
+  \qquad (\forall t\in[0,t_2]).
+  \label{eq:S_D1_sandwich}
+\end{equation}
+On the resonant dwell subwindow $[t_1,t_2]$ where $u(t_1)=m/\sqrt{\alpha}$ and $u(t_2)=1/(m\sqrt{\alpha})$ (duration $t_2-t_1=(2\ln m)/k_{\mathrm{el}}$), we have $D_1^{\mathrm{ss}}(u)\ge\frac{2}{m+m^{-1}}P_{\mathrm{ss}}(\alpha)$. Partitioning $[t_1,t_2]$ into $N$ equal subintervals of length $\Delta t=(2\ln m)/(Nk_{\mathrm{el}})$ and iterating Eq.~\eqref{eq:S_dwell_step} yields the explicit $N$-stage dwell lower bound (\texttt{C4})
+\begin{equation}
+  z_N(t_2) \ge \left[\frac{2}{m+m^{-1}}P_{\mathrm{ss}}(\alpha) - \frac{k_{\mathrm{el}}}{2\lambda_{\mathrm{dim}}(m)}\right]
+  \prod_{j=1}^{N}\!\left(1 - e^{-2 k_j \ln m / (N k_{\mathrm{el}})}\right).
+  \label{eq:S_dwell_lower}
+\end{equation}
+
+\subsection{S4.2 Explicit Threshold (\texttt{C4b}), Deep-Tail Upper Barriers (\texttt{C4c}), and Gluing (\texttt{C4e})}
+\paragraph{Explicit midpoint threshold (\texttt{C4b}).} Fixing $m=2$ (so $2/(m+m^{-1})=4/5$) and defining
+\begin{equation}
+  k_{\mathrm{el}}^* \equiv \min\!\left(\frac{k_{\mathrm{deact}}P_{\mathrm{ss}}(\alpha)}{2},\;\frac{\lambda_{\mathrm{dim}}(2)P_{\mathrm{ss}}(\alpha)}{5},\;\frac{(\min_j k_j)\ln 2}{2N^2}\right) > 0,
+\end{equation}
+guarantees for all $0<k_{\mathrm{el}}<k_{\mathrm{el}}^*$: (i) $z_{N,\mathrm{latch}}(t)<\gamma<P_{\mathrm{ss}}(\alpha)/2$; (ii) dwell floor $L\ge\frac{4}{5}P_{\mathrm{ss}}-\frac{1}{10}P_{\mathrm{ss}}=\frac{7}{10}P_{\mathrm{ss}}$; and (iii) $\prod_{j=1}^N(1-e^{-2k_j\ln 2/(Nk_{\mathrm{el}})}) > (1-2^{-2N})^N \ge 1 - N\cdot 2^{-2N} \ge 3/4$, giving $z_{N,\mathrm{dimer}}(t_2)>\frac{21}{40}P_{\mathrm{ss}}>P_{\mathrm{ss}}/2$.
+
+\paragraph{Two-sided pinch and $[t_3,\infty)$ tail barriers (\texttt{C4c}).} Given $\varepsilon>0$, set $\varepsilon_0=\min(\varepsilon,\,P_{\mathrm{ss}}(\alpha)/2)$.
+\begin{enumerate}
+  \item \emph{Lower pinch ($z_N(t_2)>P_{\mathrm{ss}}-\varepsilon$)}: Choose $m>1$ close enough to $1$ that $\frac{2}{m+m^{-1}}P_{\mathrm{ss}}>P_{\mathrm{ss}}-\varepsilon_0/3$, and require $k_{\mathrm{el}} < \min\bigl(\varepsilon k_{\mathrm{deact}},\; \frac{2}{3}\lambda_{\mathrm{dim}}(m)\varepsilon_0,\; \frac{2(\min_j k_j)\ln m}{N\ln(6NP_{\mathrm{ss}}/\varepsilon_0)}\bigr)$ (matching the bundled \texttt{C4c} Lean signature), ensuring $L>P_{\mathrm{ss}}-\frac{2}{3}\varepsilon_0$ and $\prod_j(1-e^{-k_j\Delta t}) > 1-\frac{\varepsilon_0}{3P_{\mathrm{ss}}}$, hence $z_N(t_2)>P_{\mathrm{ss}}-\varepsilon_0\ge P_{\mathrm{ss}}-\varepsilon$.
+  \item \emph{Global upper pinch ($\forall t\ge 0,\; z_N(t)\le P_{\mathrm{ss}}+\varepsilon$)}: Pick $\eta\equiv\min\bigl(\frac{1}{2\sqrt{\alpha}},\,\frac{\varepsilon_0}{12},\,\frac{\varepsilon_0}{6\alpha}\bigr)$ and $m_3\equiv 1/(\eta\sqrt{\alpha})\ge 2$, with $t_3=\ln(u_0/\eta)/k_{\mathrm{el}}$ ($u(t_3)=\eta$). Require $k_{\mathrm{el}} < \frac{1}{3}\lambda_{\mathrm{dim}}(m_3)\varepsilon_0$, so $B_3\equiv k_{\mathrm{el}}/(2\lambda_{\mathrm{dim}}(m_3)) < \varepsilon_0/6$. By Eq.~\eqref{eq:S_D1_sandwich} on $[0,t_3]$:
+  \begin{itemize}
+    \item $D_1(t)\le D_1^{\mathrm{ss}}(u(t))+B_3\le P_{\mathrm{ss}}(\alpha)+\varepsilon_0/6 < P_{\mathrm{ss}}(\alpha)+\varepsilon$ for all $t\in[0,t_3]$;
+    \item at $t_3$, $D_2(t_3)=1-F_1(t_3) = (1-F_1^{\mathrm{ss}}(\eta))+e_1(t_3) \le \alpha\eta^2 + B_3 < \frac{\varepsilon_0}{6}+\frac{\varepsilon_0}{6}=\frac{\varepsilon_0}{3}$, and $D_1(t_3)\le 2\eta + B_3 < \frac{\varepsilon_0}{6}+\frac{\varepsilon_0}{6}=\frac{\varepsilon_0}{3}$.
+  \end{itemize}
+  On the tail $[t_3,\infty)$, $u(t)\le\eta$, so $D_2$ obeys the shifted one-dimensional upper barrier
+  \begin{equation}
+    \dot D_2 = \rho_{\mathrm{on}}k_{\mathrm{off},1}u(t)D_1 - 2\rho_{\mathrm{off}}k_{\mathrm{off},1}D_2
+    \le 2\rho_{\mathrm{off}}k_{\mathrm{off},1}\!\left(\frac{\alpha\eta}{2} - D_2\right),
+  \end{equation}
+  locking $D_2(t)\le\max(D_2(t_3),\,\alpha\eta/2)<\varepsilon_0/3$ for all $t\ge t_3$. To obtain a second upper barrier completely independent of $\rho_{\mathrm{off}}$, set $Q\equiv D_1+D_2=1-D_0$; since $\dot D_0 = -2k_{\mathrm{off},1}u D_0 + k_{\mathrm{off},1}(Q-D_2)$, we have
+  \begin{equation}
+    \begin{aligned}
+      \dot Q &= 2k_{\mathrm{off},1}u(t)(1-Q) - k_{\mathrm{off},1}(Q - D_2) \\
+             &\le k_{\mathrm{off},1}\bigl(2\eta + D_2(t) - Q\bigr)
+              \le k_{\mathrm{off},1}\bigl(2\eta + \tfrac{\varepsilon_0}{3} - Q\bigr),
+    \end{aligned}
+  \end{equation}
+  which locks $D_1(t)\le Q(t)\le \max\bigl(Q(t_3),\,2\eta+\varepsilon_0/3\bigr) < \frac{2}{3}\varepsilon_0 < P_{\mathrm{ss}}(\alpha)+\varepsilon$ for all $t\ge t_3$. Inductive $L^\infty$-contraction then enforces $z_N(t)\le P_{\mathrm{ss}}(\alpha)+\varepsilon$ for all $t\ge 0$ (\texttt{C4c}).
+\end{enumerate}
+
+\paragraph{Unified gluing (\texttt{C4e}).} Taking $k_{\mathrm{el}}^*$ from \texttt{C4c} (which already satisfies $k_{\mathrm{el}}^*\le\varepsilon k_{\mathrm{deact}}$) and applying \texttt{C1} yields $z_{N,\mathrm{latch}}(t)<k_{\mathrm{el}}/k_{\mathrm{deact}}<\varepsilon$ globally while \texttt{C4c} gives the cooperative dimer pinch $(P_{\mathrm{ss}}(\alpha)-\varepsilon,\,P_{\mathrm{ss}}(\alpha)+\varepsilon]$. Whenever $\varepsilon\le P_{\mathrm{ss}}(\alpha)/2$, we have $\varepsilon\le P_{\mathrm{ss}}(\alpha)-\varepsilon < z_{N,\mathrm{dimer}}(t_{\mathrm{hit}})$, so $\Phi(z_{N,\mathrm{latch}}(t))<\Phi(\varepsilon)<\Phi(z_{N,\mathrm{dimer}}(t_{\mathrm{hit}}))$ (\texttt{C4e}).
+
+\subsection{S4.3 Two-Interval Antiderivative Proof of Quantifier Sharpness (\texttt{C4d})}
+For $\dot z_1 = k_z\bigl(D_1^{\mathrm{ss}}(u(t))-z_1\bigr)$ with $z_1(0)=0$ and $u(t)=u_0 e^{-k_{\mathrm{el}}t}$ ($u_0\ge 1/\sqrt{\alpha}$), let $t_0=\ln(u_0\sqrt{\alpha})/k_{\mathrm{el}}$ so $u(t_0)=1/\sqrt{\alpha}$. Using $D_1^{\mathrm{ss}}(u)=2u/(1+2u+\alpha u^2)\le \min\bigl(2/(\alpha u),\,2u\bigr)$:
+\begin{itemize}
+  \item On $[0,t_0]$, set $V_1(t)\equiv z_1(t)/k_z - \frac{2}{\alpha k_{\mathrm{el}}u(t)}$. Since $\frac{d}{dt}[1/u(t)]=k_{\mathrm{el}}/u(t)$, we have $\dot V_1 = D_1^{\mathrm{ss}}(u)-z_1 - 2/(\alpha u) \le -z_1 \le 0$. Thus $V_1(t)\le V_1(0)\le 0$, giving $z_1(t)/k_z \le \frac{2}{\alpha k_{\mathrm{el}}u(t)}\le \frac{2}{\sqrt{\alpha}k_{\mathrm{el}}}$ for all $t\in[0,t_0]$ (and in particular at $t_0$).
+  \item On $[t_0,\infty)$, set $V_2(t)\equiv z_1(t)/k_z + \frac{2u(t)}{k_{\mathrm{el}}}$. Since $\dot u=-k_{\mathrm{el}}u$, we have $\dot V_2 = D_1^{\mathrm{ss}}(u)-z_1 - 2u \le -z_1 \le 0$. Thus for all $t\ge t_0$,
+  \begin{equation}
+    \frac{z_1(t)}{k_z} \le V_2(t) \le V_2(t_0) = \frac{z_1(t_0)}{k_z} + \frac{2}{\sqrt{\alpha}k_{\mathrm{el}}} \le \frac{4}{\sqrt{\alpha}k_{\mathrm{el}}}.
+  \end{equation}
+\end{itemize}
+Combining both intervals proves $0\le z_1(t)\le\frac{4}{\sqrt{\alpha}}\frac{k_z}{k_{\mathrm{el}}}$ for all $t\ge 0$ (\texttt{C4d}).
+
+\bibliographystyle{apsrev4-2}
+\bibliography{references}
+
+\end{document}

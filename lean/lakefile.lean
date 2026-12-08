@@ -17,3 +17,7 @@ lean_lib «OpenSystemKineticHorizon» where
 @[default_target]
 lean_lib «KineticMonotoneBridge» where
   roots := #[`KineticMonotoneBridge]
+
+@[default_target]
+lean_lib «CascadeFilteredBounds» where
+  roots := #[`CascadeFilteredBounds]

@@ -1,0 +1,160 @@
+\pdfminorversion=7
+\RequirePackage{silence}
+\WarningFilter{revtex4-2}{No type size specified}
+\WarningFilter{nameref}{The definition of \label has changed}
+\documentclass[aps,prl,twocolumn,superscriptaddress]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[bookmarks=false,colorlinks=true,linkcolor=prlblue,citecolor=prlblue,urlcolor=prlblue]{hyperref}
+
+\pdfsuppresswarningpagegroup=1
+\definecolor{prlblue}{HTML}{005A9C}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{8.0pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8.0pt plus 2pt minus 2pt}
+\setlength{\bibsep}{0.25pt plus 0.15pt}
+
+\begin{document}
+
+\title{Slow-Clearance Mechanism Separation Without Residence-Time Readout Across Arbitrary Linear Signaling Cascades}
+
+\input{author_meta}
+
+\date{November 29, 2026}
+
+\begin{abstract}
+When a driven biochemical switch under decaying drug concentration $c(t)\downarrow 0$ is observed through an arbitrary fixed $N$-stage linear low-pass cascade ($z_0=A$, $\dot z_j=k_j(z_{j-1}-z_j)$) and an unknown strictly increasing readout $Y(t)=\Phi(z_N(t))$, convolution splits memoryless dynamics into three exact parts. First, inductive $L^\infty$-contraction ($A\le M\Rightarrow z_N\le M$) forwards all upstream upper ceilings verbatim and uniformly in $(N,k_j,\Phi)$: independent dimers stay below $\Phi(1/2)$, $\alpha\ge 1$ cooperative dimers preserve washout $\le\Phi(P_{\mathrm{ss}}(\alpha))$, and slow-tapered finite-$r$ kinetic latches remain strictly below $\gamma=k_{\mathrm{el}}/k_{\mathrm{deact}}$. Second, diagnostics depending on upstream rates inside the convolution fiber die under filtering: finite washout area breaks dynamic pinning ($\alpha=1$) and the $\alpha<1$ overshoot converse, while three-pole symmetry erases washout peak-time $k_{\mathrm{off}}$ inversion. Third, recovering the cooperative-dimer plateau requires a separate $1/k_{\mathrm{el}}$ dwell-time estimate under a sharp quantifier order: fixing $(N,k_1,\dots,k_N)$ \emph{first}, for every $\varepsilon>0$ there exists a cascade-dependent $k_{\mathrm{el}}^*>0$ such that every finite-$k_{\mathrm{off},1}$ dimer is pinched two-sidedly into $(P_{\mathrm{ss}}(\alpha)-\varepsilon,\,P_{\mathrm{ss}}(\alpha)+\varepsilon]$ for $0<k_{\mathrm{el}}<k_{\mathrm{el}}^*$, gluing with the cascade-independent latch ceiling for $\Phi$-invariant separation. Reversing the quantifier order destroys this plateau: a single-stage quasi-equilibrium counterexample obeys $z_1(t)\le (4/\sqrt{\alpha})(k_z/k_{\mathrm{el}})\to 0$ as $k_z/k_{\mathrm{el}}\to 0$. Linear filtering thus passes $L^\infty$ ceilings down for free, requires a separate dwell-time bound for dimer plateaus, and traps residence-time rates in the waveform fiber, reconciling JAK2 withdrawal trajectories.
+\end{abstract}
+
+\maketitle
+
+\emph{Cascade-filtered switches: contraction, dwell time, and fiber loss.---}%
+After withdrawal of the Type~I JAK2 inhibitor ruxolitinib in myeloproliferative-neoplasm and primary-cell assays, immunoblotted activation-loop phosphorylation $\mathrm{pJAK2}(\mathrm{Tyr1007/1008})$ decays monotonically from $t=0$ while downstream $\mathrm{pSTAT1/2/3/5}$ surges to a peak near $60\,$min, whereas the Type~II inhibitor CHZ868 permits dephosphorylation with zero rebound~\cite{Andraos2012,Meyer2015,Tvorogov2018,Gurevic2025}. Because no memoryless strictly increasing function $\Phi$ can map a monotonically decreasing upstream curve into a delayed $60\,$min peak, this observation directly violates the infinite-bandwidth premise $Y(t)=\Phi(A(t))$ used for memoryless nonautonomous switch diagnostics~\cite{PRL2Companion,Ma2009,Ferrell2014,Copeland2006,Tonge2018,Poulikakos2010} (distinct from steady-state network vertex-cut bounds~\cite{PRL1Companion,Schnakenberg1976,Seifert2012,Owen2020,Aslyamov2024a,Harunari2024}).
+
+To determine what survives under finite-bandwidth linear filtering, we couple the upstream active fraction $A(t)$ to an arbitrary \emph{fixed} $N$-stage linear low-pass cascade ($N\ge 1$) with unknown positive relaxation rates $k_1,\dots,k_N>0$,
+\begin{equation}
+  \begin{aligned}
+    z_0(t)&=A(t),\qquad Y(t)=\Phi\bigl(z_N(t)\bigr),\\
+    \dot z_j(t)&=k_j\bigl(z_{j-1}(t)-z_j(t)\bigr)\quad(j=1,\dots,N),
+  \end{aligned}
+  \label{eq:cascade}
+\end{equation}
+followed by an unknown strictly increasing $\Phi:\mathbb{R}\to\mathbb{R}$. The upstream pool $A(t)$ is generated either by a primed two-state nonequilibrium latch with re-binding ($A=L_A$),
+\begin{equation}
+  \begin{aligned}
+    \dot L_B &= -k_{\mathrm{off}}L_B + k_{\mathrm{off}}u(t)L_A,\\
+    \dot L_A &= k_{\mathrm{off}}L_B - \bigl[k_{\mathrm{deact}}+k_{\mathrm{off}}u(t)\bigr]L_A,
+  \end{aligned}
+  \label{eq:latch}
+\end{equation}
+with $r\equiv k_{\mathrm{off}}/k_{\mathrm{deact}}$ and dimensionless free exposure $u(t)\equiv k_{\mathrm{on}}c(t)/k_{\mathrm{off}}=c(t)/K_d$, or by a conserved three-state reversible cooperative homodimer ($A=D_1$, $D_0+D_1+D_2=1$),
+\begin{equation}
+  \begin{aligned}
+    \dot D_0 &= -2k_{\mathrm{off},1}u(t)D_0 + k_{\mathrm{off},1}D_1,\\
+    \dot D_2 &= \rho_{\mathrm{on}}k_{\mathrm{off},1}u(t)D_1 - 2\rho_{\mathrm{off}}k_{\mathrm{off},1}D_2,
+  \end{aligned}
+  \label{eq:dimer}
+\end{equation}
+with cooperativity $\alpha\equiv\rho_{\mathrm{on}}/\rho_{\mathrm{off}}=K_{d,1}/K_{d,2}$ and static peak $P_{\mathrm{ss}}(\alpha)=(1+\sqrt{\alpha})^{-1}$.
+
+Adding the linear cascade Eq.~(\ref{eq:cascade}) splits every diagnostic into three exact behaviors. First, \emph{free $L^\infty$-contraction} ($A\le M\Rightarrow z_N\le M$) forwards every upstream upper ceiling down unchanged for all $(N,k_j,\Phi)$. Second, \emph{waveform-fiber death} destroys dynamic pinning ($\alpha=1$), the $\alpha<1$ washout-overshoot converse, and washout peak-time $k_{\mathrm{off}}$ inversion because those rates sit inside the convolution fiber. Third, recovering the cooperative-dimer plateau under slow exponential clearance $u(t)=u_0 e^{-k_{\mathrm{el}}t}$ ($\gamma\equiv k_{\mathrm{el}}/k_{\mathrm{deact}}\to 0^+$) requires a \emph{separate $1/k_{\mathrm{el}}$ dwell-time charging estimate} proving that the resonance dwell window outlasts $\sum_j k_j^{-1}$.
+
+\emph{Free $L^\infty$-contraction ceilings and waveform-fiber death.---}%
+Every linear stage $\dot z_j=k_j(z_{j-1}-z_j)$ initialized at $z_j(0)\le M$ obeys $A(t)\le M\Rightarrow z_N(t)\le M$ by induction, with no further dynamical assumption. Consequently, all three upstream upper ceilings of Ref.~\cite{PRL2Companion} survive verbatim for every $N\ge 1$, $k_j>0$, and strictly increasing $\Phi$: (i) independent two-site dimers ($D_1=2\theta(1-\theta)\le 1/2$) still obey $Y(t)\le\Phi(1/2)$; (ii) cooperative dimers with $\alpha\ge 1$ preserve the washout bound $A(t)\le P_{\mathrm{ss}}(\alpha)$ (\texttt{K2b}~\cite{PRL2Companion}), giving $\max_t Y_{\mathrm{wash}}\le\Phi(P_{\mathrm{ss}}(\alpha))$ since $z_N^{\mathrm{ss}}=A^{\mathrm{ss}}$; and (iii) under saturated slow exponential clearance ($u(t)=u_0 e^{-k_{\mathrm{el}}t}$, $u_0\ge 1/\gamma$, $(L_B,L_A,z_j)(0)=(1,0,0)$), the two-dimensional Kamke barrier $L_A(t)\le\gamma/[1+\gamma/\max(1,r)]<\gamma$~\cite{PRL2Companion} passes directly to
+\begin{equation}
+  0 \le z_{N,\mathrm{latch}}(t) \le \frac{\gamma}{1+\gamma/\max(1,r)} < \gamma,
+  \label{eq:latch_taper}
+\end{equation}
+uniformly in $(N,k_j,r,\Phi)$, so $k_{\mathrm{el}}<\varepsilon k_{\mathrm{deact}}$ enforces $z_{N,\mathrm{latch}}(t)<\varepsilon$ globally without any cascade-dependent threshold.
+
+Separately, for the latch [Eq.~(\ref{eq:latch})] under \emph{any} nonnegative protocol $u(t)$ from $(1,0)$---including instantaneous washout $u\equiv 0$---adding Eq.~(\ref{eq:latch}) cancels $\pm k_{\mathrm{off}}u(t)L_A(t)$ identically, proving global monotone decay of the total upstream pool,
+\begin{equation}
+  \frac{d}{dt}\bigl(L_B+L_A\bigr) = -k_{\mathrm{deact}}L_A \le 0.
+  \label{eq:pjak2_mono}
+\end{equation}
+Moreover, Eq.~(\ref{eq:cascade}) obeys the exact telescoping conservation identity $\frac{d}{dt}\sum_{j=1}^N z_j/k_j = A - z_N$ (used in Sec.~S2.2~\cite{SuppMat} to obtain the $k_{\mathrm{el}}$-independent filter-rate ledger $z_N\le\min_j k_j/k_{\mathrm{deact}}$, and yielding pulse-area conservation and post-integral cascade blindness once $L^1$ tails vanish).
+
+By contrast, memoryless diagnostics that rely on waveform shape or upstream rates beyond $L^\infty$ ceilings sit inside the convolution fiber and break under Eq.~(\ref{eq:cascade}). First, under pure cooperative-dimer washout ($u\equiv 0$ from $D_2(0)=1$), every dimer traverses $D_1$ once ($\dot D_0=k_{\mathrm{off},1}D_1\Rightarrow\int_0^\infty D_1\,dt\le k_{\mathrm{off},1}^{-1}$). Feeding $D_1$ into a one-stage filter $\dot z_1=k_z(D_1-z_1)$ ($z_1(0)=0$) obeys $\frac{d}{dt}[z_1/k_z+(1-D_0)/k_{\mathrm{off},1}]=-z_1\le 0$, yielding
+\begin{equation}
+  z_1(t) \le \frac{k_z}{k_{\mathrm{off},1}}
+  \qquad (\forall t\ge 0).
+  \label{eq:washout_ledger_death}
+\end{equation}
+Equation~(\ref{eq:washout_ledger_death}) dismantles both transient washout diagnostics: for \emph{every} $\alpha\in(0,1)$, any slow filter $k_z<k_{\mathrm{off},1}P_{\mathrm{ss}}(\alpha)$ forces $\Phi(z_1(t))<\Phi(P_{\mathrm{ss}}(\alpha))$, breaking the $\alpha<1$ overshoot converse (while sufficiently fast cascades still transmit upstream excess $A(t^*)>P_{\mathrm{ss}}(\alpha)$~\cite{SuppMat}, so overshoot alone cannot prove a latch); and at $\alpha=1$, $k_z<k_{\mathrm{off}}/2$ unpins transient peaks strictly below $1/2$ with $k_{\mathrm{off}}$-dependent heights, breaking dynamic pinning (whereas static steady-state pinning $z_N^{\mathrm{ss}}=D_1^{\mathrm{ss}}$ survives, preserving static tests such as SK-MEL-2~\cite{Karoulia2016,Mendiratta2023}).
+
+Second, under $u\equiv 0$ washout of Eq.~(\ref{eq:latch}) through $\dot z_1=k_z(L_A-z_1)$ from $(1,0,0)$, the Laplace transform is the symmetric three-pole transfer function
+\begin{equation}
+  \hat z_1(s) = \frac{k_{\mathrm{off}}\,k_z}{(s+k_{\mathrm{off}})(s+k_{\mathrm{deact}})(s+k_z)}.
+  \label{eq:laplace_symmetry}
+\end{equation}
+Equation~(\ref{eq:laplace_symmetry}) is \emph{pointwise invariant} under $k_{\mathrm{off}}\leftrightarrow k_z$ for all $t\ge 0$---even if $\Phi=\mathrm{id}$ were known---and its normalized impulse kernel is $S_3$-symmetric across $(k_{\mathrm{off}},k_{\mathrm{deact}},k_z)$. Moreover, $\dot z_1(t)$ stays strictly positive through the maximum of all three pairwise Bateman peak times $t_{\mathrm{Bat}}(a,b)=\ln(a/b)/(a-b)$, forcing every stationary peak $t_z^*$ strictly past $\max\{t_{\mathrm{Bat}}(k_{\mathrm{off}},k_{\mathrm{deact}}),\,t_{\mathrm{Bat}}(k_{\mathrm{off}},k_z),\,t_{\mathrm{Bat}}(k_{\mathrm{deact}},k_z)\}$~\cite{SuppMat}. Washout peak timing therefore sits in the convolution fiber: it cannot separate drug residence time $k_{\mathrm{off}}^{-1}$ from downstream relaxation $k_z^{-1}$, erasing memoryless peak-time inversion~\cite{PRL2Companion}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.99\textwidth]{figures/fig1_cascade_c4e_c4d.pdf}
+  \vspace{-7pt}
+  \caption{\textbf{Slow-clearance two-sided pinch at fixed cascade versus quantifier-order breakdown.}
+  (a)~Fixed two-stage linear cascade ($N=2$, $k=(8,12)$, $k_{\mathrm{deact}}=k_{\mathrm{off},1}=1$) swept toward slow exponential clearance ($\gamma=k_{\mathrm{el}}/k_{\mathrm{deact}}\to 0^+$). Every finite-$r$ kinetic latch ($r=0.5,2,10$) collapses beneath the cascade-independent $L^\infty$-contraction ceiling $z_N<\gamma$ [Eq.~(\ref{eq:latch_taper}), dashed black line] into the shaded quench band $z_N<\varepsilon$ ($\varepsilon=0.03$), whereas cooperative dimers ($\alpha=0.25,1.0,4.0$) pinch two-sidedly into $P_{\mathrm{ss}}(\alpha)\pm\varepsilon$---from \emph{above} for $\alpha=0.25$ and from \emph{below} for $\alpha\ge 1$.
+  (b)~Reversed quantifier order ($k_z/k_{\mathrm{el}}\to 0$): solid curves and dashed lines show the single-stage quasi-equilibrium drive $D_1^{\mathrm{ss}}(u(t))$ and its proved bound $z_1\le(4/\sqrt{\alpha})(k_z/k_{\mathrm{el}})$ [Eq.~(\ref{eq:quantifier_sharp})]; numerical trajectories of the full finite-$k_{\mathrm{off},1}$ three-state ODE [Eq.~(\ref{eq:dimer})] at $k_{\mathrm{el}}=10^{-3}$ with $z_1(0)=0$ (open circles) also remain beneath this bound, while $k_z/k_{\mathrm{el}}\gg 1$ recovers the $P_{\mathrm{ss}}(\alpha)$ plateaus (dotted lines) of panel~(a).}
+  \label{fig:pinch_quantifier}
+  \vspace{-6pt}
+\end{figure*}
+
+\emph{Cooperative-dimer $1/k_{\mathrm{el}}$ dwell-time pinch and separation corollary.---}%
+Unlike the cascade-independent $L^\infty$-contraction ceilings above, proving that a filtered cooperative dimer recovers its static peak $P_{\mathrm{ss}}(\alpha)$ under slow exponential clearance $u(t)=u_0 e^{-k_{\mathrm{el}}t}$ requires a separate dwell-time estimate: the exposure must dwell across the resonance $u\sim 1/\sqrt{\alpha}$ for a duration $\Delta t\sim k_{\mathrm{el}}^{-1}$ exceeding the fixed cascade relaxation time $\sum_j k_j^{-1}$. To prove that a \emph{finite-$k_{\mathrm{off},1}$} dimer [Eq.~(\ref{eq:dimer})] genuinely tracks this diverging resonance window without invoking quasi-equilibrium, transform to cumulative coordinates $(F_0,F_1)\equiv(D_0,\,1-D_2)$ ($D_1=F_1-F_0$) with equilibrium targets $F_i^{\mathrm{ss}}(u)$. The tracking errors $e_i\equiv F_i^{\mathrm{ss}}(u)-F_i$ satisfy a two-dimensional Metzler-cooperative linear ODE driven by $0<\dot F_i^{\mathrm{ss}}\le k_{\mathrm{el}}/2$, yielding on any window $u\ge 1/(m\sqrt{\alpha})$ ($m>1$) with uniform row-sum excess $\lambda_{\mathrm{dim}}(m)\equiv 2k_{\mathrm{off},1}\min(1/(m\sqrt{\alpha}),\rho_{\mathrm{off}})>0$ the lag bound
+\begin{equation}
+  0 \le F_i^{\mathrm{ss}}\bigl(u(t)\bigr) - F_i(t) \le \frac{k_{\mathrm{el}}}{2\,\lambda_{\mathrm{dim}}(m)}.
+  \label{eq:metzler_lag}
+\end{equation}
+Equation~(\ref{eq:metzler_lag}) sandwiches $D_1(t)$ within $\pm k_{\mathrm{el}}/(2\lambda_{\mathrm{dim}}(m))$ of $D_1^{\mathrm{ss}}(u(t))$ across the resonance; combined with a low-exposure tail barrier on $D_2$ and $D_1+D_2$ (all explicit window constants $m,t_1,t_2,t_3,\eta,k_{\mathrm{el}}^*$ and $N$-stage charging proofs are given in the Supplemental Material~\cite{SuppMat}), it establishes the cascade-dependent dwell-time pinch [Fig.~\ref{fig:pinch_quantifier}(a)].
+
+\emph{Theorem (Cooperative-dimer $1/k_{\mathrm{el}}$ dwell-time pinch).}---Fix any finite linear cascade ($N\ge 1$, $k_1,\dots,k_N>0$), cooperative-dimer rates ($k_{\mathrm{off},1},\rho_{\mathrm{on}},\rho_{\mathrm{off}}>0$), and tolerance $\varepsilon>0$. Then there exists a cascade-dependent clearance threshold $k_{\mathrm{el}}^*(N,k_1,\dots,k_N,k_{\mathrm{off},1},\rho_{\mathrm{on}},\rho_{\mathrm{off}},\varepsilon)>0$ (independent of $\Phi$ and initial saturation) such that for every $0<k_{\mathrm{el}}<k_{\mathrm{el}}^*$ and every strictly increasing $\Phi$, when initialized from high-dose saturated equilibrium (exact thresholds in Table~S1~\cite{SuppMat}), every finite-$k_{\mathrm{off},1}$ cascade-filtered cooperative dimer reaches a hit time $t_{\mathrm{hit}}\ge 0$ and obeys
+\begin{equation}
+  \begin{aligned}
+    P_{\mathrm{ss}}(\alpha)-\varepsilon &< z_{N,\mathrm{dimer}}(t_{\mathrm{hit}}),\\
+    \sup_{t\ge 0} z_{N,\mathrm{dimer}}(t) &\le P_{\mathrm{ss}}(\alpha)+\varepsilon,
+  \end{aligned}
+  \label{eq:main_dimer}
+\end{equation}
+so $\Phi(P_{\mathrm{ss}}(\alpha)-\varepsilon)<\Phi(z_{N,\mathrm{dimer}}(t_{\mathrm{hit}}))$ and $\Phi(z_{N,\mathrm{dimer}}(t))\le\Phi(P_{\mathrm{ss}}(\alpha)+\varepsilon)$ for all $t\ge 0$.
+
+\emph{Corollary (Latch--dimer slow-clearance separation).}---Pairing the cascade-independent $L^\infty$-contraction latch ceiling [Eq.~(\ref{eq:latch_taper}), requiring only $k_{\mathrm{el}}<\varepsilon k_{\mathrm{deact}}$] with the dimer dwell-time pinch [Eq.~(\ref{eq:main_dimer}), requiring $k_{\mathrm{el}}<k_{\mathrm{el}}^*$] yields that for every $0<k_{\mathrm{el}}<\min(\varepsilon k_{\mathrm{deact}},\,k_{\mathrm{el}}^*)$, $\varepsilon\le P_{\mathrm{ss}}(\alpha)/2$, and strictly increasing $\Phi$,
+\begin{equation}
+  \Phi\!\bigl(z_{N,\mathrm{latch}}(t)\bigr) < \Phi(\varepsilon) < \Phi\!\bigl(z_{N,\mathrm{dimer}}(t_{\mathrm{hit}})\bigr)
+  \qquad (\forall t\ge 0).
+  \label{eq:main_sep}
+\end{equation}
+
+\emph{Sharpness of quantifier order: quasi-equilibrium counterexample.---}%
+The quantifier order in the Theorem---fixing $(N,k_j)$ \emph{first}, then sending $k_{\mathrm{el}}\to 0^+$---cannot be reversed [Fig.~\ref{fig:pinch_quantifier}(b)]. To falsify uniform dimer recovery across all cascade rates, it suffices to exhibit a single-stage ($N=1$) \emph{quasi-equilibrium} ($k_{\mathrm{off},1}\to\infty$) counterexample in which Eq.~(\ref{eq:dimer}) is replaced by $D_1^{\mathrm{ss}}(u(t))=2u/(1+2u+\alpha u^2)$ driving $\dot z_1=k_z[D_1^{\mathrm{ss}}(u(t))-z_1]$ from $z_1(0)=0$. Splitting time at $u(t_0)=1/\sqrt{\alpha}$ using $D_1^{\mathrm{ss}}(u)\le\min(2/(\alpha u),\,2u)$ via two antiderivative barriers~\cite{SuppMat} bounds the resonance integral by $4/(\sqrt{\alpha}\,k_{\mathrm{el}})$, forcing
+\begin{equation}
+  0 \le z_1(t) \le \frac{4}{\sqrt{\alpha}}\,\frac{k_z}{k_{\mathrm{el}}}
+  \qquad (\forall t\ge 0).
+  \label{eq:quantifier_sharp}
+\end{equation}
+Thus if downstream relaxation slows jointly with clearance ($k_z/k_{\mathrm{el}}\to 0$), the dimensionless dwell-time ratio $k_z\Delta t\sim k_z/k_{\mathrm{el}}$ vanishes and even cooperative dimers quench (mirroring the finite-washout dwell cutoff in Eq.~(\ref{eq:washout_ledger_death}) and the SM filter-rate ledger~\cite{SuppMat}). As shown numerically in Fig.~\ref{fig:pinch_quantifier}(b), finite-$k_{\mathrm{off},1}$ trajectories of Eq.~(\ref{eq:dimer}) at $k_{\mathrm{el}}=10^{-3}$ also remain beneath the proved quasi-equilibrium barrier Eq.~(\ref{eq:quantifier_sharp}).
+
+\emph{Returning to JAK2 and scope.---}%
+These three results resolve the JAK2 withdrawal obstruction. Under the explicit modeling condition that immunoblotted $\mathrm{pJAK2}(\mathrm{Tyr1007/1008})$ reads the \emph{total} phosphorylated pool $L_B+L_A$ (drug-bound plus unbound) rather than catalytically active unbound $L_A$ alone, Eq.~(\ref{eq:pjak2_mono}) at $u\equiv 0$ directly yields monotone $\mathrm{pJAK2}$ decay from $t=0$, while Eq.~(\ref{eq:laplace_symmetry}) confirms that the $60\,$min $\mathrm{pSTAT5}$ peak sits in the convolution fiber and cannot invert ruxolitinib $k_{\mathrm{off}}$ separately from $\mathrm{STAT5}$ relaxation $k_z$. Although clinical dose tapering blunts acute withdrawal flares~\cite{Tefferi2011,Gurevic2025}, symptom mitigation does not verify mechanism: testing Eqs.~(\ref{eq:latch_taper}) and~(\ref{eq:main_dimer})--(\ref{eq:main_sep}) quantitatively requires a within-compound, matched-$c_{\mathrm{free}}(t)/K_d$ fast-versus-slow clearance protocol at fixed cellular cascade rates $k_j$ on the same uncalibrated $\mathrm{pSTAT5}$ readout, where a phosphorylation latch quenches to baseline while a reversible dimer remains near $\Phi(P_{\mathrm{ss}}(\alpha))$. That matched-exposure taper test remains open.
+
+The survival of slow-taper separation relies specifically on linearity, positive DC gain, and time-invariance of the fixed cascade $(N,k_j)$; amplifying nonlinear feedback, exact adaptation ($H(0)=0$), or clearance-timescale slowing of $k_j$ [Eq.~(\ref{eq:quantifier_sharp})] lie outside Eqs.~(\ref{eq:main_dimer})--(\ref{eq:main_sep}). All ten constituent Lean~4 theorems (\texttt{C1a}--\texttt{C4e} in \texttt{CascadeFilteredBounds.lean}, zero \texttt{sorry}, standard axioms only), together with the filter-rate ledger, Metzler window constants, and tail proofs, are collected in the Supplemental Material~\cite{SuppMat}.
+
+\bibliographystyle{apsrev4-2}
+\bibliography{references}
+
+\end{document}
