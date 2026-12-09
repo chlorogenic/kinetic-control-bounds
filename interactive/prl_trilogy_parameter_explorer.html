@@ -1,150 +1,147 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinetic Control Bounds — Interactive Parameter Explorer (Notes I · II · III)</title>
+  <title>Interactive Plots — Kinetic Control Bounds</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #fcfcfb;
+      --surface: #f5f5f4;
       --card: #ffffff;
-      --ink: #0f172a;
-      --body: #334155;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --border-soft: #e2e8f0;
-      --blue: #0f4c81;
-      --teal: #0d9488;
-      --alert: #c2410c;
-      --indigo: #4338ca;
-      --danger: #dc2626;
+      --ink: #18181b;
+      --body: #3f3f46;
+      --muted: #71717a;
+      --rule: #e4e4e7;
+      --border: #d4d4d8;
+      --accent: #1e3a5f;
+      --teal: #0f766e;
+      --rust: #9a3412;
+      --slate: #475569;
+      --danger: #b91c1c;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif SC", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px 16px 40px;
+      padding: 40px 20px 64px;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
-      line-height: 1.5;
+      font-size: 14.5px;
+      line-height: 1.62;
       -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-      overflow: hidden;
-    }
-    .accent-bar { height: 5px; background: linear-gradient(90deg, var(--blue), var(--teal), var(--indigo)); }
-    .head-body {
-      padding: 20px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 14px;
-    }
-    .kicker {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--blue);
-    }
-    h1 { margin: 4px 0 6px; font-size: 24px; line-height: 1.25; letter-spacing: -0.02em; }
-    .lead { margin: 0; font-size: 13.5px; color: var(--body); max-width: 720px; }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .link-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 12px;
+    main { max-width: 1020px; margin: 0 auto; }
+
+    /* Shared quiet academic masthead */
+    header { padding-bottom: 18px; border-bottom: 1px solid var(--rule); }
+    .meta { font-size: 12.5px; color: var(--muted); letter-spacing: 0.02em; margin-bottom: 8px; }
+    h1 {
+      font-family: var(--serif);
+      font-size: 27px;
       font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin: 0 0 8px;
+      color: var(--ink);
     }
-    .link-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .subtitle { margin: 0 0 14px; font-size: 14.5px; color: var(--body); max-width: 780px; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    nav a { font-weight: 600; }
+    nav a.current { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+    /* Understated editorial underline tabs */
     .tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      padding: 0 24px 16px;
-      border-bottom: 1px solid var(--border-soft);
+      gap: 4px 22px;
+      margin: 18px 0 22px;
+      border-bottom: 1px solid var(--rule);
     }
     .tab-btn {
-      padding: 8px 15px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
+      padding: 8px 2px 10px;
+      border: none;
+      border-bottom: 2px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 700;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      margin-bottom: -1px;
     }
+    .tab-btn:hover { color: var(--ink); }
     .tab-btn.active {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: #ffffff;
+      color: var(--accent);
+      border-bottom-color: var(--accent);
     }
-    .panel { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+    .tab-btn.appendix-tab { margin-left: auto; font-weight: 500; }
+    @media (max-width: 720px) { .tab-btn.appendix-tab { margin-left: 0; } }
+
+    .panel { display: flex; flex-direction: column; gap: 26px; }
     .hidden { display: none !important; }
     .section-grid {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 18px;
+      gap: 20px;
       align-items: start;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
     }
+    .section-grid:last-child { border-bottom: none; padding-bottom: 0; }
     .col-7 { grid-column: span 7; }
     .col-5 { grid-column: span 5; }
-    @media (max-width: 920px) {
-      .col-7, .col-5 { grid-column: span 12; }
+    @media (max-width: 900px) { .col-7, .col-5 { grid-column: span 12; } }
+
+    .panel-title {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 10px;
     }
+    .svg-box {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 10px;
+    }
+    svg { width: 100%; height: auto; display: block; min-width: 440px; }
+
     .subcard {
-      background: var(--bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 11px;
     }
-    .panel-title {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
     .control { display: flex; flex-direction: column; gap: 4px; }
     .control-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; gap: 8px; }
     .control-row label { font-weight: 600; color: var(--ink); }
-    .val { font-family: var(--mono); font-weight: 700; color: var(--blue); }
-    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .val { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
     select {
       width: 100%;
-      padding: 6px 9px;
-      border-radius: 7px;
+      padding: 6px 8px;
+      border-radius: 5px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--ink);
       font-size: 12.5px;
       font-family: var(--sans);
-      font-weight: 600;
     }
     .presets { display: flex; flex-wrap: wrap; gap: 6px; }
     .preset-btn {
-      padding: 4px 9px;
-      border-radius: 6px;
+      padding: 4px 8px;
+      border-radius: 4px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--body);
@@ -152,184 +149,79 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .preset-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
       gap: 8px;
     }
     .kpi {
       background: var(--card);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 8px 9px;
+      border: 1px solid var(--rule);
+      border-radius: 5px;
+      padding: 7px 8px;
       text-align: center;
     }
     .kpi-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; }
-    .kpi-num { font-family: var(--mono); font-size: 13.5px; font-weight: 700; margin-top: 2px; color: var(--ink); }
-    .svg-box { overflow-x: auto; background: var(--card); border: 1px solid var(--border-soft); border-radius: 10px; padding: 10px; }
-    svg { width: 100%; height: auto; display: block; min-width: 440px; }
+    .kpi-num { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 2px; color: var(--ink); }
+
     .note {
-      font-size: 12.5px;
+      font-size: 12.8px;
       color: var(--body);
-      background: var(--card);
-      border-left: 3px solid var(--blue);
-      padding: 10px 12px;
-      border-radius: 0 8px 8px 0;
+      border-left: 2px solid var(--border);
+      padding-left: 11px;
+      line-height: 1.58;
     }
-    .note.indigo { border-left-color: var(--indigo); }
     .note strong { color: var(--ink); }
-    .footer {
-      text-align: center;
-      font-size: 12px;
+    code { font-family: var(--mono); font-size: 0.9em; background: var(--card); padding: 1px 4px; border-radius: 3px; }
+
+    footer {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule);
+      font-size: 12.5px;
       color: var(--muted);
-      padding: 4px 8px;
     }
-    .footer code { font-family: var(--mono); font-size: 11.5px; color: var(--body); }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <main>
+    <header>
+      <div class="meta">Interactive Plots &middot; Closed-Form Bounds &amp; Stiff ODE Trajectories (Audited Against Python Core)</div>
+      <h1>Interactive Parameter Explorer</h1>
+      <p class="subtitle">
+        直接拖动参数观察未知单调读出 <code>&Phi;</code>、时变药代清除 <code>c(t)</code> 与多级低通级联下的精确边界变化。默认展示核心两篇工作稿，附录稳态图论边界见右侧标签。
+      </p>
+      <nav aria-label="Site navigation">
+        <a href="../index.html">Home</a>
+        <a href="prl_trilogy_parameter_explorer.html#note2" class="current">Interactive Plots</a>
+        <a href="trilogy_theorem_map.html">Theorem Map</a>
+        <a href="../index.html#usage">Usage &amp; Citation</a>
+        <a href="https://github.com/chlorogenic/kinetic-control-bounds">GitHub</a>
+      </nav>
+    </header>
 
-    <!-- Header & Tab Selector -->
-    <div class="card">
-      <div class="accent-bar"></div>
-      <div class="head-body">
-        <div>
-          <div class="kicker">Three 4-Page Working Manuscripts (Unpublished Drafts) · 40 Lean 4.16.0 Declarations (0 sorry)</div>
-          <h1>Kinetic Control Bounds — Interactive Parameter Explorer</h1>
-          <p class="lead">
-            Static vertex-cut &amp; two-sink phase bands (Note I, 10 Lean theorems), memoryless nonautonomous switch dichotomy &amp; K3e quenching (Note II, 14 Lean theorems), and finite-bandwidth <em>N</em>-stage low-pass cascade separation vs. quantifier-order collapse (Note III, 16 Lean declarations).
-          </p>
-        </div>
-        <div class="nav-links">
-          <a class="link-btn" href="../index.html">&larr; Home 主页</a>
-          <a class="link-btn" href="trilogy_theorem_map.html">Theorem Map 定理图谱</a>
-          <a class="link-btn" href="../prl1_vertex_cuts/manuscript/main.pdf">Note I (4p)</a>
-          <a class="link-btn" href="../prl2_kinetic_bridge/manuscript/main.pdf">Note II (4p)</a>
-          <a class="link-btn" href="../prl3_cascade_bounds/manuscript/main.pdf">Note III (4p)</a>
-        </div>
-      </div>
-      <div class="tabs" role="tablist">
-        <button id="tab-prl1" class="tab-btn active" onclick="setTab('prl1')" role="tab" aria-selected="true">
-          Note I · Vertex Cuts &amp; Two-Sink Band (10 Lean)
-        </button>
-        <button id="tab-prl2" class="tab-btn" onclick="setTab('prl2')" role="tab" aria-selected="false">
-          Note II · Dimer Dichotomy &amp; K3e Quenching (14 Lean)
-        </button>
-        <button id="tab-prl3" class="tab-btn" onclick="setTab('prl3')" role="tab" aria-selected="false">
-          Note III · N-Stage Cascade C4e Pinch &amp; C4d Collapse (16 Lean)
-        </button>
-      </div>
+    <!-- Tabs ordered to match homepage hierarchy: Primary Draft -> Cascade Extension -> Steady-State Appendix -->
+    <div class="tabs" role="tablist">
+      <button id="tab-prl2" class="tab-btn active" onclick="setTab('prl2')" role="tab" aria-selected="true">
+        1. Primary Draft: Switch Bounds &amp; Unknown &Phi; (14 Lean)
+      </button>
+      <button id="tab-prl3" class="tab-btn" onclick="setTab('prl3')" role="tab" aria-selected="false">
+        2. Cascade Extension: N-Stage Filter &amp; JAK2 (16 Lean)
+      </button>
+      <button id="tab-prl1" class="tab-btn appendix-tab" onclick="setTab('prl1')" role="tab" aria-selected="false">
+        Appendix: Steady-State Cuts (10 Lean)
+      </button>
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 1: NOTE I                                                       -->
+    <!-- TAB 1 (DEFAULT): PRIMARY DRAFT (Note II, id="view-prl2")            -->
     <!-- =================================================================== -->
-    <div id="view-prl1" class="card panel">
-      <!-- 1A: Finite-rate 2-sink phase band -->
+    <div id="view-prl2" class="panel">
       <div class="section-grid">
         <div class="col-7">
-          <div class="panel-title">1A. Finite-Rate Two-Sink Subadditive Phase Band (Thm. 8 / Cor. 6a)</div>
-          <div class="svg-box">
-            <svg id="svg-prl1a" viewBox="0 0 600 320" role="img" aria-label="Two-sink linear survival phase band"></svg>
-          </div>
-        </div>
-        <div class="col-5 subcard">
-          <div class="control">
-            <div class="control-row">
-              <label for="p1-u1">Single-sink survival u<sub>1</sub> = A<sub>1</sub>/A<sub>0</sub></label>
-              <span id="v-p1-u1" class="val">0.60</span>
-            </div>
-            <input id="p1-u1" type="range" min="0.08" max="0.95" step="0.01" value="0.60" oninput="renderPRL1()" />
-          </div>
-
-          <div class="control">
-            <div class="control-row">
-              <label for="p1-u2">Single-sink survival u<sub>2</sub> = A<sub>2</sub>/A<sub>0</sub></label>
-              <span id="v-p1-u2" class="val">0.60</span>
-            </div>
-            <input id="p1-u2" type="range" min="0.08" max="0.95" step="0.01" value="0.60" oninput="renderPRL1()" />
-          </div>
-
-          <div class="control">
-            <div class="control-row">
-              <label for="p1-hs">Uncut lower bound H<sub>s</sub> (clamped &lt; min(u<sub>1</sub>,u<sub>2</sub>))</label>
-              <span id="v-p1-hs" class="val">0.20</span>
-            </div>
-            <input id="p1-hs" type="range" min="0.00" max="0.45" step="0.01" value="0.20" oninput="renderPRL1()" />
-          </div>
-
-          <div class="presets">
-            <button type="button" class="preset-btn" onclick="setPRL1Presets(0.60, 0.60, 0.20)">Note I Fig. 1 (0.60, 0.60)</button>
-            <button type="button" class="preset-btn" onclick="setPRL1Presets(0.50, 0.50, 0.25)">Symmetric (0.50, 0.50)</button>
-            <button type="button" class="preset-btn" onclick="setPRL1Presets(0.30, 0.40, 0.00)">Deep sinks (Hs = 0)</button>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-lbl">Lower Bound</div><div id="k-p1-add" class="kpi-num" style="color:var(--alert)">0.200</div></div>
-            <div class="kpi"><div class="kpi-lbl">Serial Bliss</div><div id="k-p1-bliss" class="kpi-num" style="color:var(--blue)">0.360</div></div>
-            <div class="kpi"><div class="kpi-lbl">Single-Pool</div><div id="k-p1-res" class="kpi-num" style="color:var(--teal)">0.429</div></div>
-            <div class="kpi"><div class="kpi-lbl">With Bound H<sub>s</sub></div><div id="k-p1-flr" class="kpi-num" style="color:var(--indigo)">0.467</div></div>
-          </div>
-
-          <div class="note">
-            <strong>Phase band (有限速率双汇相带):</strong> For every fixed-W open Markov network and finite diagonal clearances r<sub>1</sub>, r<sub>2</sub> &ge; 0,
-            <code>max(0, u1 + u2 - 1) &le; u12 &le; min(u1, u2)</code>. Any observation below the parallel lower bound (superadditive &Sigma; &gt; 0) refutes fixed-W linear diagonal clearance.
-          </div>
-        </div>
-      </div>
-
-      <!-- 1B: 3-state movable cut & Damkohler horizon -->
-      <div class="section-grid">
-        <div class="col-7">
-          <div class="panel-title">1B. Minimal 3-State Clearance Cut (O, C, B) &amp; Damk&ouml;hler Lower Bound (Thms. 1, 3, 6)</div>
-          <div class="svg-box">
-            <svg id="svg-prl1b" viewBox="0 0 600 260" role="img" aria-label="State-dependent clearance cut Damkohler lower bound curve"></svg>
-          </div>
-        </div>
-        <div class="col-5 subcard">
-          <div class="control">
-            <div class="control-row">
-              <label for="p1-da">Damk&ouml;hler ratio Da = k<sub>&minus;</sub> / &gamma; (log scale)</label>
-              <span id="v-p1-da" class="val">130.0</span>
-            </div>
-            <input id="p1-da" type="range" min="-1.0" max="2.4" step="0.02" value="2.114" oninput="renderPRL1()" />
-          </div>
-
-          <div class="control">
-            <div class="control-row">
-              <label for="p1-po">Active birth fraction p<sub>O</sub> = b<sub>O</sub> / b<sub>tot</sub></label>
-              <span id="v-p1-po" class="val">1.00</span>
-            </div>
-            <input id="p1-po" type="range" min="0.10" max="1.00" step="0.05" value="1.00" oninput="renderPRL1()" />
-          </div>
-
-          <div class="presets">
-            <button type="button" class="preset-btn" onclick="setDaPreset(-0.0362, 1.0)">Test-Tube KRAS G12V (Da=0.92)</button>
-            <button type="button" class="preset-btn" onclick="setDaPreset(2.1139, 1.0)">Live-Cell KRAS (Da=130)</button>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-lbl">OFF-Cut Bound H<sup>ss</sup></div><div id="k-p1-hoff" class="kpi-num" style="color:var(--alert)">0.76%</div></div>
-            <div class="kpi"><div class="kpi-lbl">ON-Cut Bound H<sup>&infin;</sup></div><div class="kpi-num" style="color:var(--teal)">0.00%</div></div>
-          </div>
-
-          <div class="note">
-            <strong>State-dependent clearance cut &amp; caveat B1 (可动割与边界注记 B1):</strong> Clamping only inactive state C leaves active birth vertex O uncut, fixing <code>H_ss(OFF) = p_O / (1 + Da)</code>. In Note I's KRAS causal cut-shift audit, caveat <strong>B1</strong> notes that effective cellular inactivation rates can differ from purified hydrolysis constants by 1–2 orders of magnitude (<code>Da = 0.92 &rarr; 52%</code> vs. <code>Da &approx; 111–159 &rarr; &lt;1%</code>).
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- TAB 2: NOTE II                                                      -->
-    <!-- =================================================================== -->
-    <div id="view-prl2" class="card panel hidden">
-      <!-- 2A: Cooperative dimer dichotomy & unknown monotone Phi -->
-      <div class="section-grid">
-        <div class="col-7">
-          <div class="panel-title">2A. Cooperative Dimer Washout vs. Static Dichotomy &amp; Unknown &Phi; (K1a–K2c, K4c)</div>
+          <div class="panel-title">1A. Cooperative Dimer Washout vs. Static Peak Under Unknown &Phi; (K1a–K2c)</div>
           <div class="svg-box">
             <svg id="svg-prl2a" viewBox="0 0 600 310" role="img" aria-label="Cooperative dimer washout vs static peak under unknown Phi"></svg>
           </div>
@@ -345,7 +237,7 @@
 
           <div class="control">
             <div class="control-row">
-              <label for="p2-phi">Unknown saturating sensor &Phi; compression &kappa;<sub>&Phi;</sub></label>
+              <label for="p2-phi">Sensor &Phi; saturation compression &kappa;<sub>&Phi;</sub></label>
               <span id="v-p2-phi" class="val">0.0 (linear)</span>
             </div>
             <input id="p2-phi" type="range" min="0" max="8" step="0.2" value="0" oninput="renderPRL2()" />
@@ -353,34 +245,33 @@
 
           <div class="presets">
             <button type="button" class="preset-btn" onclick="setAlphaPreset(-0.602)">&alpha; = 0.25 (overshoot)</button>
-            <button type="button" class="preset-btn" onclick="setAlphaPreset(0.0)">&alpha; = 1.00 (ceiling 0.50)</button>
+            <button type="button" class="preset-btn" onclick="setAlphaPreset(0.0)">&alpha; = 1.00 (pinned &Phi;(1/2))</button>
             <button type="button" class="preset-btn" onclick="setAlphaPreset(0.602)">&alpha; = 4.00 (no overshoot)</button>
           </div>
 
           <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-lbl">&Phi;(P<sub>ss</sub>(&alpha;))</div><div id="k-p2-pss" class="kpi-num" style="color:var(--blue)">0.667</div></div>
-            <div class="kpi"><div class="kpi-lbl">&Phi;(P<sub>wash</sub>(2/&alpha;))</div><div id="k-p2-pwash" class="kpi-num" style="color:var(--alert)">0.743</div></div>
-            <div class="kpi"><div class="kpi-lbl">Dichotomy Sign</div><div id="k-p2-sign" class="kpi-num" style="color:var(--alert)">Wash &gt; Static</div></div>
+            <div class="kpi"><div class="kpi-lbl">&Phi;(P<sub>ss</sub>(&alpha;))</div><div id="k-p2-pss" class="kpi-num" style="color:var(--accent)">0.667</div></div>
+            <div class="kpi"><div class="kpi-lbl">&Phi;(P<sub>wash</sub>(2/&alpha;))</div><div id="k-p2-pwash" class="kpi-num" style="color:var(--rust)">0.743</div></div>
+            <div class="kpi"><div class="kpi-lbl">Sign</div><div id="k-p2-sign" class="kpi-num" style="color:var(--rust)">Wash &gt; Static</div></div>
           </div>
 
           <div class="note">
-            <strong>K1–K2 invariance (单调商不变性):</strong> Under pure off-rate cooperativity (<code>&rho;_on = 1</code>), washout exceeds static peak <strong>iff &alpha; &lt; 1</strong>, crossing at the independent-dimer ceiling <code>&Phi;(1/2)</code>. Dragging &kappa;<sub>&Phi;</sub> distorts fold-change ratios dramatically, yet never shifts the crossing boundary <code>&alpha; = 1</code>.
+            <strong>K1–K2 精确分界：</strong>纯解离协同下（<code>&rho;_on = 1</code>），洗脱峰高于静态峰当且仅当 <code>&alpha; &lt; 1</code>。拖动 <code>&kappa;_&Phi;</code> 会剧烈压缩倍数变化，但交点永远固定在 <code>&alpha; = 1</code>。
           </div>
         </div>
       </div>
 
-      <!-- 2B: K3e finite-r slow-taper quenching vs cooperative dimer plateau -->
       <div class="section-grid">
         <div class="col-7">
-          <div class="panel-title">2B. Primed Latch K3e Finite-r Quenching vs. Dimer Plateau (K3b–K3e)</div>
+          <div class="panel-title">1B. Primed Switch K3e Slow-Clearance Attenuation vs. Dimer Plateau (K3b–K3e)</div>
           <div class="svg-box">
-            <svg id="svg-prl2b" viewBox="0 0 600 290" role="img" aria-label="K3e finite-r latch quenching vs cooperative dimer plateau"></svg>
+            <svg id="svg-prl2b" viewBox="0 0 600 290" role="img" aria-label="K3e finite-r latch attenuation vs cooperative dimer plateau"></svg>
           </div>
         </div>
         <div class="col-5 subcard">
           <div class="control">
             <div class="control-row">
-              <label for="p2-r">Latch off-rate ratio r = k<sub>off</sub> / k<sub>deact</sub></label>
+              <label for="p2-r">Switch off-rate ratio r = k<sub>off</sub> / k<sub>deact</sub></label>
               <span id="v-p2-r" class="val">2.00</span>
             </div>
             <input id="p2-r" type="range" min="-0.7" max="1.3" step="0.02" value="0.301" oninput="renderPRL2()" />
@@ -401,29 +292,28 @@
           </div>
 
           <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-lbl">K3e Ceiling</div><div id="k-p2-k3e" class="kpi-num" style="color:var(--teal)">0.095</div></div>
-            <div class="kpi"><div class="kpi-lbl">K3c QE Peak</div><div id="k-p2-qe" class="kpi-num" style="color:var(--indigo)">0.035</div></div>
-            <div class="kpi"><div class="kpi-lbl">K3b Inst. P(r)</div><div id="k-p2-inst" class="kpi-num" style="color:var(--alert)">0.500</div></div>
+            <div class="kpi"><div class="kpi-lbl">K3e Bound</div><div id="k-p2-k3e" class="kpi-num" style="color:var(--teal)">0.095</div></div>
+            <div class="kpi"><div class="kpi-lbl">K3c QE Peak</div><div id="k-p2-qe" class="kpi-num" style="color:var(--slate)">0.035</div></div>
+            <div class="kpi"><div class="kpi-lbl">K3b Inst. P(r)</div><div id="k-p2-inst" class="kpi-num" style="color:var(--rust)">0.500</div></div>
             <div class="kpi"><div class="kpi-lbl">K3d t* (1/k<sub>d</sub>)</div><div id="k-p2-tstar" class="kpi-num">0.693</div></div>
           </div>
 
           <div class="note">
-            <strong>K3e slow-taper separation:</strong> For every finite <code>r &gt; 0</code> and saturating <code>u0 &ge; 1/&nu;</code>, the proved latch ceiling <code>&nu; / (1 + &nu;/max(1, r)) &lt; &nu; &rarr; 0</code> quenches every latch as <code>&nu; &rarr; 0+</code>, whereas a cooperative dimer stays pinned at <code>P_ss(&alpha;)</code>.
+            <strong>K3e 慢清除衰减：</strong>对任意有限 <code>r &gt; 0</code>（饱和起始 <code>u0 &ge; 1/&nu;</code>），非平衡开关峰值严格低于 <code>&nu;/(1+&nu;/max(1,r)) &lt; &nu; &rarr; 0</code>，而协同二聚体保持在稳态平台 <code>P_ss(&alpha;)</code> 上。
           </div>
         </div>
       </div>
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: NOTE III                                                    -->
+    <!-- TAB 2: CASCADE EXTENSION (Note III, id="view-prl3")                 -->
     <!-- =================================================================== -->
-    <div id="view-prl3" class="card panel hidden">
-      <!-- 3A: Fixed N-stage Cascade C4e Ordered Separation & C4d Quantifier-Order Sweep -->
+    <div id="view-prl3" class="panel hidden">
       <div class="section-grid">
         <div class="col-7">
-          <div class="panel-title">3A. Ordered Limit (C4e: Fixed N-Stage Cascade First, k<sub>el</sub> &rarr; 0<sup>+</sup>) vs. Reversed Order (C4d)</div>
+          <div class="panel-title">2A. Ordered Limit (C4e: Fixed N-Stage Cascade First, k<sub>el</sub> &rarr; 0<sup>+</sup>) vs. Reversed Order (C4d)</div>
           <div class="svg-box">
-            <svg id="svg-prl3a" viewBox="0 0 600 325" role="img" aria-label="PRL 3 C4e ordered slow-taper separation vs C4d quantifier reversal"></svg>
+            <svg id="svg-prl3a" viewBox="0 0 600 325" role="img" aria-label="C4e ordered slow-taper separation vs C4d low-bandwidth suppression"></svg>
           </div>
         </div>
         <div class="col-5 subcard">
@@ -461,7 +351,7 @@
 
           <div class="control">
             <div class="control-row">
-              <label for="p3-r">Latch off-rate ratio r = k<sub>off</sub> / k<sub>deact</sub></label>
+              <label for="p3-r">Switch off-rate ratio r = k<sub>off</sub> / k<sub>deact</sub></label>
               <span id="v-p3-r" class="val">2.00</span>
             </div>
             <input id="p3-r" type="range" min="-0.5" max="1.3" step="0.02" value="0.301" oninput="renderPRL3()" />
@@ -480,28 +370,27 @@
           </div>
 
           <div class="presets">
-            <button type="button" class="preset-btn" onclick="setPRL3Preset(2, -0.398, -1.523, -0.602, 0.301, 'identity')">C4e Pinch (&gamma;=0.03)</button>
-            <button type="button" class="preset-btn" onclick="setPRL3Preset(1, -1.30, 0.0, -0.602, 0.301, 'identity')">C4d Reversal (k<sub>z</sub>&ll;k<sub>el</sub>)</button>
+            <button type="button" class="preset-btn" onclick="setPRL3Preset(2, -0.398, -1.523, -0.602, 0.301, 'identity')">C4e Separation (&gamma;=0.03)</button>
+            <button type="button" class="preset-btn" onclick="setPRL3Preset(1, -1.30, 0.0, -0.602, 0.301, 'identity')">C4d Slow Readout (k<sub>z</sub>&ll;k<sub>el</sub>)</button>
             <button type="button" class="preset-btn" onclick="setPRL3Preset(3, -0.523, -2.0, 0.0, 0.699, 'hill5')">Hill-5 Distorted &Phi;</button>
           </div>
 
           <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-lbl">&Phi;(Dimer z<sub>N</sub>*)</div><div id="k-p3-dim" class="kpi-num" style="color:var(--blue)">0.650</div></div>
-            <div class="kpi"><div class="kpi-lbl">&Phi;(C4 Floor)</div><div id="k-p3-flr" class="kpi-num" style="color:var(--indigo)">0.511</div></div>
-            <div class="kpi"><div class="kpi-lbl">&Phi;(C1 Latch Cap)</div><div id="k-p3-cap" class="kpi-num" style="color:var(--alert)">0.030</div></div>
+            <div class="kpi"><div class="kpi-lbl">&Phi;(Dimer z<sub>N</sub>*)</div><div id="k-p3-dim" class="kpi-num" style="color:var(--accent)">0.650</div></div>
+            <div class="kpi"><div class="kpi-lbl">&Phi;(C4 Lower)</div><div id="k-p3-flr" class="kpi-num" style="color:var(--slate)">0.511</div></div>
+            <div class="kpi"><div class="kpi-lbl">&Phi;(C1 Upper)</div><div id="k-p3-cap" class="kpi-num" style="color:var(--rust)">0.030</div></div>
             <div class="kpi"><div class="kpi-lbl">C4b k<sub>el</sub>*</div><div id="k-p3-kelstar" class="kpi-num" style="color:var(--teal)">0.035</div></div>
           </div>
 
-          <div class="note indigo">
-            <strong>Limit-order sharpness (极限次序尖锐性):</strong> Fixing <code>(N, k_j)</code> <em>first</em> and taking <code>&gamma; = k_el/k_deact &rarr; 0+</code> brackets every cooperative dimer two-sidedly around <code>P_ss(&alpha;)</code> while attenuating every finite-<code>r</code> latch below <code>&gamma;</code> (<code>C4e</code>, &Phi;-invariant). Reversing the limit order (<code>k_z / k_el &rarr; 0</code>) suppresses the dimer beneath <code>(4/&radic;&alpha;)(k_z/k_el) &rarr; 0</code> (<code>C4d</code>).
+          <div class="note">
+            <strong>极限次序尖锐性：</strong>先固定级联 <code>(N, k_j)</code> 再缓慢撤药（<code>&gamma; &rarr; 0+</code>），协同二聚体被双边夹逼于 <code>P_ss(&alpha;)</code>，非平衡开关则压至 <code>&lt;&gamma;</code>（<code>C4e</code>）；若读出过慢（<code>k_z/k_el &rarr; 0</code>），二聚体亦被压平（<code>C4d</code>）。
           </div>
         </div>
       </div>
 
-      <!-- 3B: JAK2 Withdrawal Paradox & 3-Pole Symmetry (C1a + C3) -->
       <div class="section-grid">
         <div class="col-7">
-          <div class="panel-title">3B. JAK2 Ruxolitinib Withdrawal (C1a + C3): Monotone pJAK2 &darr; vs. Delayed pSTAT Peak &amp; k<sub>off</sub> &harr; k<sub>z</sub> Symmetry</div>
+          <div class="panel-title">2B. JAK2 Withdrawal (C1a + C3): Monotone pJAK2 &darr; vs. Delayed pSTAT Peak &amp; k<sub>off</sub> &harr; k<sub>z</sub> Symmetry</div>
           <div class="svg-box">
             <svg id="svg-prl3b" viewBox="0 0 600 270" role="img" aria-label="JAK2 withdrawal monotone pJAK2 vs delayed filtered pSTAT peak"></svg>
           </div>
@@ -532,31 +421,127 @@
           </div>
 
           <div class="presets">
-            <button type="button" class="preset-btn" onclick="setWashoutPreset(1.80, 1.20, 0.85)">JAK2 Ruxolitinib (~60 min peak)</button>
-            <button type="button" class="preset-btn" onclick="swapWashoutRates()">Swap k<sub>off</sub> &harr; k<sub>z</sub> (Exact C3 Invariance!)</button>
+            <button type="button" class="preset-btn" onclick="setWashoutPreset(1.80, 1.20, 0.85)">JAK2 (~60 min peak)</button>
+            <button type="button" class="preset-btn" onclick="swapWashoutRates()">Swap k<sub>off</sub> &harr; k<sub>z</sub> (C3 Invariance)</button>
           </div>
 
           <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-lbl">Filtered Peak t<sub>z</sub>*</div><div id="k-p3-tz" class="kpi-num" style="color:var(--indigo)">61.5 min</div></div>
+            <div class="kpi"><div class="kpi-lbl">Filtered Peak t<sub>z</sub>*</div><div id="k-p3-tz" class="kpi-num" style="color:var(--accent)">61.5 min</div></div>
             <div class="kpi"><div class="kpi-lbl">Max Pairwise t<sub>Bat</sub></div><div id="k-p3-tbat" class="kpi-num" style="color:var(--teal)">58.8 min</div></div>
-            <div class="kpi"><div class="kpi-lbl">Swap Difference</div><div id="k-p3-swap" class="kpi-num" style="color:var(--alert)">0.00e+0</div></div>
+            <div class="kpi"><div class="kpi-lbl">Swap Diff</div><div id="k-p3-swap" class="kpi-num" style="color:var(--rust)">0.0e+0</div></div>
           </div>
 
           <div class="note">
-            <strong>C1a + C3 convolution fiber (卷积纤维与开放检验):</strong> Upstream <code>pJAK2 = L_B + L_A</code> decays strictly monotonically from <code>t = 0</code> (<code>C1a</code>), while the downstream filter <code>z_1(t)</code> peaks strictly past all pairwise Bateman peak times (<code>C3</code>), ruling out memoryless <code>Y = &Phi;(A)</code>. Clicking <strong>Swap k<sub>off</sub> &harr; k<sub>z</sub></strong> leaves <code>z_1(t)</code> identically unchanged, preventing <code>k_off</code> inversion from washout timing. <em>Open empirical test:</em> same-compound, free-exposure-matched fast-vs-slow withdrawal comparisons remain unperformed.
+            <strong>卷积纤维与开放检验：</strong>上游 <code>pJAK2 = L_B + L_A</code> 单调下降而下游 <code>z_1(t)</code> 延迟达峰，排除了瞬时读出 <code>Y = &Phi;(A)</code>；点击 <strong>Swap k<sub>off</sub> &harr; k<sub>z</sub></strong> 曲线完全不变，说明下游达峰时间无法反推解离速率。匹配游离暴露的同化合物快慢撤药实验仍属开放。
           </div>
         </div>
       </div>
     </div>
 
-    <div class="footer">
-      Closed-form bounds &amp; ODE trajectories correspond to <code>lean/OpenSystemKineticHorizon.lean</code> (Note I, 10), <code>lean/KineticMonotoneBridge.lean</code> (Note II, 14), and <code>lean/CascadeFilteredBounds.lean</code> (Note III, 16), checked numerically via <code>interactive/audit_explorer_math.py</code>.
+    <!-- =================================================================== -->
+    <!-- TAB 3 (APPENDIX): STEADY-STATE NETWORK CUTS (Note I, id="view-prl1") -->
+    <!-- =================================================================== -->
+    <div id="view-prl1" class="panel hidden">
+      <div class="section-grid">
+        <div class="col-7">
+          <div class="panel-title">A1. Steady-State Two-Sink Subadditive Phase Band (Thm. 8 / Cor. 6a)</div>
+          <div class="svg-box">
+            <svg id="svg-prl1a" viewBox="0 0 600 320" role="img" aria-label="Two-sink linear survival phase band"></svg>
+          </div>
+        </div>
+        <div class="col-5 subcard">
+          <div class="control">
+            <div class="control-row">
+              <label for="p1-u1">Single-sink survival u<sub>1</sub> = A<sub>1</sub>/A<sub>0</sub></label>
+              <span id="v-p1-u1" class="val">0.60</span>
+            </div>
+            <input id="p1-u1" type="range" min="0.08" max="0.95" step="0.01" value="0.60" oninput="renderPRL1()" />
+          </div>
+
+          <div class="control">
+            <div class="control-row">
+              <label for="p1-u2">Single-sink survival u<sub>2</sub> = A<sub>2</sub>/A<sub>0</sub></label>
+              <span id="v-p1-u2" class="val">0.60</span>
+            </div>
+            <input id="p1-u2" type="range" min="0.08" max="0.95" step="0.01" value="0.60" oninput="renderPRL1()" />
+          </div>
+
+          <div class="control">
+            <div class="control-row">
+              <label for="p1-hs">Uncut lower bound H<sub>s</sub> (clamped &lt; min(u<sub>1</sub>,u<sub>2</sub>))</label>
+              <span id="v-p1-hs" class="val">0.20</span>
+            </div>
+            <input id="p1-hs" type="range" min="0.00" max="0.45" step="0.01" value="0.20" oninput="renderPRL1()" />
+          </div>
+
+          <div class="presets">
+            <button type="button" class="preset-btn" onclick="setPRL1Presets(0.60, 0.60, 0.20)">Fig. 1 (0.60, 0.60)</button>
+            <button type="button" class="preset-btn" onclick="setPRL1Presets(0.50, 0.50, 0.25)">Symmetric (0.50, 0.50)</button>
+            <button type="button" class="preset-btn" onclick="setPRL1Presets(0.30, 0.40, 0.00)">Deep sinks (Hs = 0)</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-lbl">Lower Bound</div><div id="k-p1-add" class="kpi-num" style="color:var(--rust)">0.200</div></div>
+            <div class="kpi"><div class="kpi-lbl">Serial Bliss</div><div id="k-p1-bliss" class="kpi-num" style="color:var(--accent)">0.360</div></div>
+            <div class="kpi"><div class="kpi-lbl">Single-Pool</div><div id="k-p1-res" class="kpi-num" style="color:var(--teal)">0.429</div></div>
+            <div class="kpi"><div class="kpi-lbl">With H<sub>s</sub></div><div id="k-p1-flr" class="kpi-num" style="color:var(--slate)">0.467</div></div>
+          </div>
+
+          <div class="note">
+            <strong>稳态双汇相带（附录）：</strong>对任意固定线性网络 <code>W</code> 与有限对角清除，联合生存率满足 <code>max(0, u1+u2-1) &le; u12 &le; min(u1, u2)</code>；跌破下界即证伪固定 <code>W</code> 线性模型。
+          </div>
+        </div>
+      </div>
+
+      <div class="section-grid">
+        <div class="col-7">
+          <div class="panel-title">A2. Minimal 3-State Clearance Cut (O, C, B) &amp; Damk&ouml;hler Lower Bound</div>
+          <div class="svg-box">
+            <svg id="svg-prl1b" viewBox="0 0 600 260" role="img" aria-label="State-dependent clearance cut Damkohler lower bound curve"></svg>
+          </div>
+        </div>
+        <div class="col-5 subcard">
+          <div class="control">
+            <div class="control-row">
+              <label for="p1-da">Damk&ouml;hler number Da = k<sub>&minus;</sub> / &gamma; (log scale)</label>
+              <span id="v-p1-da" class="val">130.0</span>
+            </div>
+            <input id="p1-da" type="range" min="-1.0" max="2.4" step="0.02" value="2.114" oninput="renderPRL1()" />
+          </div>
+
+          <div class="control">
+            <div class="control-row">
+              <label for="p1-po">Active birth fraction p<sub>O</sub> = b<sub>O</sub> / b<sub>tot</sub></label>
+              <span id="v-p1-po" class="val">1.00</span>
+            </div>
+            <input id="p1-po" type="range" min="0.10" max="1.00" step="0.05" value="1.00" oninput="renderPRL1()" />
+          </div>
+
+          <div class="presets">
+            <button type="button" class="preset-btn" onclick="setDaPreset(-0.0362, 1.0)">Purified G12V (Da=0.92)</button>
+            <button type="button" class="preset-btn" onclick="setDaPreset(2.1139, 1.0)">Live-Cell KRAS (Da=130)</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-lbl">OFF-Cut H<sup>ss</sup></div><div id="k-p1-hoff" class="kpi-num" style="color:var(--rust)">0.76%</div></div>
+            <div class="kpi"><div class="kpi-lbl">ON-Cut H<sup>&infin;</sup></div><div class="kpi-num" style="color:var(--teal)">0.00%</div></div>
+          </div>
+
+          <div class="note">
+            <strong>可动割与注记 B1：</strong>仅夹持非活性态 C 时残余下界为 <code>p_O/(1+Da)</code>。KRAS 因果审计同时标明注记 <strong>B1</strong>：细胞内有效失活速率与纯化水解常数可相差 1–2 个数量级。
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
+
+    <footer>
+      Closed-form bounds and stiff ODE trajectories match <code>lean/KineticMonotoneBridge.lean</code> (14), <code>lean/CascadeFilteredBounds.lean</code> (16), and <code>lean/OpenSystemKineticHorizon.lean</code> (10), audited via <code>interactive/audit_explorer_math.py</code>.
+    </footer>
+  </main>
 
   <script>
     // =========================================================================
-    // Exact Closed-Form Mathematical Kernel (Matches Lean 4.16.0 PRL #1, #2, #3)
+    // Exact Closed-Form Mathematical Kernel (Matches Lean 4.16.0 & Python Core)
     // =========================================================================
     function prl1TwoSink(u1, u2, Hs = 0.0) {
       const uAdd = Math.max(0.0, u1 + u2 - 1.0);
@@ -611,7 +596,7 @@
       return ((1.0 + kappa) * u) / (1.0 + kappa * u);
     }
 
-    // --- PRL #3 Exact Closed-Form Formulas (Matching cascade_filtered_core.py) ---
+    // --- Cascade Extension Closed-Form Formulas (Matching cascade_filtered_core.py) ---
     function prl3ApplyPhi(z, mode) {
       const x = Math.max(0.0, z);
       if (mode === "mm") return x / (0.12 + x);
@@ -681,7 +666,6 @@
           Math.exp(-kZ * t) / ((kOff - kZ) * (kDeact - kZ));
         return (kOff * kZ) * H;
       }
-      // Confluent fallback: exact 2-point perturbation average
       const a = kOff, b = (d12 <= eps ? kDeact * (1 + 1e-4) : kDeact);
       const c = (Math.abs(kZ - a) <= eps || Math.abs(kZ - b) <= eps ? kZ * (1 - 1.3e-4) : kZ);
       const H =
@@ -702,7 +686,6 @@
       return { lb, la, pjak2: lb + la };
     }
 
-    // Stiff-safe L-stable implicit midpoint + exact stage exponential cascade integrator
     function solve2x2(a11, a12, a21, a22, b1, b2) {
       const det = a11 * a22 - a12 * a21;
       return [(a22 * b1 - a12 * b2) / det, (-a21 * b1 + a11 * b2) / det];
@@ -730,7 +713,6 @@
 
     function prl3SimulateDimerPeak(alpha, kEl, kRates, kOff1 = 2.0, u0 = 200.0) {
       const rhoOn = 1.0, rhoOff = 1.0 / alpha;
-      // Equilibrium IC at u0
       const denom0 = 1.0 + 2.0 * u0 + alpha * u0 * u0;
       let d0 = 1.0 / denom0;
       let d2 = (alpha * u0 * u0) / denom0;
@@ -746,7 +728,6 @@
       for (let step = 0; step < nSteps; step++) {
         const tMid = (step + 0.5) * h;
         const u = u0 * Math.exp(-kEl * tMid);
-        // Implicit backward Euler on conserved (d0, d2): d1 = 1 - d0 - d2
         const a11 = 1.0 + h * kOff1 * (1.0 + 2.0 * u);
         const a12 = h * kOff1;
         const a21 = h * rhoOn * kOff1 * u;
@@ -789,8 +770,17 @@
     }
 
     // =========================================================================
-    // SVG Helpers & Navigation
+    // SVG Helpers & Navigation (Muted Academic Palette)
     // =========================================================================
+    const COL_NAVY = "#1e3a5f";
+    const COL_TEAL = "#0f766e";
+    const COL_RUST = "#9a3412";
+    const COL_SLATE = "#475569";
+    const COL_GRID = "#e4e4e7";
+    const COL_AXIS = "#a1a1aa";
+    const COL_MUTED = "#71717a";
+    const COL_INK = "#18181b";
+
     function svgEl(tag, attrs = {}, text = null) {
       const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
       for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -860,7 +850,7 @@
     }
 
     // =========================================================================
-    // TAB 1 RENDERING (PRL #1)
+    // APPENDIX RENDERING (Note I)
     // =========================================================================
     function renderPRL1() {
       const u1 = parseFloat(document.getElementById("p1-u1").value);
@@ -888,7 +878,7 @@
         `${sx(1).toFixed(1)},${sy(u2).toFixed(1)}`,
         `${sx(1).toFixed(1)},${sy(0).toFixed(1)}`
       ].join(" ");
-      svgA.appendChild(svgEl("polygon", { points: polyForbid, fill: "#dc2626", opacity: "0.09" }));
+      svgA.appendChild(svgEl("polygon", { points: polyForbid, fill: "#b91c1c", opacity: "0.07" }));
 
       const bandPts = [];
       for (let i = 0; i <= 100; i++) {
@@ -899,17 +889,17 @@
         const x = i / 100;
         bandPts.push(`${sx(x).toFixed(1)},${sy(Math.max(0, x + u2 - 1)).toFixed(1)}`);
       }
-      svgA.appendChild(svgEl("polygon", { points: bandPts.join(" "), fill: "#0f4c81", opacity: "0.08" }));
+      svgA.appendChild(svgEl("polygon", { points: bandPts.join(" "), fill: COL_NAVY, opacity: "0.07" }));
 
       [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
-        svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: sy(v), y2: sy(v), stroke: "#e2e8f0", "stroke-width": "1" }));
-        svgA.appendChild(svgEl("text", { x: pL - 8, y: sy(v) + 4, "text-anchor": "end", "font-size": "12", fill: "#64748b" }, v.toFixed(2)));
-        svgA.appendChild(svgEl("text", { x: sx(v), y: pT + ph + 18, "text-anchor": "middle", "font-size": "12", fill: "#64748b" }, v.toFixed(2)));
+        svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: sy(v), y2: sy(v), stroke: COL_GRID, "stroke-width": "1" }));
+        svgA.appendChild(svgEl("text", { x: pL - 8, y: sy(v) + 4, "text-anchor": "end", "font-size": "12", fill: COL_MUTED }, v.toFixed(2)));
+        svgA.appendChild(svgEl("text", { x: sx(v), y: pT + ph + 18, "text-anchor": "middle", "font-size": "12", fill: COL_MUTED }, v.toFixed(2)));
       });
-      svgA.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + ph, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + ph, y2: pT + ph, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgA.appendChild(svgEl("text", { x: pL + pw / 2, y: H - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155" }, `Single-sink survival u₁ (fixed u₂ = ${u2.toFixed(2)})`));
-      svgA.appendChild(svgEl("text", { x: 16, y: pT + ph / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155", transform: `rotate(-90 16 ${pT + ph / 2})` }, "Joint survival u₁₂"));
+      svgA.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + ph, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + ph, y2: pT + ph, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgA.appendChild(svgEl("text", { x: pL + pw / 2, y: H - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK }, `Single-sink survival u₁ (fixed u₂ = ${u2.toFixed(2)})`));
+      svgA.appendChild(svgEl("text", { x: 16, y: pT + ph / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK, transform: `rotate(-90 16 ${pT + ph / 2})` }, "Joint survival u₁₂"));
 
       const mkPath = fn => {
         const pts = [];
@@ -920,27 +910,27 @@
         }
         return pts.join(" ");
       };
-      svgA.appendChild(svgEl("path", { d: mkPath(x => Math.min(x, u2)), fill: "none", stroke: "#334155", "stroke-width": "2", "stroke-dasharray": "5 4" }));
-      svgA.appendChild(svgEl("path", { d: mkPath(x => Math.max(0, x + u2 - 1)), fill: "none", stroke: "#c2410c", "stroke-width": "2.4" }));
-      svgA.appendChild(svgEl("path", { d: mkPath(x => x * u2), fill: "none", stroke: "#0f4c81", "stroke-width": "2.6" }));
-      svgA.appendChild(svgEl("path", { d: mkPath(x => 1 / (1 / x + 1 / u2 - 1)), fill: "none", stroke: "#0d9488", "stroke-width": "2.6" }));
+      svgA.appendChild(svgEl("path", { d: mkPath(x => Math.min(x, u2)), fill: "none", stroke: COL_SLATE, "stroke-width": "1.8", "stroke-dasharray": "5 4" }));
+      svgA.appendChild(svgEl("path", { d: mkPath(x => Math.max(0, x + u2 - 1)), fill: "none", stroke: COL_RUST, "stroke-width": "2.4" }));
+      svgA.appendChild(svgEl("path", { d: mkPath(x => x * u2), fill: "none", stroke: COL_NAVY, "stroke-width": "2.4" }));
+      svgA.appendChild(svgEl("path", { d: mkPath(x => 1 / (1 / x + 1 / u2 - 1)), fill: "none", stroke: COL_TEAL, "stroke-width": "2.4" }));
       if (m.hsEff > 0.005) {
         svgA.appendChild(svgEl("path", {
           d: mkPath(x => (x > m.hsEff + 0.005 && u2 > m.hsEff + 0.005) ? prl1TwoSink(x, u2, m.hsEff).uFloor : null),
-          fill: "none", stroke: "#4338ca", "stroke-width": "2.2", "stroke-dasharray": "6 3"
+          fill: "none", stroke: COL_SLATE, "stroke-width": "2", "stroke-dasharray": "6 3"
         }));
       }
-      svgA.appendChild(svgEl("line", { x1: sx(u1), x2: sx(u1), y1: pT, y2: pT + ph, stroke: "#64748b", "stroke-width": "1.2", "stroke-dasharray": "3 3" }));
-      [[m.uAdd, "#c2410c"], [m.uBliss, "#0f4c81"], [m.uRes, "#0d9488"], [m.uFloor, "#4338ca"]].forEach(([yv, col]) => {
-        svgA.appendChild(svgEl("circle", { cx: sx(u1), cy: sy(yv), r: "4.5", fill: col, stroke: "#ffffff", "stroke-width": "1.5" }));
+      svgA.appendChild(svgEl("line", { x1: sx(u1), x2: sx(u1), y1: pT, y2: pT + ph, stroke: COL_MUTED, "stroke-width": "1.1", "stroke-dasharray": "3 3" }));
+      [[m.uAdd, COL_RUST], [m.uBliss, COL_NAVY], [m.uRes, COL_TEAL], [m.uFloor, COL_SLATE]].forEach(([yv, col]) => {
+        svgA.appendChild(svgEl("circle", { cx: sx(u1), cy: sy(yv), r: "4.2", fill: col, stroke: "#ffffff", "stroke-width": "1.5" }));
       });
-      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 16, "font-size": "12", "font-weight": "700", fill: "#334155" }, "Upper bound: min(u₁, u₂)"));
-      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 33, "font-size": "12", "font-weight": "700", fill: "#0d9488" }, "Single-pool: u_res"));
-      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 50, "font-size": "12", "font-weight": "700", fill: "#0f4c81" }, "Serial Bliss: u₁u₂"));
-      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 67, "font-size": "12", "font-weight": "700", fill: "#c2410c" }, "Lower bound: max(0, u₁+u₂-1)"));
-      svgA.appendChild(svgEl("text", { x: sx(0.82), y: sy(0.08), "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#dc2626" }, "Forbidden (Σ > 0)"));
+      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 16, "font-size": "11.5", "font-weight": "700", fill: COL_SLATE }, "Upper bound: min(u₁, u₂)"));
+      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 33, "font-size": "11.5", "font-weight": "700", fill: COL_TEAL }, "Single-pool: u_res"));
+      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 50, "font-size": "11.5", "font-weight": "700", fill: COL_NAVY }, "Serial Bliss: u₁u₂"));
+      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 67, "font-size": "11.5", "font-weight": "700", fill: COL_RUST }, "Lower bound: max(0, u₁+u₂-1)"));
+      svgA.appendChild(svgEl("text", { x: sx(0.82), y: sy(0.08), "text-anchor": "middle", "font-size": "11.5", "font-weight": "700", fill: "#b91c1c" }, "Forbidden (Σ > 0)"));
 
-      // Panel 1B
+      // Panel A2
       const Da = Math.pow(10, parseFloat(document.getElementById("p1-da").value));
       const pO = parseFloat(document.getElementById("p1-po").value);
       const hOff = prl1OffFloor(Da, pO);
@@ -955,36 +945,36 @@
       const syB = y => pT + (1.0 - y / 1.05) * phB;
 
       [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
-        svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syB(v), y2: syB(v), stroke: "#e2e8f0", "stroke-width": "1" }));
-        svgB.appendChild(svgEl("text", { x: pL - 8, y: syB(v) + 4, "text-anchor": "end", "font-size": "12", fill: "#64748b" }, (v * 100).toFixed(0) + "%"));
+        svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syB(v), y2: syB(v), stroke: COL_GRID, "stroke-width": "1" }));
+        svgB.appendChild(svgEl("text", { x: pL - 8, y: syB(v) + 4, "text-anchor": "end", "font-size": "12", fill: COL_MUTED }, (v * 100).toFixed(0) + "%"));
       });
       [[-1, "0.1"], [0, "1"], [1, "10"], [2, "100"]].forEach(([ld, lbl]) => {
-        svgB.appendChild(svgEl("text", { x: sxB(ld), y: pT + phB + 18, "text-anchor": "middle", "font-size": "12", fill: "#64748b" }, lbl));
+        svgB.appendChild(svgEl("text", { x: sxB(ld), y: pT + phB + 18, "text-anchor": "middle", "font-size": "12", fill: COL_MUTED }, lbl));
       });
-      svgB.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + phB, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + phB, y2: pT + phB, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgB.appendChild(svgEl("text", { x: pL + pw / 2, y: Hb - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155" }, "Damköhler number Da = k₋ / γ (log scale)"));
-      svgB.appendChild(svgEl("text", { x: 16, y: pT + phB / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155", transform: `rotate(-90 16 ${pT + phB / 2})` }, "Uncut bound H_ss"));
+      svgB.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + phB, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + phB, y2: pT + phB, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgB.appendChild(svgEl("text", { x: pL + pw / 2, y: Hb - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK }, "Damköhler number Da = k₋ / γ (log scale)"));
+      svgB.appendChild(svgEl("text", { x: 16, y: pT + phB / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK, transform: `rotate(-90 16 ${pT + phB / 2})` }, "Uncut bound H_ss"));
 
       const ptsB = [];
       for (let i = 0; i <= 140; i++) {
         const ld = -1.0 + (i / 140) * 3.4;
         ptsB.push(`${i === 0 ? "M" : "L"} ${sxB(ld).toFixed(1)} ${syB(prl1OffFloor(Math.pow(10, ld), pO)).toFixed(1)}`);
       }
-      svgB.appendChild(svgEl("path", { d: ptsB.join(" "), fill: "none", stroke: "#c2410c", "stroke-width": "3" }));
-      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syB(0), y2: syB(0), stroke: "#0d9488", "stroke-width": "3", "stroke-dasharray": "6 4" }));
-      [[0.92, "Test-tube G12V"], [130.0, "Live-cell KRAS"]].forEach(([dv, lbl]) => {
+      svgB.appendChild(svgEl("path", { d: ptsB.join(" "), fill: "none", stroke: COL_RUST, "stroke-width": "2.8" }));
+      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syB(0), y2: syB(0), stroke: COL_TEAL, "stroke-width": "2.6", "stroke-dasharray": "6 4" }));
+      [[0.92, "Purified G12V"], [130.0, "Live-cell KRAS"]].forEach(([dv, lbl]) => {
         const cx = sxB(Math.log10(dv)), cy = syB(prl1OffFloor(dv, pO));
-        svgB.appendChild(svgEl("circle", { cx, cy, r: "4", fill: "#0f4c81", opacity: "0.7" }));
-        svgB.appendChild(svgEl("text", { x: cx + (dv < 10 ? 8 : -8), y: cy - 8, "text-anchor": dv < 10 ? "start" : "end", "font-size": "12", "font-weight": "600", fill: "#0f4c81" }, lbl));
+        svgB.appendChild(svgEl("circle", { cx, cy, r: "3.8", fill: COL_NAVY, opacity: "0.75" }));
+        svgB.appendChild(svgEl("text", { x: cx + (dv < 10 ? 8 : -8), y: cy - 8, "text-anchor": dv < 10 ? "start" : "end", "font-size": "11.5", "font-weight": "600", fill: COL_NAVY }, lbl));
       });
-      svgB.appendChild(svgEl("circle", { cx: sxB(Math.log10(Da)), cy: syB(hOff), r: "6", fill: "#c2410c", stroke: "#ffffff", "stroke-width": "2" }));
-      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 16, "text-anchor": "end", "font-size": "12", "font-weight": "700", fill: "#c2410c" }, "OFF-cut bound: p_O / (1 + Da)"));
-      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 34, "text-anchor": "end", "font-size": "12", "font-weight": "700", fill: "#0d9488" }, "ON-cut bound: H^∞ = 0"));
+      svgB.appendChild(svgEl("circle", { cx: sxB(Math.log10(Da)), cy: syB(hOff), r: "5.5", fill: COL_RUST, stroke: "#ffffff", "stroke-width": "2" }));
+      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 16, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: COL_RUST }, "OFF-cut bound: p_O / (1 + Da)"));
+      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 33, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: COL_TEAL }, "ON-cut bound: H^∞ = 0"));
     }
 
     // =========================================================================
-    // TAB 2 RENDERING (PRL #2)
+    // PRIMARY DRAFT RENDERING (Note II)
     // =========================================================================
     function renderPRL2() {
       const alpha = Math.pow(10, parseFloat(document.getElementById("p2-alpha").value));
@@ -999,8 +989,8 @@
       document.getElementById("k-p2-pss").textContent = yss.toFixed(3);
       document.getElementById("k-p2-pwash").textContent = ywash.toFixed(3);
       const signEl = document.getElementById("k-p2-sign");
-      if (alpha < 0.995) { signEl.textContent = "Wash > Static"; signEl.style.color = "var(--alert)"; }
-      else if (alpha <= 1.005) { signEl.textContent = "Pinned Φ(1/2)"; signEl.style.color = "var(--blue)"; }
+      if (alpha < 0.995) { signEl.textContent = "Wash > Static"; signEl.style.color = "var(--rust)"; }
+      else if (alpha <= 1.005) { signEl.textContent = "Pinned Φ(1/2)"; signEl.style.color = "var(--accent)"; }
       else { signEl.textContent = "Wash < Static"; signEl.style.color = "var(--teal)"; }
 
       const svgA = document.getElementById("svg-prl2a");
@@ -1010,22 +1000,22 @@
       const sxA = logA => pL + ((logA + 1.3) / 2.2) * pw;
       const syA = y => pT + (1.0 - y / 1.08) * ph;
 
-      svgA.appendChild(svgEl("rect", { x: pL, y: pT, width: sxA(0) - pL, height: ph, fill: "#c2410c", opacity: "0.05" }));
-      svgA.appendChild(svgEl("line", { x1: sxA(0), x2: sxA(0), y1: pT, y2: pT + ph, stroke: "#334155", "stroke-width": "1.3", "stroke-dasharray": "5 4" }));
+      svgA.appendChild(svgEl("rect", { x: pL, y: pT, width: sxA(0) - pL, height: ph, fill: COL_RUST, opacity: "0.05" }));
+      svgA.appendChild(svgEl("line", { x1: sxA(0), x2: sxA(0), y1: pT, y2: pT + ph, stroke: COL_SLATE, "stroke-width": "1.2", "stroke-dasharray": "5 4" }));
       const ceilPhi = phiCompress(0.5, kappa);
-      svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syA(ceilPhi), y2: syA(ceilPhi), stroke: "#64748b", "stroke-width": "1.1", "stroke-dasharray": "3 3" }));
+      svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syA(ceilPhi), y2: syA(ceilPhi), stroke: COL_MUTED, "stroke-width": "1.1", "stroke-dasharray": "3 3" }));
 
       [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
-        svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syA(v), y2: syA(v), stroke: "#e2e8f0", "stroke-width": "1" }));
-        svgA.appendChild(svgEl("text", { x: pL - 8, y: syA(v) + 4, "text-anchor": "end", "font-size": "12", fill: "#64748b" }, v.toFixed(2)));
+        svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syA(v), y2: syA(v), stroke: COL_GRID, "stroke-width": "1" }));
+        svgA.appendChild(svgEl("text", { x: pL - 8, y: syA(v) + 4, "text-anchor": "end", "font-size": "12", fill: COL_MUTED }, v.toFixed(2)));
       });
       [[-1, "0.1"], [-0.602, "0.25"], [0, "1.0"], [0.602, "4.0"]].forEach(([la, lbl]) => {
-        svgA.appendChild(svgEl("text", { x: sxA(la), y: pT + ph + 18, "text-anchor": "middle", "font-size": "12", fill: "#64748b" }, lbl));
+        svgA.appendChild(svgEl("text", { x: sxA(la), y: pT + ph + 18, "text-anchor": "middle", "font-size": "12", fill: COL_MUTED }, lbl));
       });
-      svgA.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + ph, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + ph, y2: pT + ph, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgA.appendChild(svgEl("text", { x: pL + pw / 2, y: H - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155" }, "Cooperativity α = K_d1 / K_d2 (log scale; crossing pinned at α = 1)"));
-      svgA.appendChild(svgEl("text", { x: 16, y: pT + ph / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155", transform: `rotate(-90 16 ${pT + ph / 2})` }, "Observed readout Φ(peak)"));
+      svgA.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + ph, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + ph, y2: pT + ph, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgA.appendChild(svgEl("text", { x: pL + pw / 2, y: H - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK }, "Cooperativity α = K_d1 / K_d2 (log scale; crossing pinned at α = 1)"));
+      svgA.appendChild(svgEl("text", { x: 16, y: pT + ph / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK, transform: `rotate(-90 16 ${pT + ph / 2})` }, "Observed readout Φ(peak)"));
 
       const ssPts = [], wPts = [];
       for (let i = 0; i <= 140; i++) {
@@ -1034,16 +1024,16 @@
         ssPts.push(`${i === 0 ? "M" : "L"} ${sxA(la).toFixed(1)} ${syA(phiCompress(prl2StaticDimerPeak(av), kappa)).toFixed(1)}`);
         wPts.push(`${i === 0 ? "M" : "L"} ${sxA(la).toFixed(1)} ${syA(phiCompress(prl2WashoutPeak(2.0 / av), kappa)).toFixed(1)}`);
       }
-      svgA.appendChild(svgEl("path", { d: ssPts.join(" "), fill: "none", stroke: "#0f4c81", "stroke-width": "3" }));
-      svgA.appendChild(svgEl("path", { d: wPts.join(" "), fill: "none", stroke: "#c2410c", "stroke-width": "3" }));
-      svgA.appendChild(svgEl("circle", { cx: sxA(0), cy: syA(ceilPhi), r: "5", fill: "#0f172a", stroke: "#ffffff", "stroke-width": "1.5" }));
-      svgA.appendChild(svgEl("circle", { cx: sxA(Math.log10(alpha)), cy: syA(yss), r: "5.5", fill: "#0f4c81", stroke: "#ffffff", "stroke-width": "1.8" }));
-      svgA.appendChild(svgEl("circle", { cx: sxA(Math.log10(alpha)), cy: syA(ywash), r: "5.5", fill: "#c2410c", stroke: "#ffffff", "stroke-width": "1.8" }));
-      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 16, "font-size": "12", "font-weight": "700", fill: "#c2410c" }, "Washout Φ(P_wash(2/α))"));
-      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 33, "font-size": "12", "font-weight": "700", fill: "#0f4c81" }, "Static Φ(P_ss(α))"));
-      svgA.appendChild(svgEl("text", { x: sxA(0) + 8, y: syA(ceilPhi) - 8, "font-size": "12", "font-weight": "700", fill: "#0f172a" }, `Invariant crossing α=1, Φ(½)=${ceilPhi.toFixed(2)}`));
+      svgA.appendChild(svgEl("path", { d: ssPts.join(" "), fill: "none", stroke: COL_NAVY, "stroke-width": "2.8" }));
+      svgA.appendChild(svgEl("path", { d: wPts.join(" "), fill: "none", stroke: COL_RUST, "stroke-width": "2.8" }));
+      svgA.appendChild(svgEl("circle", { cx: sxA(0), cy: syA(ceilPhi), r: "4.5", fill: COL_INK, stroke: "#ffffff", "stroke-width": "1.5" }));
+      svgA.appendChild(svgEl("circle", { cx: sxA(Math.log10(alpha)), cy: syA(yss), r: "5.2", fill: COL_NAVY, stroke: "#ffffff", "stroke-width": "1.8" }));
+      svgA.appendChild(svgEl("circle", { cx: sxA(Math.log10(alpha)), cy: syA(ywash), r: "5.2", fill: COL_RUST, stroke: "#ffffff", "stroke-width": "1.8" }));
+      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 16, "font-size": "11.5", "font-weight": "700", fill: COL_RUST }, "Washout Φ(P_wash(2/α))"));
+      svgA.appendChild(svgEl("text", { x: pL + 10, y: pT + 33, "font-size": "11.5", "font-weight": "700", fill: COL_NAVY }, "Static Φ(P_ss(α))"));
+      svgA.appendChild(svgEl("text", { x: sxA(0) + 8, y: syA(ceilPhi) - 8, "font-size": "11.5", "font-weight": "700", fill: COL_INK }, `Invariant crossing α=1, Φ(½)=${ceilPhi.toFixed(2)}`));
 
-      // Panel 2B
+      // Panel 1B
       const r = Math.pow(10, parseFloat(document.getElementById("p2-r").value));
       const nu = Math.pow(10, parseFloat(document.getElementById("p2-nu").value));
       const k3e = prl2FiniteRTaperCeiling(r, nu);
@@ -1065,19 +1055,19 @@
       const syB = y => pT + (1.0 - Math.min(y, 1.05) / 1.08) * phB;
 
       [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
-        svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syB(v), y2: syB(v), stroke: "#e2e8f0", "stroke-width": "1" }));
-        svgB.appendChild(svgEl("text", { x: pL - 8, y: syB(v) + 4, "text-anchor": "end", "font-size": "12", fill: "#64748b" }, v.toFixed(2)));
+        svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syB(v), y2: syB(v), stroke: COL_GRID, "stroke-width": "1" }));
+        svgB.appendChild(svgEl("text", { x: pL - 8, y: syB(v) + 4, "text-anchor": "end", "font-size": "12", fill: COL_MUTED }, v.toFixed(2)));
       });
       [[-1.5, "0.03"], [-1.0, "0.1"], [-0.301, "0.5"], [0, "1.0"], [0.699, "5.0"]].forEach(([ln, lbl]) => {
-        svgB.appendChild(svgEl("text", { x: sxB(ln), y: pT + phB + 18, "text-anchor": "middle", "font-size": "12", fill: "#64748b" }, lbl));
+        svgB.appendChild(svgEl("text", { x: sxB(ln), y: pT + phB + 18, "text-anchor": "middle", "font-size": "12", fill: COL_MUTED }, lbl));
       });
-      svgB.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + phB, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + phB, y2: pT + phB, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgB.appendChild(svgEl("text", { x: pL + pw / 2, y: Hb - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155" }, "Clearance-to-deactivation ratio ν = k_el / k_deact (log scale)"));
-      svgB.appendChild(svgEl("text", { x: 16, y: pT + phB / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155", transform: `rotate(-90 16 ${pT + phB / 2})` }, "Active peak bound"));
+      svgB.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + phB, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + phB, y2: pT + phB, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgB.appendChild(svgEl("text", { x: pL + pw / 2, y: Hb - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK }, "Clearance-to-deactivation ratio ν = k_el / k_deact (log scale)"));
+      svgB.appendChild(svgEl("text", { x: 16, y: pT + phB / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK, transform: `rotate(-90 16 ${pT + phB / 2})` }, "Active peak bound"));
 
-      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syB(pss), y2: syB(pss), stroke: "#0f4c81", "stroke-width": "2.6", "stroke-dasharray": "7 4" }));
-      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syB(pInst), y2: syB(pInst), stroke: "#c2410c", "stroke-width": "1.8", "stroke-dasharray": "3 3" }));
+      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syB(pss), y2: syB(pss), stroke: COL_NAVY, "stroke-width": "2.4", "stroke-dasharray": "7 4" }));
+      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syB(pInst), y2: syB(pInst), stroke: COL_RUST, "stroke-width": "1.7", "stroke-dasharray": "3 3" }));
 
       const k3ePts = [], qePts = [];
       for (let i = 0; i <= 140; i++) {
@@ -1086,19 +1076,19 @@
         k3ePts.push(`${i === 0 ? "M" : "L"} ${sxB(ln).toFixed(1)} ${syB(Math.min(1.0, prl2FiniteRTaperCeiling(r, nv))).toFixed(1)}`);
         qePts.push(`${i === 0 ? "M" : "L"} ${sxB(ln).toFixed(1)} ${syB(prl2QePkPeak(nv)).toFixed(1)}`);
       }
-      svgB.appendChild(svgEl("path", { d: k3ePts.join(" "), fill: "none", stroke: "#0d9488", "stroke-width": "3" }));
-      svgB.appendChild(svgEl("path", { d: qePts.join(" "), fill: "none", stroke: "#4338ca", "stroke-width": "2.4" }));
-      svgB.appendChild(svgEl("line", { x1: sxB(Math.log10(nu)), x2: sxB(Math.log10(nu)), y1: pT, y2: pT + phB, stroke: "#64748b", "stroke-width": "1.1", "stroke-dasharray": "3 3" }));
-      svgB.appendChild(svgEl("circle", { cx: sxB(Math.log10(nu)), cy: syB(Math.min(1.0, k3e)), r: "5.5", fill: "#0d9488", stroke: "#ffffff", "stroke-width": "1.8" }));
-      svgB.appendChild(svgEl("circle", { cx: sxB(Math.log10(nu)), cy: syB(qe), r: "4.5", fill: "#4338ca", stroke: "#ffffff", "stroke-width": "1.5" }));
-      svgB.appendChild(svgEl("text", { x: pL + 10, y: Math.max(pT + 14, syB(pss) - 6), "font-size": "12", "font-weight": "700", fill: "#0f4c81" }, `Cooperative dimer plateau P_ss(α=${alpha.toFixed(2)}) = ${pss.toFixed(2)}`));
-      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 16, "text-anchor": "end", "font-size": "12", "font-weight": "700", fill: "#0d9488" }, "K3e finite-r ceiling: ν/(1+ν/max(1,r))"));
-      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 33, "text-anchor": "end", "font-size": "12", "font-weight": "700", fill: "#4338ca" }, "K3c rapid-eq. peak P_QE(ν) < ν/e"));
-      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: Math.min(pT + phB - 8, syB(pInst) + 15), "text-anchor": "end", "font-size": "12", "font-weight": "700", fill: "#c2410c" }, `K3b inst. barrier P_inst(r) = ${pInst.toFixed(2)}`));
+      svgB.appendChild(svgEl("path", { d: k3ePts.join(" "), fill: "none", stroke: COL_TEAL, "stroke-width": "2.8" }));
+      svgB.appendChild(svgEl("path", { d: qePts.join(" "), fill: "none", stroke: COL_SLATE, "stroke-width": "2.2" }));
+      svgB.appendChild(svgEl("line", { x1: sxB(Math.log10(nu)), x2: sxB(Math.log10(nu)), y1: pT, y2: pT + phB, stroke: COL_MUTED, "stroke-width": "1.1", "stroke-dasharray": "3 3" }));
+      svgB.appendChild(svgEl("circle", { cx: sxB(Math.log10(nu)), cy: syB(Math.min(1.0, k3e)), r: "5.2", fill: COL_TEAL, stroke: "#ffffff", "stroke-width": "1.8" }));
+      svgB.appendChild(svgEl("circle", { cx: sxB(Math.log10(nu)), cy: syB(qe), r: "4.2", fill: COL_SLATE, stroke: "#ffffff", "stroke-width": "1.5" }));
+      svgB.appendChild(svgEl("text", { x: pL + 10, y: Math.max(pT + 14, syB(pss) - 6), "font-size": "11.5", "font-weight": "700", fill: COL_NAVY }, `Cooperative dimer plateau P_ss(α=${alpha.toFixed(2)}) = ${pss.toFixed(2)}`));
+      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 16, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: COL_TEAL }, "K3e finite-r bound: ν/(1+ν/max(1,r))"));
+      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 33, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: COL_SLATE }, "K3c rapid-eq. peak P_QE(ν) < ν/e"));
+      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: Math.min(pT + phB - 8, syB(pInst) + 15), "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: COL_RUST }, `K3b inst. upper bound P_inst(r) = ${pInst.toFixed(2)}`));
     }
 
     // =========================================================================
-    // TAB 3 RENDERING (PRL #3)
+    // CASCADE EXTENSION RENDERING (Note III)
     // =========================================================================
     function renderPRL3() {
       const N = parseInt(document.getElementById("p3-n").value, 10);
@@ -1127,7 +1117,6 @@
       document.getElementById("k-p3-cap").textContent = prl3ApplyPhi(latchCapCur, phiMode).toFixed(3);
       document.getElementById("k-p3-kelstar").textContent = kelStar < 0.01 ? kelStar.toExponential(1) : kelStar.toFixed(3);
 
-      // --- Panel 3A: Sweep gamma across [-2.5, 0.3] at fixed (N, k_z) vs C4d reversed order ---
       const svgA = document.getElementById("svg-prl3a");
       svgA.innerHTML = "";
       const W = 600, H = 325, pL = 56, pR = 24, pT = 22, pB = 42;
@@ -1135,30 +1124,27 @@
       const sx = lg => pL + ((lg + 2.5) / 2.8) * pw;
       const sy = y => pT + (1.0 - Math.min(1.05, Math.max(0, y)) / 1.08) * ph;
 
-      // Highlight guaranteed C4b separation zone gamma <= kelStar
       const logStar = Math.max(-2.5, Math.min(0.3, Math.log10(Math.max(kelStar, 1e-4))));
       if (logStar > -2.5) {
-        svgA.appendChild(svgEl("rect", { x: pL, y: pT, width: sx(logStar) - pL, height: ph, fill: "#0d9488", opacity: "0.06" }));
-        svgA.appendChild(svgEl("line", { x1: sx(logStar), x2: sx(logStar), y1: pT, y2: pT + ph, stroke: "#0d9488", "stroke-width": "1.3", "stroke-dasharray": "4 4" }));
+        svgA.appendChild(svgEl("rect", { x: pL, y: pT, width: sx(logStar) - pL, height: ph, fill: COL_TEAL, opacity: "0.06" }));
+        svgA.appendChild(svgEl("line", { x1: sx(logStar), x2: sx(logStar), y1: pT, y2: pT + ph, stroke: COL_TEAL, "stroke-width": "1.2", "stroke-dasharray": "4 4" }));
       }
 
       [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
-        svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: sy(v), y2: sy(v), stroke: "#e2e8f0", "stroke-width": "1" }));
-        svgA.appendChild(svgEl("text", { x: pL - 8, y: sy(v) + 4, "text-anchor": "end", "font-size": "12", fill: "#64748b" }, v.toFixed(2)));
+        svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: sy(v), y2: sy(v), stroke: COL_GRID, "stroke-width": "1" }));
+        svgA.appendChild(svgEl("text", { x: pL - 8, y: sy(v) + 4, "text-anchor": "end", "font-size": "12", fill: COL_MUTED }, v.toFixed(2)));
       });
       [[-2.5, "0.003"], [-2.0, "0.01"], [-1.0, "0.1"], [0.0, "1.0"]].forEach(([lg, lbl]) => {
-        svgA.appendChild(svgEl("text", { x: sx(lg), y: pT + ph + 18, "text-anchor": "middle", "font-size": "12", fill: "#64748b" }, lbl));
+        svgA.appendChild(svgEl("text", { x: sx(lg), y: pT + ph + 18, "text-anchor": "middle", "font-size": "12", fill: COL_MUTED }, lbl));
       });
-      svgA.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + ph, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + ph, y2: pT + ph, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgA.appendChild(svgEl("text", { x: pL + pw / 2, y: H - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155" }, "Clearance ratio γ = k_el / k_deact (log scale; fixed N-stage cascade)"));
-      svgA.appendChild(svgEl("text", { x: 16, y: pT + ph / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155", transform: `rotate(-90 16 ${pT + ph / 2})` }, "Filtered output Φ(max z_N)"));
+      svgA.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + ph, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + ph, y2: pT + ph, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgA.appendChild(svgEl("text", { x: pL + pw / 2, y: H - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK }, "Clearance ratio γ = k_el / k_deact (log scale; fixed N-stage cascade)"));
+      svgA.appendChild(svgEl("text", { x: 16, y: pT + ph / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK, transform: `rotate(-90 16 ${pT + ph / 2})` }, "Filtered output Φ(max z_N)"));
 
-      // Static plateau P_ss(alpha)
       const phiPss = prl3ApplyPhi(dwell.pSs, phiMode);
-      svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: sy(phiPss), y2: sy(phiPss), stroke: "#0f4c81", "stroke-width": "1.8", "stroke-dasharray": "6 4", opacity: "0.7" }));
+      svgA.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: sy(phiPss), y2: sy(phiPss), stroke: COL_NAVY, "stroke-width": "1.6", "stroke-dasharray": "6 4", opacity: "0.7" }));
 
-      // Sweep curves (24 ODE points for interactive smoothness)
       const dimPts = [], flrPts = [], capPts = [], c4dPts = [];
       const nGrid = 26;
       for (let i = 0; i <= nGrid; i++) {
@@ -1174,23 +1160,22 @@
         capPts.push(`${cmd} ${sx(lg).toFixed(1)} ${sy(prl3ApplyPhi(zCap, phiMode)).toFixed(1)}`);
         c4dPts.push(`${cmd} ${sx(lg).toFixed(1)} ${sy(prl3ApplyPhi(zC4d, phiMode)).toFixed(1)}`);
       }
-      svgA.appendChild(svgEl("path", { d: c4dPts.join(" "), fill: "none", stroke: "#64748b", "stroke-width": "1.8", "stroke-dasharray": "3 3" }));
-      svgA.appendChild(svgEl("path", { d: flrPts.join(" "), fill: "none", stroke: "#4338ca", "stroke-width": "2.1", "stroke-dasharray": "5 3" }));
-      svgA.appendChild(svgEl("path", { d: dimPts.join(" "), fill: "none", stroke: "#0f4c81", "stroke-width": "3" }));
-      svgA.appendChild(svgEl("path", { d: capPts.join(" "), fill: "none", stroke: "#c2410c", "stroke-width": "2.8" }));
+      svgA.appendChild(svgEl("path", { d: c4dPts.join(" "), fill: "none", stroke: COL_MUTED, "stroke-width": "1.7", "stroke-dasharray": "3 3" }));
+      svgA.appendChild(svgEl("path", { d: flrPts.join(" "), fill: "none", stroke: COL_SLATE, "stroke-width": "2", "stroke-dasharray": "5 3" }));
+      svgA.appendChild(svgEl("path", { d: dimPts.join(" "), fill: "none", stroke: COL_NAVY, "stroke-width": "2.8" }));
+      svgA.appendChild(svgEl("path", { d: capPts.join(" "), fill: "none", stroke: COL_RUST, "stroke-width": "2.6" }));
 
-      // Active gamma cursor
       const lgCur = Math.log10(gamma);
-      svgA.appendChild(svgEl("line", { x1: sx(lgCur), x2: sx(lgCur), y1: pT, y2: pT + ph, stroke: "#334155", "stroke-width": "1.1", "stroke-dasharray": "3 3" }));
-      svgA.appendChild(svgEl("circle", { cx: sx(lgCur), cy: sy(prl3ApplyPhi(dimPeakCur, phiMode)), r: "5.5", fill: "#0f4c81", stroke: "#ffffff", "stroke-width": "1.8" }));
-      svgA.appendChild(svgEl("circle", { cx: sx(lgCur), cy: sy(prl3ApplyPhi(latchCapCur, phiMode)), r: "5.5", fill: "#c2410c", stroke: "#ffffff", "stroke-width": "1.8" }));
+      svgA.appendChild(svgEl("line", { x1: sx(lgCur), x2: sx(lgCur), y1: pT, y2: pT + ph, stroke: COL_SLATE, "stroke-width": "1.1", "stroke-dasharray": "3 3" }));
+      svgA.appendChild(svgEl("circle", { cx: sx(lgCur), cy: sy(prl3ApplyPhi(dimPeakCur, phiMode)), r: "5.2", fill: COL_NAVY, stroke: "#ffffff", "stroke-width": "1.8" }));
+      svgA.appendChild(svgEl("circle", { cx: sx(lgCur), cy: sy(prl3ApplyPhi(latchCapCur, phiMode)), r: "5.2", fill: COL_RUST, stroke: "#ffffff", "stroke-width": "1.8" }));
 
-      svgA.appendChild(svgEl("text", { x: pL + 8, y: pT + 15, "font-size": "11.5", "font-weight": "700", fill: "#0f4c81" }, `Dimer z_${N}* → Φ(P_ss=${dwell.pSs.toFixed(2)}) (C4e bracket)`));
-      svgA.appendChild(svgEl("text", { x: pL + 8, y: pT + 31, "font-size": "11.5", "font-weight": "700", fill: "#4338ca" }, "Proved C4 dwell lower bound"));
-      svgA.appendChild(svgEl("text", { x: pL + 8, y: pT + 47, "font-size": "11.5", "font-weight": "700", fill: "#c2410c" }, "Latch C1 upper bound < γ (→ 0)"));
-      svgA.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 15, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: "#64748b" }, "C4d cap: (4/√α)(k_z/k_el)"));
+      svgA.appendChild(svgEl("text", { x: pL + 8, y: pT + 15, "font-size": "11.5", "font-weight": "700", fill: COL_NAVY }, `Dimer z_${N}* → Φ(P_ss=${dwell.pSs.toFixed(2)}) (C4e)`));
+      svgA.appendChild(svgEl("text", { x: pL + 8, y: pT + 31, "font-size": "11.5", "font-weight": "700", fill: COL_SLATE }, "Proved C4 dwell lower bound"));
+      svgA.appendChild(svgEl("text", { x: pL + 8, y: pT + 47, "font-size": "11.5", "font-weight": "700", fill: COL_RUST }, "Latch C1 upper bound < γ (→ 0)"));
+      svgA.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 15, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: COL_MUTED }, "C4d bound: (4/√α)(k_z/k_el)"));
 
-      // --- Panel 3B: JAK2 Withdrawal Exact C1a + C3 Trajectory ---
+      // Panel 2B: JAK2 Withdrawal
       const wKoff = parseFloat(document.getElementById("p3-w-koff").value);
       const wKd = parseFloat(document.getElementById("p3-w-kd").value);
       const wKz = parseFloat(document.getElementById("p3-w-kz").value);
@@ -1228,35 +1213,34 @@
       document.getElementById("k-p3-swap").textContent = maxSwapDiff.toExponential(1);
 
       [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
-        svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syT(v), y2: syT(v), stroke: "#e2e8f0", "stroke-width": "1" }));
-        svgB.appendChild(svgEl("text", { x: pL - 8, y: syT(v) + 4, "text-anchor": "end", "font-size": "12", fill: "#64748b" }, v.toFixed(2)));
+        svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: syT(v), y2: syT(v), stroke: COL_GRID, "stroke-width": "1" }));
+        svgB.appendChild(svgEl("text", { x: pL - 8, y: syT(v) + 4, "text-anchor": "end", "font-size": "12", fill: COL_MUTED }, v.toFixed(2)));
       });
       for (let k = 0; k <= 4; k++) {
         const tv = (k / 4) * tMax;
-        svgB.appendChild(svgEl("text", { x: sxT(tv), y: pT + phB + 18, "text-anchor": "middle", "font-size": "12", fill: "#64748b" }, `${Math.round(tv * 60)}m`));
+        svgB.appendChild(svgEl("text", { x: sxT(tv), y: pT + phB + 18, "text-anchor": "middle", "font-size": "12", fill: COL_MUTED }, `${Math.round(tv * 60)}m`));
       }
-      svgB.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + phB, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + phB, y2: pT + phB, stroke: "#94a3b8", "stroke-width": "1.2" }));
-      svgB.appendChild(svgEl("text", { x: pL + pw / 2, y: Hb - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155" }, "Time post-washout (minutes; u ≡ 0)"));
-      svgB.appendChild(svgEl("text", { x: 16, y: pT + phB / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "700", fill: "#334155", transform: `rotate(-90 16 ${pT + phB / 2})` }, "Normalized fraction"));
+      svgB.appendChild(svgEl("line", { x1: pL, x2: pL, y1: pT, y2: pT + phB, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgB.appendChild(svgEl("line", { x1: pL, x2: W - pR, y1: pT + phB, y2: pT + phB, stroke: COL_AXIS, "stroke-width": "1.2" }));
+      svgB.appendChild(svgEl("text", { x: pL + pw / 2, y: Hb - 6, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK }, "Time post-washout (minutes; u ≡ 0)"));
+      svgB.appendChild(svgEl("text", { x: 16, y: pT + phB / 2, "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: COL_INK, transform: `rotate(-90 16 ${pT + phB / 2})` }, "Normalized fraction"));
 
-      // Peak & Bateman lower bound vertical markers
-      svgB.appendChild(svgEl("line", { x1: sxT(maxBat), x2: sxT(maxBat), y1: pT, y2: pT + phB, stroke: "#0d9488", "stroke-width": "1.4", "stroke-dasharray": "4 3" }));
-      svgB.appendChild(svgEl("line", { x1: sxT(peakT), x2: sxT(peakT), y1: pT, y2: pT + phB, stroke: "#4338ca", "stroke-width": "1.6", "stroke-dasharray": "5 3" }));
+      svgB.appendChild(svgEl("line", { x1: sxT(maxBat), x2: sxT(maxBat), y1: pT, y2: pT + phB, stroke: COL_TEAL, "stroke-width": "1.3", "stroke-dasharray": "4 3" }));
+      svgB.appendChild(svgEl("line", { x1: sxT(peakT), x2: sxT(peakT), y1: pT, y2: pT + phB, stroke: COL_NAVY, "stroke-width": "1.5", "stroke-dasharray": "5 3" }));
 
-      svgB.appendChild(svgEl("path", { d: pjakPts.join(" "), fill: "none", stroke: "#c2410c", "stroke-width": "2.8" }));
-      svgB.appendChild(svgEl("path", { d: zPts.join(" "), fill: "none", stroke: "#4338ca", "stroke-width": "3" }));
-      svgB.appendChild(svgEl("circle", { cx: sxT(peakT), cy: syT(peakZ), r: "5.5", fill: "#4338ca", stroke: "#ffffff", "stroke-width": "1.8" }));
+      svgB.appendChild(svgEl("path", { d: pjakPts.join(" "), fill: "none", stroke: COL_RUST, "stroke-width": "2.6" }));
+      svgB.appendChild(svgEl("path", { d: zPts.join(" "), fill: "none", stroke: COL_NAVY, "stroke-width": "2.8" }));
+      svgB.appendChild(svgEl("circle", { cx: sxT(peakT), cy: syT(peakZ), r: "5.2", fill: COL_NAVY, stroke: "#ffffff", "stroke-width": "1.8" }));
 
-      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 16, "text-anchor": "end", "font-size": "12", "font-weight": "700", fill: "#c2410c" }, "Upstream pJAK2 = L_B + L_A (strictly ↓, C1a)"));
-      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 33, "text-anchor": "end", "font-size": "12", "font-weight": "700", fill: "#4338ca" }, `Downstream z₁(t) peak at ${(peakT * 60).toFixed(0)} min (C3)`));
-      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 50, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: "#0d9488" }, `Proved lower bound max t_Bat = ${(maxBat * 60).toFixed(0)} min`));
+      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 16, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: COL_RUST }, "Upstream pJAK2 = L_B + L_A (strictly ↓, C1a)"));
+      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 33, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: COL_NAVY }, `Downstream z₁(t) peak at ${(peakT * 60).toFixed(0)} min (C3)`));
+      svgB.appendChild(svgEl("text", { x: W - pR - 6, y: pT + 50, "text-anchor": "end", "font-size": "11.5", "font-weight": "700", fill: COL_TEAL }, `Lower bound max t_Bat = ${(maxBat * 60).toFixed(0)} min`));
     }
 
-    // Support direct tab hash (#note1/#note2/#note3 and legacy #prl1/#prl2/#prl3)
-    const rawHash = (typeof window !== "undefined" && window.location && window.location.hash) ? window.location.hash.replace("#", "") : "prl1";
+    // Support direct tab hash (#note1/#note2/#note3 and legacy #prl1/#prl2/#prl3; default = Primary Draft #note2)
+    const rawHash = (typeof window !== "undefined" && window.location && window.location.hash) ? window.location.hash.replace("#", "") : "note2";
     const hashMap = { note1: "prl1", note2: "prl2", note3: "prl3", prl1: "prl1", prl2: "prl2", prl3: "prl3" };
-    setTab(hashMap[rawHash] || "prl1");
+    setTab(hashMap[rawHash] || "prl2");
   </script>
 </body>
 </html>
