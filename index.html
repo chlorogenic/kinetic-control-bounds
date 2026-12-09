@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinetic Control Bounds — Three 4-Page Working Notes &amp; Lean 4 Proofs</title>
+  <title>Kinetic Control Bounds — Switch Identifiability Under Nonlinear Readouts &amp; Cascades</title>
   <style>
     :root {
       --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --body: #334155;
@@ -14,124 +14,140 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 28px 16px 52px; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
-    .wrap { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
     .hero { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(15,23,42,0.06); }
-    .bar { height: 5px; background: linear-gradient(90deg, var(--blue), var(--teal), var(--indigo)); }
+    .bar { height: 5px; background: linear-gradient(90deg, var(--teal), var(--indigo)); }
     .hero-in { padding: 26px 28px; }
-    .kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); }
-    h1 { margin: 6px 0 10px; font-size: 28px; line-height: 1.22; letter-spacing: -0.02em; }
+    .kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); }
+    h1 { margin: 6px 0 10px; font-size: 27px; line-height: 1.24; letter-spacing: -0.02em; }
     p { margin: 0 0 10px; color: var(--body); font-size: 14.5px; }
-    .zh-box {
-      margin: 14px 0 4px;
-      padding: 14px 16px;
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0 6px;
+    }
+    @media (max-width: 820px) { .overview-grid { grid-template-columns: 1fr; } }
+    .ov-box {
       background: #f1f5f9;
-      border-left: 3.5px solid var(--blue);
-      border-radius: 0 10px 10px 0;
-      font-size: 14px;
-      color: var(--ink);
+      border-radius: 10px;
+      padding: 13px 15px;
+      border-top: 3px solid var(--teal);
     }
-    .zh-box .zh-title { font-weight: 800; font-size: 13px; color: var(--blue); margin-bottom: 4px; }
-    .zh-box p { margin: 0; font-size: 13.8px; color: var(--body); }
-    .scope-note {
-      margin-top: 10px;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
+    .ov-box.indigo { border-top-color: var(--indigo); }
+    .ov-box.blue { border-top-color: var(--blue); }
+    .ov-title { font-size: 12.5px; font-weight: 800; color: var(--ink); margin-bottom: 5px; }
+    .ov-box p { margin: 0; font-size: 13px; color: var(--body); line-height: 1.55; }
+    .scope-note { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
     .cta-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
     .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 9px; text-decoration: none; font-size: 13px; font-weight: 700; border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
-    .btn.primary { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+    .btn.primary { background: var(--teal); border-color: var(--teal); color: #ffffff; }
     .btn.indigo { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
     .btn:hover { opacity: 0.92; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 840px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; }
     .card-body { flex: 1; display: flex; flex-direction: column; gap: 9px; }
-    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(15,76,129,0.10); color: var(--blue); width: fit-content; }
-    .badge.teal { background: rgba(13,148,136,0.12); color: var(--teal); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(13,148,136,0.12); color: var(--teal); width: fit-content; }
     .badge.indigo { background: rgba(67,56,202,0.12); color: var(--indigo); }
-    h2 { margin: 0; font-size: 17px; line-height: 1.32; }
-    .zh-sub { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: -2px; }
-    ul { margin: 0; padding-left: 17px; font-size: 13px; color: var(--body); display: flex; flex-direction: column; gap: 6px; }
+    .badge.blue { background: rgba(15,76,129,0.10); color: var(--blue); }
+    h2 { margin: 0; font-size: 18px; line-height: 1.32; }
+    .zh-sub { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-top: -2px; }
+    ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--body); display: flex; flex-direction: column; gap: 7px; }
     code { font-family: var(--mono); font-size: 11.5px; }
+    details.appendix {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+    }
+    details.appendix summary {
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--body);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    details.appendix summary::-webkit-details-marker { display: none; }
+    details.appendix summary .hint { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .appendix-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
     .ack-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px 24px;
+      padding: 18px 22px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 20px;
     }
     @media (max-width: 780px) { .ack-card { grid-template-columns: 1fr; } }
-    .ack-head { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue); margin-bottom: 6px; }
-    .ack-text { margin: 0; font-size: 13.5px; color: var(--body); }
-    .foot { text-align: center; font-size: 12.5px; color: var(--muted); }
+    .ack-head { font-size: 12.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue); margin-bottom: 5px; }
+    .ack-text { margin: 0; font-size: 13px; color: var(--body); }
+    .foot { text-align: center; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- Hero -->
+    <!-- Hero: 1-Screen Biology / Screening / ML Overview -->
     <div class="hero">
       <div class="bar"></div>
       <div class="hero-in">
-        <div class="kicker">Working Manuscripts (4-Page Letter Drafts · Unpublished) · Lean 4.16.0 Formalized Proofs</div>
-        <h1>Kinetic Control Bounds in Open-System Biochemical Networks</h1>
+        <div class="kicker">Two Coupled 4-Page Working Manuscripts (Unpublished Drafts) · Lean 4.16.0 Formalized Bounds</div>
+        <h1>Kinetic Control Bounds Under Unknown Nonlinear Readouts &amp; Linear Signaling Cascades</h1>
         <p>
-          Three 4-page working manuscripts, an interactive 3-tab parameter simulator, and a formalization dependency map examining steady-state directed vertex-cut lower bounds, &Phi;-invariant nonautonomous switch identifiability, and finite-bandwidth linear cascade separation.
+          When cellular drug-response assays observe only an unknown strictly increasing readout <code>Y(t) = &Phi;(z<sub>N</sub>(t))</code> downstream of a multi-stage signaling cascade (such as <code>RAF &rarr; MEK &rarr; ERK</code> or <code>JAK2 &rarr; STAT</code>), which kinetic mechanism criteria remain exact, which fail inside the convolution fiber, and how should early screening and ML training labels be separated?
         </p>
 
-        <div class="zh-box">
-          <div class="zh-title">中文简介 · 项目导览</div>
-          <p>
-            本仓库整理了三篇按 4 页双栏短文篇幅撰写的工作稿（未投稿、未同行评审）以及配套的 Lean 4.16.0 形式化代码（共 40 条声明：34 条定理与 6 条辅助引理，无 <code>sorry</code>，仅依赖标准公理，由 GitHub Actions 编译检查）。三篇短文围绕同一核心问题展开：<strong>在开放生化网络中，当细胞观测经过未知严格递增非线性映射 &Phi; 与任意 N 级线性低通级联时，哪些稳态下界、联合生存率相带与机制判据仍保持成立，又在何处失效？</strong>
-          </p>
+        <div class="overview-grid">
+          <div class="ov-box">
+            <div class="ov-title">1. 生物学与筛选痛点 · The Assay Bottleneck</div>
+            <p>
+              早期细胞筛选依赖 Western blot / 磷酸化读出，但下游信号饱和（未知非线性 &Phi;）会压缩倍数变化，多级级联滤波又会把不同动力学机制混成相似曲线——单靠静态 IC<sub>50</sub> 或单次快速洗脱，往往分不清“可逆协同二聚体”与“非平衡预激活开关”。
+            </p>
+          </div>
+          <div class="ov-box indigo">
+            <div class="ov-title">2. 核心数学结果 · What Stays Invariant</div>
+            <p>
+              在不拟合未知 &Phi; 与下游级联速率的前提下，两篇配套短文给出 30 条 Lean 4.16.0 形式化声明（14 + 16）：刻画了 &Phi;-不变的剂量坐标、&alpha;&lt;1 二聚体洗脱二分法、有限 r 慢清除衰减界，以及固定级联后 <code>k<sub>el</sub> &rarr; 0<sup>+</sup></code> 的双边分离与反序低带宽坍塌。
+            </p>
+          </div>
+          <div class="ov-box blue">
+            <div class="ov-title">3. 筛选与训练数据用途 · Screening &amp; ML Curation</div>
+            <p>
+              为早研筛选与 AI 训练集提供物理分桶规则：区分跨批次可用的 &Phi;-不变排序指标、不可区分的混杂样本桶（如单次洗脱反超），以及低带宽截断假阴性（如慢读出 <code>k<sub>z</sub> &ll; k<sub>el</sub></code>），并指出最小判决实验（同化合物快慢撤药对照）。
+            </p>
+          </div>
         </div>
 
         <p class="scope-note">
-          <strong>Scope of verification（核验范围说明）：</strong> Lean 4.16.0 checks that the formalized matrix/ODE statements follow deductively from their stated hypotheses; it does not establish empirical biological validity or guarantee automatic equivalence with every prose statement. Numerical consistency and literature-table invariants are checked separately by 17 Python unit tests and a Node.js JS-vs-Python audit (not counted among the 40 Lean declarations).
+          <strong>Scope of verification（核验范围说明）：</strong> Lean 4.16.0 checks that the formalized ODE/matrix statements follow deductively from their stated hypotheses (0 <code>sorry</code>, standard axioms only, 0 Lean compiler warnings); it does not establish empirical biological validity or guarantee automatic equivalence with every prose statement. Numerical consistency and literature-table invariants are checked separately by 17 Python unit tests and a Node.js JS-vs-Python audit.
         </p>
 
         <div class="cta-row">
-          <a class="btn primary" href="interactive/prl_trilogy_parameter_explorer.html">Launch Parameter Explorer 交互参数模拟器 &rarr;</a>
+          <a class="btn primary" href="interactive/prl_trilogy_parameter_explorer.html#note2">Launch Parameter Explorer 交互参数模拟器 &rarr;</a>
           <a class="btn indigo" href="interactive/trilogy_theorem_map.html">Theorem Dependency Map 定理图谱</a>
           <a class="btn" href="https://github.com/chlorogenic/kinetic-control-bounds">GitHub Repository &amp; CI</a>
         </div>
       </div>
     </div>
 
-    <!-- Three Working Notes Grid -->
-    <div class="grid-3">
-      <!-- Note I -->
+    <!-- Core Two-Part Working Manuscripts -->
+    <div class="grid-2">
+      <!-- Primary Draft: Note II -->
       <div class="card">
         <div class="card-body">
-          <span class="badge">Note I · 10 Lean 4 Theorems</span>
-          <h2>Directed Vertex Cuts &amp; Linear Subadditivity in Open-System Control</h2>
-          <div class="zh-sub">短文一（稳态网络拓扑边界）：有向顶点割、秩 1 Schur 补次模性与有限速率双汇相带</div>
-          <ul>
-            <li>M-matrix resolvent asymptotic lower bound <code>H&infin;(S) = 0</code> iff <code>S</code> forms a directed vertex cut separating all birth-to-output walks.</li>
-            <li>Rank-1 Schur-complement reduction, submodularity of clearance gain, and linear subadditivity (<code>&Sigma;_S(v1, v2) &le; 0</code>).</li>
-            <li>Finite-rate two-sink survival phase band <code>max(0, u1+u2-1) &le; u12 &le; min(u1, u2)</code> and extension to the open chemical master equation.</li>
-            <li><strong>Empirical status (caveat B1):</strong> State-dependent clearance cut (movable cut) causal audit on KRAS, explicitly flagging that effective cellular inactivation rates can differ from purified hydrolysis constants by 1–2 orders of magnitude.</li>
-          </ul>
-        </div>
-        <div class="cta-row">
-          <a class="btn" href="prl1_vertex_cuts/manuscript/main.pdf">Draft (4p)</a>
-          <a class="btn" href="prl1_vertex_cuts/manuscript/supplemental.pdf">SM (16p)</a>
-          <a class="btn" href="interactive/prl_trilogy_parameter_explorer.html#note1">Simulate &rarr;</a>
-        </div>
-      </div>
-
-      <!-- Note II -->
-      <div class="card">
-        <div class="card-body">
-          <span class="badge teal">Note II · 14 Lean 4 Theorems</span>
+          <span class="badge">Primary Draft · 14 Lean 4 Theorems</span>
           <h2>Nonautonomous Kinetic Bounds &amp; Monotone-Invariant Switch Identifiability</h2>
-          <div class="zh-sub">短文二（非自治动力学可辨识性）：未知单调读出 &Phi; 不变性、二聚体洗脱二分法与有限 r 衰减界 K3e</div>
+          <div class="zh-sub">主文（无记忆未知 &Phi; 边界）：二聚体洗脱二分法、非平衡开关衰减界与解聚阈值</div>
           <ul>
             <li>Independent dimers preserve the binomial manifold with universal upper bound <code>Y(t) &le; &Phi;(1/2)</code> (<code>K1a–K1c</code>).</li>
-            <li>Cooperative drug washout exceeds the static peak iff <code>&alpha; &lt; 1</code> under any strictly increasing observation map <code>&Phi;</code> (<code>K2a–K2c</code>).</li>
-            <li>Primed two-state nonequilibrium switch (kinetic latch): rebinding upper bound, peak-time bracket, and slow-clearance attenuation <code>&nu;/(1+&nu;/max(1,r))</code> (<code>K3a–K3e</code>); dimer-disruption threshold <code>f &ge; (1+K_A)/2</code> (<code>K4a–K4c</code>).</li>
-            <li><strong>Empirical status (boundary-by-boundary):</strong> Four public datasets are scored per bound; the quantitative PLX8394 threshold (<code>f &ge; (1+K_A)/2</code>, unmeasured <code>K_A</code>) and slow-clearance attenuation remain marked <em>undecided</em>.</li>
+            <li>Cooperative drug washout exceeds the static peak iff <code>&alpha; &lt; 1</code> under any strictly increasing observation map <code>&Phi;</code> (<code>K2a–K2c</code>); hence washout excess alone cannot separate negative-cooperativity dimers from nonequilibrium switches.</li>
+            <li>Primed two-state nonequilibrium switch (kinetic latch): rebinding upper bound, peak-time bracket, and finite-<code>r</code> slow-clearance attenuation <code>&nu;/(1+&nu;/max(1,r))</code> (<code>K3a–K3e</code>); dimer-disruption threshold <code>f &ge; (1+K_A)/2</code> and &Phi;-invariant crossover doses (<code>K4a–K4c</code>).</li>
+            <li><strong>Empirical status (boundary-by-boundary):</strong> Four public datasets (SK-MEL-2 9-RAFi, PLX8394, ELV-3111 vs. Naporafenib, JAK2 ruxolitinib vs. CHZ868) are scored per bound; the quantitative PLX8394 threshold (<code>f &ge; (1+K_A)/2</code>, unmeasured <code>K_A</code>) and slow-clearance attenuation remain marked <em>undecided</em>.</li>
           </ul>
         </div>
         <div class="cta-row">
@@ -141,16 +157,16 @@
         </div>
       </div>
 
-      <!-- Note III -->
+      <!-- Companion Cascade Extension: Note III -->
       <div class="card">
         <div class="card-body">
-          <span class="badge indigo">Note III · 16 Lean Decls (10 Thms + 6 Lemmas)</span>
+          <span class="badge indigo">Cascade Extension · 16 Lean Decls (10 Thms + 6 Lemmas)</span>
           <h2>Slow-Clearance Mechanism Separation Across Arbitrary Linear Cascades</h2>
-          <div class="zh-sub">短文三（有限带宽级联滤波）：任意 N 级低通级联、有序 k<sub>el</sub> &rarr; 0<sup>+</sup> 双边收敛与极限反序坍塌</div>
+          <div class="zh-sub">续篇（有限带宽级联推广）：任意 N 级低通级联下的有序夹逼、极限反序坍塌与卷积纤维</div>
           <ul>
-            <li>Inductive <code>L&infin;</code>-contraction forwards upstream upper bounds uniformly in <code>(N, k_j, &Phi;)</code> (<code>C1a–C2</code>).</li>
-            <li>Ordered limit (fix <code>(N, k_j)</code> first, then <code>k_el &rarr; 0+</code>): cooperative dimers are bracketed two-sidedly in <code>P_ss(&alpha;)&plusmn;&epsilon;</code> while latches attenuate below <code>&gamma;</code> (<code>C4e</code>).</li>
-            <li>Reversed limit order <code>k_z/k_el &rarr; 0</code> suppresses dimers beneath <code>(4/&radic;&alpha;)(k_z/k_el) &rarr; 0</code> (<code>C4d</code>); 3-pole <code>k_off &harr; k_z</code> symmetry in the convolution fiber (<code>C3</code>).</li>
+            <li>Directly addresses the multi-step cascade objection raised by JAK2 withdrawal: inductive <code>L&infin;</code>-contraction forwards upstream upper bounds uniformly in <code>(N, k_j, &Phi;)</code> (<code>C1a–C2</code>).</li>
+            <li>Ordered limit (fix <code>(N, k_j)</code> first, then <code>k_el &rarr; 0+</code>): cooperative dimers are bracketed two-sidedly in <code>P_ss(&alpha;)&plusmn;&epsilon;</code> while every finite-<code>r</code> latch attenuates below <code>&gamma;</code> (<code>C4e</code>).</li>
+            <li>Reversed limit order <code>k_z/k_el &rarr; 0</code> suppresses dimers beneath <code>(4/&radic;&alpha;)(k_z/k_el) &rarr; 0</code> (<code>C4d</code>, explaining low-bandwidth false negatives); 3-pole <code>k_off &harr; k_z</code> symmetry prevents washout timing inversion of residence time (<code>C3</code>).</li>
             <li><strong>Empirical status (convolution fiber):</strong> Monotone <code>pJAK2</code> vs. delayed ~60 min <code>pSTAT</code> peak rules out memoryless <code>Y = &Phi;(A)</code>; same-compound, free-exposure-matched fast-vs-slow withdrawal tests remain <em>open</em>.</li>
           </ul>
         </div>
@@ -161,6 +177,27 @@
         </div>
       </div>
     </div>
+
+    <!-- Quiet Collapsible Fold for Separate Steady-State Network Topology Note -->
+    <details class="appendix">
+      <summary>
+        <span>&#9656; Related Mathematical Note (Steady-State Network Topology): Directed Vertex Cuts &amp; Two-Sink Linear Subadditivity (4p Draft · 10 Lean Theorems)</span>
+        <span class="hint">附录工作稿（偏矩阵与图论，点击展开）</span>
+      </summary>
+      <div class="appendix-body">
+        <span class="badge blue">Appendix Note · 10 Lean 4 Theorems (Steady-State Linear Networks)</span>
+        <ul>
+          <li>M-matrix resolvent asymptotic lower bound <code>H&infin;(S) = 0</code> iff <code>S</code> forms a directed vertex cut separating all birth-to-output walks; rank-1 Schur-complement reduction implies clearance-gain submodularity and linear subadditivity (<code>&Sigma;_S(v1, v2) &le; 0</code>).</li>
+          <li>Finite-rate two-sink survival phase band <code>max(0, u1+u2-1) &le; u12 &le; min(u1, u2)</code> and extension to the open chemical master equation.</li>
+          <li><strong>Empirical status (caveat B1):</strong> State-dependent clearance cut (movable cut) causal audit on KRAS, explicitly flagging that effective cellular inactivation rates can differ from purified hydrolysis constants by 1–2 orders of magnitude.</li>
+        </ul>
+        <div class="cta-row" style="margin-top: 4px;">
+          <a class="btn" href="prl1_vertex_cuts/manuscript/main.pdf">Draft (4p)</a>
+          <a class="btn" href="prl1_vertex_cuts/manuscript/supplemental.pdf">SM (16p)</a>
+          <a class="btn" href="interactive/prl_trilogy_parameter_explorer.html#note1">Simulate &rarr;</a>
+        </div>
+      </div>
+    </details>
 
     <!-- Acknowledgments & AI Assistance Disclosure: Gemini & Grok -->
     <div class="ack-card">
@@ -179,7 +216,7 @@
     </div>
 
     <div class="foot">
-      Reproduce Lean 4.16.0 type-checking (40 declarations, 0 <code>sorry</code>, 0 Lean compiler warnings), 17 Python unit tests, and Node.js JS checks locally with <code>make verify</code>.
+      Reproduce Lean 4.16.0 type-checking (30 core + 10 appendix = 40 declarations, 0 <code>sorry</code>, 0 Lean compiler warnings), 17 Python unit tests, and Node.js JS checks locally with <code>make verify</code>.
     </div>
   </div>
 </body>
