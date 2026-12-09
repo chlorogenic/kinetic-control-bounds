@@ -92,6 +92,51 @@
       font-size: 14.5px;
     }
 
+    /* Minimal editorial regime table */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table.regime-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.62;
+    }
+    table.regime-table th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 8px 12px 8px 8px;
+      border-bottom: 1.5px solid var(--ink);
+      white-space: nowrap;
+    }
+    table.regime-table td {
+      vertical-align: top;
+      padding: 11px 12px 11px 8px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--body);
+    }
+    table.regime-table tr.regime-focus td {
+      background: var(--surface);
+    }
+    table.regime-table tr.regime-focus td:first-child {
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+    .regime-stage {
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .regime-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: block;
+    }
+    .regime-note {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
     /* Stacked manuscript entries */
     .paper { padding: 18px 0; border-top: 1px solid var(--rule); }
     .paper:first-of-type { border-top: none; padding-top: 4px; }
@@ -238,6 +283,53 @@
       </p>
       <p class="zh-lead">
         <strong>简明说明：</strong>在体靶点处的游离药物浓度 <code>c(t)</code> 并非恒定稳态，而是随给药与药代清除快速起伏；与此同时，细胞实验往往只能通过未知的单调非线性读出 <code>&Phi;</code> 和多级信号级联间接观测上游靶点。以下两篇配套 4 页工作稿（未投稿、未同行评审）探讨：在不拟合 <code>&Phi;</code> 与下游级联速率的前提下，哪些动力学判据仍然严格成立（用以区分协同二聚体、界面破坏剂与非平衡预激活开关），哪些速率信息会被级联滤波抹平，以及如何据此指导早期筛选与机器学习训练数据的分层标注。
+      </p>
+    </section>
+
+    <section id="boundary">
+      <h2>When Static Assay Bounds End and Kinetic ODEs Begin</h2>
+      <p>
+        The same unknown-readout quotient (<code>Y = &Phi;(&middot;)</code>) applies upstream in early screening where quasi-equilibrium still holds. The two working manuscripts below take over only once target depletion, slow dissociation, or time-varying exposure breaks static potency rules.
+      </p>
+      <div class="table-wrap">
+        <table class="regime-table">
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Physical Regime</th>
+              <th>Calibration-Free Diagnostic &amp; Decision Rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="regime-stage">1. Static fast-off</span>
+                <span class="regime-sub">Hit &rarr; Hit-to-Lead</span>
+              </td>
+              <td>Fast dissociation (seconds) and <code>[R]<sub>tot</sub> &ll; K<sub>d</sub></code>; quasi-equilibrium holds.</td>
+              <td>No ODE needed. A <code>3&times;3</code> co-titration with a same-site anchor yields straight isoboles with <code>&Phi;</code>-free slope <code>MRS = K<sub>2</sub>/K<sub>1</sub></code> (curved for a distinct node); pairing proximal and distal readouts separates <code>10 &mu;M</code> off-target toxicity off the anchor orbit; at low drive (<code>u = c/K<sub>d</sub> &le; 0.5</code>), bounded-floor and full-depth curves stay within <code>u<sup>2</sup>/4</code>, leaving efficacy ceilings unidentifiable until higher drive.</td>
+            </tr>
+            <tr>
+              <td>
+                <span class="regime-stage">2. Saturation wall</span>
+                <span class="regime-sub">Lead optimization</span>
+              </td>
+              <td>Target level approaches <code>K<sub>d</sub></code> (<code>&rho; = [R]<sub>tot</sub>/K<sub>d</sub> &ge; 1</code>), or dissociation slows toward turnover (<code>k<sub>off</sub> &sim; k<sub>turn</sub></code>) and clearance <code>k<sub>el</sub></code>.</td>
+              <td>Stoichiometric elasticity <code>&eta;<sub>stoich</sub> = 1/(1 + &rho;/2)</code> and turnover elasticity <code>&eta;<sub>turn</sub> = k<sub>off</sub>/(k<sub>turn</sub> + k<sub>off</sub>)</code> collapse while the high-dose residual floor <code>&Phi;(a)</code> stays invariant to <code>K<sub>d</sub></code>. Further static affinity gains stall, and washout tails, rebound, and feedback begin to entangle.</td>
+            </tr>
+            <tr class="regime-focus">
+              <td>
+                <span class="regime-stage">3. Driven kinetics</span>
+                <span class="regime-sub">Manuscripts 1 &amp; 2 below</span>
+              </td>
+              <td>Unbound exposure <code>c(t)</code> varies on target-dissociation, switch-relaxation, and signaling-cascade timescales.</td>
+              <td>Static <code>IC<sub>50</sub></code> and single washout endpoints lose identifiability; use the <code>&Phi;</code>-invariant dimer washout dichotomy, slow-clearance latch ceiling, disruptor threshold, and <code>N</code>-stage cascade bounds formalized below.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="regime-note">
+        <strong>与筛查实操的衔接：</strong>解离快（秒级）且靶标未耗药时，静态 <code>&Phi;</code>-商（<code>3&times;3</code> 锚点共滴定、双读出剔脱靶与低驱动 <code>u<sup>2</sup>/4</code> 混叠界）已足够做苗头判定，不必强上方程；一旦触及靶标计量墙或小时级慢解离，静态 <code>K<sub>d</sub></code> 收益衰减，即切入下方两篇工作稿的时变暴露与级联界分析。<em>Scope note:</em> rows 1–2 summarize the upstream static entry boundary motivating when kinetic ODEs are needed; they serve as background context and are not counted among the 40 Lean 4.16.0 declarations verified in this repository.
       </p>
     </section>
 
