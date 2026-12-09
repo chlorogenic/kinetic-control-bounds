@@ -49,3 +49,8 @@ jobs:
 
       - name: "Run Note II (8) + Note III (9) unit tests & HTML JS audit"
         run: make test-python test-explorer
+
+      - name: "Verify pip install & kinetic_bounds public Python facade"
+        run: |
+          pip install --no-deps .
+          python3 -c "import numpy as np, kinetic_bounds as kb; assert abs(kb.static_dimer_peak(0.25) - 2/3) < 1e-12; d = kb.solve_filtered_dimer_ode(2.0, 1.0, 4.0, 0.02, [0.4, 0.4]); l = kb.solve_filtered_latch_ode(2.0, 1.0, 0.02, [0.4, 0.4]); assert np.max(d['z'][-1]) > 10 * np.max(l['z'][-1]); print('[PASS] kinetic_bounds package smoke test passed.')"

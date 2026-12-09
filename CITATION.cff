@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use the analytical bounds, ODE solvers, or Lean 4 formalizations from this repository, please cite it as a working manuscript and software repository."
+title: "Kinetic Control Bounds: Nonautonomous Switch Identifiability Under Unknown Monotone Readouts and Linear Signaling Cascades"
+type: software
+authors:
+  - alias: "chlorogenic"
+repository-code: "https://github.com/chlorogenic/kinetic-control-bounds"
+url: "https://chlorogenic.github.io/kinetic-control-bounds/"
+version: "0.1.0"
+date-released: "2026-12-08"
+abstract: >-
+  Two coupled 4-page unpublished working manuscripts (plus a steady-state network-topology
+  appendix note), 40 Lean 4.16.0 formalized declarations (0 sorry, standard axioms only),
+  reproducible Python stiff ODE solvers and audit suites, and interactive parameter explorers
+  for nonautonomous biochemical switches observed through unknown strictly increasing readouts
+  and arbitrary N-stage linear low-pass signaling cascades.
+keywords:
+  - nonautonomous kinetics
+  - monotone-invariant identifiability
+  - biochemical switches
+  - linear signaling cascades
+  - pharmacokinetics
+  - Lean 4 formalization

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kinetic-control-bounds"
+version = "0.1.0"
+description = "Analytical bounds and stiff ODE solvers for nonautonomous biochemical switches under unknown monotone readouts and linear signaling cascades."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+]
+
+[project.urls]
+Homepage = "https://chlorogenic.github.io/kinetic-control-bounds/"
+Repository = "https://github.com/chlorogenic/kinetic-control-bounds"
+
+[tool.setuptools]
+py-modules = ["kinetic_bounds"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["prl2_kinetic_bridge", "prl2_kinetic_bridge.src", "prl3_cascade_bounds", "prl3_cascade_bounds.src"]
+namespaces = true

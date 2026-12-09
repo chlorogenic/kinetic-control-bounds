@@ -72,6 +72,49 @@ Self-contained companion repository bundling **three unpublished 4-page working 
 
 ---
 
+## Model Invocation & Citation
+
+Install the lightweight Python facade (`kinetic_bounds.py`, ~48 KB wheel, depends only on `numpy` and `scipy`) directly from GitHub:
+
+```bash
+pip install "git+https://github.com/chlorogenic/kinetic-control-bounds.git"
+```
+
+Minimal example evaluating exact analytical bounds and $N$-stage filtered ODE trajectories under decaying pharmacokinetic exposure $c(t) = c_0 e^{-k_{\mathrm{el}} t}$:
+
+```python
+import numpy as np
+import kinetic_bounds as kb
+
+p_ss   = kb.static_dimer_peak(alpha=0.25)
+cap    = kb.latch_triple_ceiling(k_off=2.0, k_deact=1.0, k_el=0.03, k_rates=[0.4, 0.4])
+k_star = kb.explicit_slow_taper_threshold(
+    k_off1=2.0, rho_on=1.0, rho_off=4.0, k_deact=1.0, k_rates=[0.4, 0.4]
+)
+dimer = kb.solve_filtered_dimer_ode(
+    k_off1=2.0, rho_on=1.0, rho_off=4.0, k_el=0.02, k_rates=[0.4, 0.4]
+)
+latch = kb.solve_filtered_latch_ode(
+    k_off=2.0, k_deact=1.0, k_el=0.02, k_rates=[0.4, 0.4]
+)
+print(f"P_ss={p_ss:.3f}, dimer_peak={np.max(dimer['z'][-1]):.3f}, "
+      f"latch_peak={np.max(latch['z'][-1]):.3f} <= cap={cap:.3f}, k_el*={k_star:.4f}")
+```
+
+**Citation** (see also [`CITATION.cff`](CITATION.cff)):
+
+```bibtex
+@misc{kinetic_control_bounds_2026,
+  author       = {chlorogenic},
+  title        = {Kinetic Control Bounds: Nonautonomous Switch Identifiability Under Unknown Monotone Readouts and Linear Signaling Cascades},
+  year         = {2026},
+  howpublished = {Working manuscripts, Lean 4.16.0 formalization, and Python code repository},
+  url          = {https://github.com/chlorogenic/kinetic-control-bounds}
+}
+```
+
+---
+
 ## Reproducible Local & CI Checks
 
 Run Lean 4.16.0 type-checking and standard-axiom whitelist auditing (0 `sorry`, 0 Lean compiler warnings), all 17 Python unit tests (8 for Note II + 9 for Note III), and the Node.js JS-vs-Python numerical audit:
@@ -95,18 +138,20 @@ make verify
 
 ```text
 kinetic-control-bounds/
-├── index.html                                     # Bilingual EN/中文 GitHub Pages landing page
+├── index.html                                     # Academic GitHub Pages companion page
+├── kinetic_bounds.py & pyproject.toml             # Installable Python API facade (numpy + scipy)
+├── CITATION.cff                                   # Machine-readable citation metadata
 ├── Makefile                                       # One-command Lean + 17 Python + JS audit
 ├── .github/workflows/verify_prl_trilogy.yml       # CI workflow (Lean 4.16.0 + Python + Node)
 ├── lean/
 │   ├── lean-toolchain                             # leanprover/lean4:v4.16.0
 │   ├── lakefile.lean & lake-manifest.json         # Pinned Mathlib v4.16.0
-│   ├── OpenSystemKineticHorizon.lean              # Note I (10 theorems)
-│   ├── KineticMonotoneBridge.lean                 # Note II (14 theorems)
-│   └── CascadeFilteredBounds.lean                 # Note III (16 decls: 6 lemmas + 10 theorems)
-├── prl1_vertex_cuts/                              # Note I 4p draft + 16p SM + figures + audits
-├── prl2_kinetic_bridge/                           # Note II 4p draft + 6p SM + data + 8 tests
-├── prl3_cascade_bounds/                           # Note III 4p draft + 7p SM + figures + 9 tests
+│   ├── OpenSystemKineticHorizon.lean              # Steady-state appendix note (10 theorems)
+│   ├── KineticMonotoneBridge.lean                 # Primary draft (14 theorems)
+│   └── CascadeFilteredBounds.lean                 # Cascade extension (16 decls: 6 lemmas + 10 theorems)
+├── prl1_vertex_cuts/                              # Steady-state 4p draft + 16p SM + figures + audits
+├── prl2_kinetic_bridge/                           # Primary 4p draft + 6p SM + data + 8 tests
+├── prl3_cascade_bounds/                           # Cascade 4p draft + 7p SM + figures + 9 tests
 └── interactive/
     ├── prl_trilogy_parameter_explorer.html        # Unified 3-tab parameter simulator
     ├── trilogy_theorem_map.html                   # Interactive 40-declaration dependency map
