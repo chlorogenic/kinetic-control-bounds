@@ -6,7 +6,7 @@
 
 Self-contained companion repository bundling **three unpublished 4-page working manuscripts** (formatted in two-column 4-page letter layout; not submitted or peer-reviewed), **40 Lean 4.16.0 formalized declarations** (34 named `theorem`s + 6 helper `lemma`s, no `sorryAx`, Lean's standard axioms `[propext, Classical.choice, Quot.sound]` only, zero Lean compiler warnings), **17 Python unit tests**, an interactive **3-tab parameter explorer**, and a **theorem dependency map**.
 
-> **中文简介**：本仓库整理了三篇按 4 页双栏短文篇幅撰写的工作稿（未投稿、未同行评审）与配套的 Lean 4.16.0 形式化代码（40 条声明，无 `sorry`，仅用标准公理）。三篇短文分别讨论静态有向顶点割与双汇相带（Note I）、非自治开关的 $\Phi$-不变二分法与有限 $r$ 慢撤药淬灭界 `K3e`（Note II），以及任意 $N$ 级线性低通级联下的有序 $k_{\mathrm{el}}\to 0^+$ 双边夹逼 `C4e` 与量词反序坍塌 `C4d`（Note III）。在线交互图与 PDF 入口见 https://chlorogenic.github.io/kinetic-control-bounds/ 。
+> **中文简介**：本仓库包含两篇配套的 4 页未投稿工作稿（及一篇稳态网络拓扑附录工作稿）与 40 条 Lean 4.16.0 形式化声明（无 `sorry`，仅用标准公理）。核心工作聚焦于时变药代浓度 $c(t)$ 下的细胞读出问题：在不拟合未知单调非线性读出 $\Phi$ 与下游多级级联速率的前提下，刻画协同二聚体洗脱反超的精确分界（$\alpha<1$）、非平衡开关在缓慢清除下的衰减上界（`K3e`），以及经过任意 $N$ 级低通级联后的有序慢撤药分离（`C4e`）与低带宽假阴性坍塌（`C4d`）；另附开放网络稳态有向顶点割与双汇相带（Note I）。在线主页、交互图与 PDF 入口见 https://chlorogenic.github.io/kinetic-control-bounds/ 。
 
 > **Verification scope**: Lean 4.16.0 checks that the formalized matrix/ODE propositions follow deductively from their stated hypotheses; it does not validate biological truth or automatically certify prose-to-formal equivalence in the manuscripts. Numerical consistency and literature-table invariants are tested separately by the 17 Python unit tests and Node.js JS-vs-Python audit (not counted among the 40 Lean declarations).
 >

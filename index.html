@@ -237,7 +237,7 @@
         The two coupled 4-page working manuscripts below characterize what remains invariant without fitting <code>&Phi;</code> or downstream cascade rates, and where identifiability breaks inside the convolution fiber. In practical screening and machine-learning pipelines, these bounds separate assay-invariant dose coordinates and pairwise rankings from ambiguous single-washout mixtures and low-bandwidth censored negatives.
       </p>
       <p class="zh-lead">
-        <strong>简明说明：</strong>在体游离药物浓度 <code>c(t)</code> 并非恒定稳态，而是随给药与药代清除快速变化的非自治驱动过程；而细胞实验通常只能通过未知严格递增读出 <code>&Phi;</code> 与多级信号级联间接观测上游靶点。以下两篇配套 4 页工作稿（未投稿、未同行评审）讨论：在不拟合未知 <code>&Phi;</code> 与下游滤波速率的前提下，哪些动力学判据仍保持精确成立（用于区分可逆协同二聚体、解聚剂与非平衡预激活开关），哪些信息会在卷积中丢失，以及如何据此为早期筛选与训练数据分桶。
+        <strong>简明说明：</strong>在体靶点处的游离药物浓度 <code>c(t)</code> 并非恒定稳态，而是随给药与药代清除快速起伏；与此同时，细胞实验往往只能通过未知的单调非线性读出 <code>&Phi;</code> 和多级信号级联间接观测上游靶点。以下两篇配套 4 页工作稿（未投稿、未同行评审）探讨：在不拟合 <code>&Phi;</code> 与下游级联速率的前提下，哪些动力学判据仍然严格成立（用以区分协同二聚体、界面破坏剂与非平衡预激活开关），哪些速率信息会被级联滤波抹平，以及如何据此指导早期筛选与机器学习训练数据的分层标注。
       </p>
     </section>
 
@@ -247,7 +247,7 @@
       <article class="paper">
         <h3>1. Nonautonomous Kinetic Bounds and Monotone-Invariant Switch Identifiability</h3>
         <div class="paper-meta">Primary working draft (4 pp. + 6 pp. supplemental) &middot; 14 Lean 4.16.0 theorems (<code>K1a–K4c</code>) &middot; 8 Python unit tests</div>
-        <div class="paper-zh">主文（瞬时未知读出 &Phi; 边界）：非自治驱动下的二聚体洗脱二分法、有限 r 慢清除衰减界与解聚阈值</div>
+        <div class="paper-zh">主文（瞬时非线性读出 &Phi;）：时变药代浓度下，协同二聚体洗脱反超的精确分界（&alpha; &lt; 1）、非平衡开关在缓慢清除下的衰减上界，以及二聚体破坏剂的临界解聚条件。</div>
         <ul>
           <li>Independent two-site dimers preserve the binomial manifold for arbitrary <code>c(t) &ge; 0</code> with universal upper bound <code>Y(t) &le; &Phi;(1/2)</code> (<code>K1a–K1c</code>); cooperative washout exceeds the static peak iff <code>&alpha; &lt; 1</code> for every strictly increasing <code>&Phi;</code> (<code>K2a–K2c</code>).</li>
           <li>Primed two-state nonequilibrium switches (monomeric kinetic latches) obey a Lyapunov rebinding upper bound, a logarithmic-mean peak-time bracket, and finite-<code>r</code> slow-clearance attenuation <code>L<sub>A</sub>(t) &le; &nu;/(1 + &nu;/max(1, r)) &lt; &nu;</code> (<code>K3a–K3e</code>); dimer disruptors abolish paradoxical activation for <code>f &ge; (1 + K<sub>A</sub>)/2</code> while preserving &Phi;-invariant crossover doses <code>c<sub>cross</sub></code> (<code>K4a–K4c</code>).</li>
@@ -266,7 +266,7 @@
       <article class="paper">
         <h3>2. Slow-Clearance Mechanism Separation Across Arbitrary Linear Signaling Cascades</h3>
         <div class="paper-meta">Cascade extension (4 pp. + 7 pp. supplemental) &middot; 16 Lean 4.16.0 declarations (10 theorems <code>C1a–C4e</code> + 6 helper lemmas) &middot; 9 Python unit tests</div>
-        <div class="paper-zh">续篇（有限带宽级联推广）：任意 N 级低通级联下的有序夹逼、极限反序坍塌与卷积纤维</div>
+        <div class="paper-zh">续篇（多级信号级联滤波）：经过任意 N 级线性低通级联后，先固定级联再缓慢撤药（k<sub>el</sub> &rarr; 0<sup>+</sup>）仍可分离二聚体与非平衡开关；但若读出过慢（k<sub>z</sub>/k<sub>el</sub> &rarr; 0），二聚体信号亦被滤平，且下游达峰时间无法反推解离速率 k<sub>off</sub>。</div>
         <ul>
           <li>Replaces instantaneous readout <code>Y(t) = &Phi;(A(t))</code> by a fixed <code>N</code>-stage linear low-pass cascade <code>&zdot;<sub>j</sub> = k<sub>j</sub>(z<sub>j-1</sub> &minus; z<sub>j</sub>)</code>: inductive <code>L<sup>&infin;</sup></code>-contraction forwards upstream upper bounds uniformly in <code>(N, k<sub>j</sub>, &Phi;)</code> (<code>C1a–C2</code>).</li>
           <li>Under the ordered limit (fix <code>(N, k<sub>j</sub>)</code> first, then <code>k<sub>el</sub> &rarr; 0<sup>+</sup></code>), cooperative dimers are bracketed two-sidedly in <code>P<sub>ss</sub>(&alpha;) &plusmn; &epsilon;</code> while finite-<code>r</code> latches attenuate below <code>&gamma;</code> (<code>C4e</code>). Reversing the limit order (<code>k<sub>z</sub>/k<sub>el</sub> &rarr; 0</code>) suppresses dimers beneath <code>(4/&radic;&alpha;)(k<sub>z</sub>/k<sub>el</sub>) &rarr; 0</code> (<code>C4d</code>), and 3-pole <code>k<sub>off</sub> &harr; k<sub>z</sub></code> symmetry prevents residence-time inversion from washout timing (<code>C3</code>).</li>
