@@ -199,7 +199,16 @@
     details.appendix summary::-webkit-details-marker { display: none; }
     details.appendix summary:hover { color: var(--ink); }
     .appendix-body { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--rule); }
-    .appendix-body ul { margin: 6px 0 10px; padding-left: 18px; font-size: 13.5px; }
+    .appendix-body ul { margin: 6px 0 12px; padding-left: 18px; font-size: 13.5px; }
+    .appendix-body li { margin-bottom: 6px; }
+    .appendix-subhead {
+      font-weight: 600;
+      color: var(--ink);
+      margin: 12px 0 6px;
+      font-size: 13.5px;
+    }
+    .appendix-subhead:first-child { margin-top: 0; }
+    details.aidd-fold summary { color: var(--accent); }
 
     /* Code & BibTeX blocks */
     .code-head {
@@ -331,6 +340,27 @@
       <p class="regime-note">
         <strong>与筛查实操的衔接：</strong>解离快（秒级）且靶标未耗药时，静态 <code>&Phi;</code>-商（<code>3&times;3</code> 锚点共滴定、双读出剔脱靶与低驱动 <code>u<sup>2</sup>/4</code> 混叠界）已足够做苗头判定，不必强上方程；一旦触及靶标计量墙或小时级慢解离，静态 <code>K<sub>d</sub></code> 收益衰减，即切入下方两篇工作稿的时变暴露与级联界分析。<em>Scope note:</em> rows 1–2 summarize the upstream static entry boundary motivating when kinetic ODEs are needed; they serve as background context and are not counted among the 40 Lean 4.16.0 declarations verified in this repository.
       </p>
+
+      <details class="appendix aidd-fold">
+        <summary>&#9656; Elementary derivations (rows 1–2) &amp; AIDD / ML modeling actions（初等推导与 AIDD 训练落地）</summary>
+        <div class="appendix-body">
+          <div class="appendix-subhead">1. Elementary algebraic &amp; calculus derivations (rows 1–2; verifiable by inspection)</div>
+          <ul>
+            <li><strong>Anchor MRS vs. distinct-node curvature &amp; dual-readout orbit:</strong> Under same-site competitive drive <code>s = c<sub>1</sub>/K<sub>1</sub> + c<sub>2</sub>/K<sub>2</sub></code> with strictly monotone <code>&Phi;, f</code>, level sets of <code>Y = &Phi;(f(s))</code> are exact straight lines <code>s = const</code>, and the chain rule cancels <code>&Phi;'f'</code> to leave <code>(&part;Y/&part;c<sub>1</sub>)/(&part;Y/&part;c<sub>2</sub>) = K<sub>2</sub>/K<sub>1</sub></code>. For independent two-node inhibition <code>A = [(1 + c<sub>1</sub>/K<sub>1</sub>)(1 + c<sub>2</sub>/K<sub>2</sub>)]<sup>&minus;1</sup></code>, the same ratio equals <code>(K<sub>2</sub> + c<sub>2</sub>)/(K<sub>1</sub> + c<sub>1</sub>)</code> and bends with dose. Pairing proximal <code>Y<sub>1</sub> = &Phi;<sub>1</sub>(A<sub>1</sub>(s))</code> and distal <code>Y<sub>2</sub> = &Phi;<sub>2</sub>(A<sub>2</sub>(s))</code> keeps on-target hits on a single 1D curve <code>Y<sub>2</sub> = &Psi;(Y<sub>1</sub>)</code>, while an off-target shift <code>&delta; &gt; 0</code> solely on <code>Y<sub>2</sub></code> drops strictly below it (<code>&Phi;<sub>2</sub>(A<sub>2</sub> &minus; &delta;) &lt; &Phi;<sub>2</sub>(A<sub>2</sub>)</code>). <em>Caveat:</em> non-monotone free concentration from colloidal aggregation/precipitation also breaks linearity and requires orthogonal detergent/DLS checks.</li>
+            <li><strong>Low-drive <code>O(u<sup>2</sup>)</code> floor confounding (<code>u = c/K<sub>d</sub></code>):</strong> Comparing a bounded-floor curve <code>A<sub>floor</sub>(u) = a + (1 &minus; a)/(1 + u)</code> (<code>a &isin; (0,1)</code>) against the initial-slope-matched unbounded curve <code>A<sub>full</sub>(u) = 1/(1 + (1 &minus; a)u)</code> gives the exact difference <code>A<sub>floor</sub> &minus; A<sub>full</sub> = a(1 &minus; a)u<sup>2</sup> / [(1 + u)(1 + (1 &minus; a)u)] &le; u<sup>2</sup>/4</code>. At <code>u &le; 0.5</code>, the exact maximum gap across all <code>a &isin; (0,1)</code> is <code>&lt; 3.4%</code> (inside routine assay noise); only at higher drive (<code>u &ge; 1</code>) does <code>&Phi;(A<sub>full</sub>) &lt; &Phi;(A<sub>floor</sub>)</code> unmask the floor <code>a</code>.</li>
+            <li><strong>Stoichiometric &amp; turnover saturation walls:</strong> From Morrison mass balance <code>C<sub>tot,50</sub> = K<sub>d</sub> + [R]<sub>tot</sub>/2</code>, log-sensitivity is <code>&eta;<sub>stoich</sub> = &part; ln C<sub>tot,50</sub> / &part; ln K<sub>d</sub> = 1/(1 + &rho;/2)</code> (with <code>&rho; = [R]<sub>tot</sub>/K<sub>d</sub></code>; drops below <code>&epsilon;</code> once <code>&rho; &gt; 2(1/&epsilon; &minus; 1)</code>, e.g., <code>&rho; &gt; 18</code> for <code>10%</code>). With target turnover <code>k<sub>turn</sub></code>, effective residence lifetime <code>&tau;<sub>eff</sub> = (k<sub>turn</sub> + k<sub>off</sub>)<sup>&minus;1</sup></code> gives <code>&eta;<sub>turn</sub> = &part; ln &tau;<sub>eff</sub> / &part; ln(1/k<sub>off</sub>) = k<sub>off</sub>/(k<sub>turn</sub> + k<sub>off</sub>)</code>, while the high-dose plateau <code>&Phi;(a)</code> is invariant to <code>K<sub>d</sub> &gt; 0</code>.</li>
+          </ul>
+
+          <div class="appendix-subhead">2. Direct actions for AIDD / QSAR / generative pipelines（对建模与分子生成的直接落地）</div>
+          <ul>
+            <li><strong>Loss &amp; readout head（跨细胞系/assay 去校准）：</strong>避免直接用 MSE 混拼不同细胞系的 <code>pIC<sub>50</sub></code>（实质是在硬拟合不同的未知 <code>&Phi;</code>）；改由分子编码器输出共享潜变量 <code>(log K<sub>d</sub>, a)</code>，为每个 assay 配轻量严格单调读出头 <code>&Phi;<sub>assay</sub></code>，并以<strong>同 assay 成对排序损失</strong>为主监督。</li>
+            <li><strong>Label decontamination（剔除 10 &mu;M 脏毒性标签）：</strong>在双读出表型数据集中，按待测分子偏离锚点探针 <code>(近端磷酸化, 活率)</code> 1D 轨道的残差自动降权，避免把高浓度非特异细胞毒当作真靶向活性喂进训练集。</li>
+            <li><strong>Low-drive multi-task masking（弱苗头阶段冻结天花板外推）：</strong>对仅在低驱动区（<code>u &le; 0.5–1</code>）有数据的初筛骨架，仅监督可辨识的初段斜率 <code>(1 &minus; a)/K<sub>d</sub></code>，掩蔽独立的 <code>E<sub>max</sub></code>/残余底预测头，待系列进入高驱动 H2L 区再解耦。</li>
+            <li><strong>Reward ceiling in BO &amp; molecular generation（生成/主动学习止损）：</strong>当预测 <code>K<sub>d</sub></code> 跨过 <code>[R]<sub>tot</sub>/2</code> 或 <code>k<sub>turn</sub>/k<sub>on</sub></code> 拐点（<code>&eta; &lt; 0.1–0.2</code>）时对亲和力奖励封顶，将多目标优化预算转向透膜性、游离分数 <code>f<sub>u</sub></code> 与代谢清除，或切换降解/共价模式以压低残余底 <code>a</code>。</li>
+            <li><strong>Negative guardrails from Manuscripts 1 &amp; 2（下方两篇动力学稿对 AIDD 的防踩坑约束）：</strong>勿用下游级联达峰时间（如 <code>pERK/pSTAT</code>）训练解离速率 <code>k<sub>off</sub></code> 反演模型（<code>C3</code> 证明 <code>k<sub>off</sub> &harr; k<sub>z</sub></code> 对称不可辨识）；亦勿在未核对 <code>k<sub>z</sub>/k<sub>el</sub></code> 时，把慢读出下的平坦洗脱曲线直接标成“无反弹”真阴性样本（<code>C4d</code> 带宽截断）。</li>
+          </ul>
+        </div>
+      </details>
     </section>
 
     <section id="manuscripts">
