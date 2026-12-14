@@ -1,12 +1,25 @@
-# Kinetic Control Bounds — Three 4-Page Working Notes & Lean 4.16.0 Formalizations
+# Kinetic Control Bounds
+
+[中文网页](https://chlorogenic.github.io/kinetic-control-bounds/) · [English site](https://chlorogenic.github.io/kinetic-control-bounds/?lang=en) · [Website checks](interactive/site-checks/) · [Previous edition](https://github.com/chlorogenic/kinetic-control-bounds/tree/web-v1)
+
+**分子设计越来越快，什么还在限速？** 当候选分子的实验达标率也在提高，一轮能找到多少个好分子，和多久能知道下一步该改哪里，可能有不同的答案。新版交互图用假设数据比较这两个问题。
+
+**What limits discovery as molecular design improves?** The bilingual site separates the number of compounds meeting a criterion each week from the time needed to learn what to change next. The examples on generation speed and experimental turnaround are thought experiments. The AIDD study is a proposal.
+
+## Working drafts · Web v2
+
+| Manuscript | Files | Review status |
+| --- | --- | --- |
+| Note I v5 · How Many Steady Measurements Reveal a Bypass in an Open Markov Network? | [Letter](prl1_vertex_cuts/letter-v5/main.pdf) · [Supplement](prl1_vertex_cuts/letter-v5/supplemental.pdf) | Independent author verification pending |
+| Notes II and III · Identifiability of Biochemical Switches under Time-Dependent Exposure and Unknown Monotone Readouts | [Combined draft](prl_kinetics_merged/main.pdf) · [Supplement](prl_kinetics_merged/supplemental.pdf) | Provisional byline |
+
+Neither draft has been peer reviewed. The website tags `web-v1` and `web-v2` identify editions of the research site. The Python package version is unchanged.
+
+## Earlier working notes and verification
 
 [![Verify Lean 4.16.0 Proofs & Numerical Audits](https://github.com/chlorogenic/kinetic-control-bounds/actions/workflows/verify_prl_trilogy.yml/badge.svg)](https://github.com/chlorogenic/kinetic-control-bounds/actions/workflows/verify_prl_trilogy.yml)
 
-**Live GitHub Pages Portal & Interactive Parameter Explorer**: https://chlorogenic.github.io/kinetic-control-bounds/
-
-Self-contained companion repository bundling **three unpublished 4-page working manuscripts** (formatted in two-column 4-page letter layout; not submitted or peer-reviewed), **40 Lean 4.16.0 formalized declarations** (34 named `theorem`s + 6 helper `lemma`s, no `sorryAx`, Lean's standard axioms `[propext, Classical.choice, Quot.sound]` only, zero Lean compiler warnings), **17 Python unit tests**, an interactive **3-tab parameter explorer**, and a **theorem dependency map**.
-
-> **中文简介**：本仓库包含两篇配套的 4 页未投稿工作稿（及一篇稳态网络拓扑附录工作稿）与 40 条 Lean 4.16.0 形式化声明（无 `sorry`，仅用标准公理）。核心工作聚焦于时变药代浓度 $c(t)$ 下的细胞读出问题：在不拟合未知单调非线性读出 $\Phi$ 与下游多级级联速率的前提下，刻画协同二聚体洗脱反超的精确分界（$\alpha<1$）、非平衡开关在缓慢清除下的衰减上界（`K3e`），以及经过任意 $N$ 级低通级联后的有序慢撤药分离（`C4e`）与低带宽假阴性坍塌（`C4d`）；另附开放网络稳态有向顶点割与双汇相带（Note I）。在线主页、交互图与 PDF 入口见 https://chlorogenic.github.io/kinetic-control-bounds/ 。
+The original three manuscripts, code, figures and interactive tools remain at their existing paths. The original 40 Lean declarations cover the propositions specified in those notes. They do not certify the full bypass construction or the optimal bounds in Note I v5. See the [website checks](interactive/site-checks/) for the separate interactive figure tests.
 
 > **Verification scope**: Lean 4.16.0 checks that the formalized matrix/ODE propositions follow deductively from their stated hypotheses; it does not validate biological truth or automatically certify prose-to-formal equivalence in the manuscripts. Numerical consistency and literature-table invariants are tested separately by the 17 Python unit tests and Node.js JS-vs-Python audit (not counted among the 40 Lean declarations).
 >
@@ -17,7 +30,7 @@ Self-contained companion repository bundling **three unpublished 4-page working 
 
 ---
 
-## Quick Links
+## Original drafts and interactive tools
 
 - **Live Portal (Bilingual EN / 中文)**: https://chlorogenic.github.io/kinetic-control-bounds/ ([`index.html`](index.html))
 - **Interactive 3-Tab Parameter Explorer**: [Launch Online](https://chlorogenic.github.io/kinetic-control-bounds/interactive/prl_trilogy_parameter_explorer.html) | [`interactive/prl_trilogy_parameter_explorer.html`](interactive/prl_trilogy_parameter_explorer.html)
@@ -129,8 +142,9 @@ make verify
 
 - **Gemini**: Assisted with theoretical structuring, Lean 4.16.0 formalization, automated numerical & CI checks, and interactive visualizations.
 - **Grok**: Assisted with adversarial stress-testing, counterexample construction (including limit-order sharpness `C4d` and convolution-fiber limits), and critique of theorem splits.
+- **ChatGPT and Codex** assisted with derivations, numerical checks, formalization, figures, writing and the bilingual website in the revised edition.
 - **Responsibility**: The author takes full responsibility for all mathematical statements, formalizations, and manuscript content.
-- **中文说明**：感谢 **Gemini** 协助理论结构梳理、Lean 4.16.0 形式化代码编写、数值与 CI 脚本测试及交互可视化实现，感谢 **Grok** 协助反例构造、极限次序尖锐性检验与命题拆解审视。所有数学命题、形式化表述与文稿内容均由作者最终核定并承担全部责任。
+- **中文说明**：感谢 **Gemini** 协助理论结构梳理、Lean 4.16.0 形式化代码编写、数值与 CI 脚本测试及交互可视化实现，感谢 **Grok** 协助反例构造、极限次序尖锐性检验与命题拆解审视。ChatGPT 和 Codex 协助新版推导、数值检查、形式化、图示、文稿与网页编写。作者对内容负责，Note I v5 仍待作者独立复核。
 
 ---
 
@@ -149,10 +163,12 @@ kinetic-control-bounds/
 │   ├── OpenSystemKineticHorizon.lean              # Steady-state appendix note (10 theorems)
 │   ├── KineticMonotoneBridge.lean                 # Primary draft (14 theorems)
 │   └── CascadeFilteredBounds.lean                 # Cascade extension (16 decls: 6 lemmas + 10 theorems)
-├── prl1_vertex_cuts/                              # Steady-state 4p draft + 16p SM + figures + audits
+├── prl1_vertex_cuts/                              # Original note and letter-v5 review PDFs
+├── prl_kinetics_merged/                           # Combined Notes II and III review PDFs
 ├── prl2_kinetic_bridge/                           # Primary 4p draft + 6p SM + data + 8 tests
 ├── prl3_cascade_bounds/                           # Cascade 4p draft + 7p SM + figures + 9 tests
 └── interactive/
+    ├── site-checks/                               # Bilingual website checks
     ├── prl_trilogy_parameter_explorer.html        # Unified 3-tab parameter simulator
     ├── trilogy_theorem_map.html                   # Interactive 40-declaration dependency map
     ├── prl1_prl2_parameter_explorer.html          # Redirect preserving earlier URL

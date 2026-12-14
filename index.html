@@ -1,448 +1,813 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinetic Control Bounds — Working Manuscripts, Lean 4 Proofs &amp; Code</title>
-  <style>
-    :root {
-      --bg: #fcfcfb;
-      --surface: #f5f5f4;
-      --ink: #18181b;
-      --body: #3f3f46;
-      --muted: #71717a;
-      --rule: #e4e4e7;
-      --accent: #1e3a5f;
-      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Noto Serif SC", serif;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 44px 20px 72px;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--sans);
-      font-size: 15px;
-      line-height: 1.72;
-      -webkit-font-smoothing: antialiased;
-    }
-    main { max-width: 820px; margin: 0 auto; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinetic Control Bounds · 分子设计越来越快，什么还在限速？</title>
+<meta name="description" content="When molecular design gets faster and better, what limits the pace of discovery? Explore the roles of experimental turnaround, candidate quality and identifiability.">
+<style>
+:root{--ink:#172e3b;--text:#344c56;--muted:#586d73;--line:#cbd6d4;--green:#00695e;--rust:#aa461e;--light:#eff5f1;--paper:#fcfcf8;--serif:'Iowan Old Style',Georgia,'Songti SC','STSong',serif;--mono:'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:20px}
+html[lang=zh-CN] .en,html[lang=en] .zh{display:none!important}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.82 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+html[lang=en] body{line-height:1.67}
+main{width:min(980px,91vw);margin:auto}
+a{color:var(--green);text-decoration:underline;text-decoration-color:#91b9b2;text-underline-offset:.25em}
+a:hover{text-decoration-color:currentColor}
+button,input{font:inherit;cursor:pointer;accent-color:var(--green)}
+button{border:1px solid var(--line);border-radius:4px;padding:3px 11px;background:transparent;color:var(--ink);font-size:13px;font-weight:600}
+button:hover,button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+:focus-visible{outline:3px solid #e08b44;outline-offset:4px}
+p{margin:0 0 12px}
+h1,h2,h3,h4,strong,summary{color:var(--ink)}
+h1,h2,h3{font-family:var(--serif);font-weight:650;line-height:1.32}
+h1{font-size:clamp(30px,4vw,47px);letter-spacing:-.025em;margin:10px 0 15px}
+h2{font-size:clamp(26px,3vw,34px);margin:7px 0 22px}
+h3{font-size:22px;margin:26px 0 8px}
+h4{font-size:17px;margin:16px 0 6px}
+sub,sup{line-height:0;font-size:.73em}
+header,.bar,nav,.legend,.control,.tools,.paperlinks,.buttons,.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:21px 0 16px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px;text-decoration:none}
+nav{gap:10px 21px;font-size:14px}
+nav a,.tools a{font-weight:550;text-decoration:none}
+.hero{padding:38px 0 27px}
+.kicker,.num{font:600 12px/1.5 var(--mono);letter-spacing:.1em;color:var(--green)}
+.lead{font-size:18px;line-height:1.72;max-width:49em}
+.hero p{margin-bottom:14px}
+.tools{font-size:14px;gap:10px 24px}
+.tools a{border-bottom:1px solid #9bb9ae}
+section{padding:33px 0 38px;border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:186px 1fr;gap:35px}
+.split>*{min-width:0}
+.rail{padding-top:2px}
+.rail h2{font-size:25px;margin:4px 0 12px}
+.rail p,.fine,figcaption,.ref{font-size:14px;color:var(--muted);line-height:1.7}
+.rail a{display:block;font-size:14px;margin:6px 0}
+.content>h3:first-child,.content>article:first-child h3{margin-top:0}
+article+article{border-top:1px solid var(--line);margin-top:24px;padding-top:1px}
+figure{margin:0 0 30px;background:var(--light);padding:24px 28px 20px;border-top:2px solid var(--green)}
+.figgrid{display:grid;grid-template-columns:1.45fr 1fr;gap:27px;align-items:center}
+figcaption{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+figure h3{margin:0 0 12px;font-size:21px}
+#chart{display:block;width:100%;height:auto;overflow:visible}
+.control{justify-content:space-between;font-size:15px;margin-top:8px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:12px 0 4px;display:block}
+.buttons{justify-content:space-between;gap:7px}
+.legend{margin-top:10px;font-size:14px;gap:4px}
+.legend div{width:100%;display:flex;gap:9px;align-items:center;justify-content:space-between}
+.legend b{font:600 15px var(--mono)}
+.key{width:24px;border-top:3px solid var(--green);flex-shrink:0}
+.key.rust{border-color:var(--rust);border-top-style:dashed}
+.key.static{border-color:var(--ink);border-top-width:2px;border-top-style:dotted}
+.legend span:not(.key){margin-right:auto}
+#interpret{font-size:14px;margin:11px 0 0;line-height:1.6;color:var(--ink)}
+details{margin-top:13px;border-top:1px dashed #bbcac5;font-size:15px}
+summary{font-weight:600;cursor:pointer;padding:11px 2px 6px;color:var(--green)}
+details[open] summary{margin-bottom:6px}
+.eq,blockquote{padding:11px 17px;border-left:3px solid var(--green);background:var(--light);margin:12px 0;color:var(--ink)}
+.eq{font:17px/1.75 var(--serif);overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;margin:14px 0 15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 4px;border-bottom:1px solid var(--line)}
+th{border-bottom:1.5px solid var(--ink);font-weight:600;color:var(--ink)}
+td:first-child{color:var(--ink);font-weight:550}
+.numeric{font-variant-numeric:tabular-nums}
+.numeric td:not(:first-child),.numeric th:not(:first-child){text-align:right}
+.hi{background:var(--light)}
+ol,ul{padding-left:1.35em;margin:12px 0}li{margin:8px 0}
+li::marker{font-weight:600;color:var(--green)}
+.flags{font:600 12px var(--mono);color:var(--rust);letter-spacing:.055em}
+#next{border-top:2px solid var(--green)}
+#next .rail h2{font-size:24px} h1,h2,h3{text-wrap:balance}
+.flow{display:flex;flex-flow:row wrap;align-items:center;gap:8px 14px;padding:12px 0;margin:13px 0 18px;font-size:15px;font-weight:600;color:var(--green);border-block:1px solid var(--line)}
+.paperlinks{font-size:14px;gap:7px 18px}
+.paper{padding:12px 0 17px;border-top:1px solid var(--line)}
+.paper h3{font-size:18px;margin:3px 0 8px}
+.paper p{font-size:14px;margin-bottom:8px}
+pre{background:var(--light);font:13px/1.6 var(--mono);overflow:auto;padding:16px;max-width:100%}
+code{font: .92em var(--mono);overflow-wrap:anywhere}
+footer{padding:20px 0 40px;border-top:1px solid var(--line)}
+.lang{min-width:47px}
+@media(max-width:850px){.split{grid-template-columns:145px 1fr;gap:23px}.figgrid{gap:15px;grid-template-columns:1.3fr 1fr}figure{padding:18px}.rail h2{font-size:22px}}
+@media(max-width:690px){main{width:90vw}.split,.figgrid{display:block}.rail{margin-bottom:18px}.rail h2{font-size:26px}.rail a{display:inline-block;margin:0 14px 4px 0}.rail p{margin-bottom:5px}.hero{padding:26px 0 22px}.lead{font-size:16px}nav{gap:9px 16px}.brand{font-size:clamp(16px,5vw,20px)}nav{gap:7px 12px;font-size:13px}.navgit{display:none}.bar{width:100%;justify-content:space-between}figure{padding:15px;margin-inline:-6px}#chart{margin-bottom:10px}.control{margin-top:10px}.legend{gap:3px}.buttons button{padding:3px 10px}h3{font-size:20px}section{padding:25px 0}table{font-size:13px}th,td{padding:9px 4px}.num{font-size:11px}.cases th:first-child,.cases td:first-child{width:23%}.cases td{overflow-wrap:anywhere}.flow{gap:4px 8px}html[lang=en] .cases{font-size:12px}.numeric th{overflow-wrap:anywhere}.numeric td{white-space:nowrap}body{font-size:15.5px}.tools{gap:7px 15px}}
+@media print{body{font-size:11pt}main{width:98%}.split{display:block}button,nav,input,.buttons,.rail a{display:none}figure,.paper,table{break-inside:avoid}a{text-decoration:none}h3{break-after:avoid}}
+.rail .flags,.flags{color:#973d1b;font:600 12px/1.6 var(--mono);letter-spacing:.065em;margin:0 0 7px}
+article+article>.flags{margin-top:22px}
+article>.flags+h3{margin-top:0}
+#rankdemo{margin:18px 0;padding-top:12px}
+#rankdemo .scale,#rankdemo .interval{font:500 13px/1.6 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+#rankdemo .scale{display:flex;justify-content:space-between;margin:18px 0 0;padding-left:22px;padding-right:90px;position:relative}
+#rankdemo .scale span:last-child{width:0;white-space:nowrap;transform:translateX(-1ch)}
+#rankdemo .interval{display:grid;grid-template-columns:22px minmax(0,1fr) 90px;align-items:center;margin:8px 0}
+#rankdemo .interval div{background:#d6e5e0;position:relative;height:3px}
+#rankdemo .interval i{background:var(--green);height:10px;display:block;position:absolute;top:-3.5px;border-radius:3px}
+#rankdemo .interval #barB{background:var(--rust)}
+#rankdemo b{text-align:right}
+#decision{font-size:15px;margin-top:16px;color:var(--ink);font-weight:550}
+@media(max-width:420px){#rankdemo .buttons button{padding:3px 6px;font-size:12px}}
+/* Reading layout and interactive examples. */
+:root{--ink:#142f36;--paper:#fbfbf6;--light:#eff4ee;--line:#cbd6d1;--mono:'SFMono-Regular','Menlo',monospace}
+main{width:min(1112px,91vw)}
+header{padding:21px 0 20px}
+.brand{font-size:23px;letter-spacing:-.025em}
+nav{column-gap:23px}
+nav a:hover,.brand:hover,.tools a:hover{color:var(--rust)}
+nav a{color:var(--ink)}
+.lang{font:600 12px/1.6 var(--mono);padding:4px 8px;min-width:42px}
+.hero{display:grid;grid-template-columns: .92fr 1.08fr;align-items:center;gap:4.7%;padding:48px 0 50px}
+.opening,.hero figure,.scanlayout>*{min-width:0}
+.opening{padding-bottom:5px}
+.opening .kicker{color:var(--green);letter-spacing:.13em}
+h1{font-size:clamp(35px,4.2vw,53px);letter-spacing:-.045em;line-height:1.24;margin:17px 0 22px}
+html[lang=en] h1{font-size:clamp(39px,4.55vw,57px);line-height:1.07;letter-spacing:-.036em}
+.lead{font-size:18px;line-height:1.76;color:var(--ink);max-width:26em}
+.origintext{max-width:29em;color:#465d65;line-height:1.75}
+.opening .tools{margin-top:24px}
+.tools a{padding-bottom:2px}
+figure{border-top:1.5px solid var(--green);padding:21px 24px 18px}
+#potency{margin:0;padding:16px 23px 15px;background:#edf4ee;border-bottom:1px solid #c6d9cd}
+#potplot,#scanplot{display:block;width:100%;height:auto;overflow:visible}
+#potplot{margin-top:7px}
+svg text{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.panelhead,.picker,.tracekeys,.tracekeys>span,.pair,.query{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panelhead,.query{justify-content:space-between}
+.picker{border:1px solid #aebfb7;border-radius:5px;gap:0;overflow:hidden}
+.picker button{border:none;border-radius:0;font-size:13px;font-weight:550;min-height:33px;padding:4px 12px}
+.picker button+button{border-left:1px solid #aebfb7}
+.picker button:focus-visible{outline-offset:-3px}
+.tracekeys{justify-content:center;gap:8px 26px;color:var(--ink);font-size:14px}
+.tracekeys>span{gap:7px}
+.tracekeys b{font:600 13px var(--mono);font-variant-numeric:tabular-nums}
+.hypotheses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0 11px}
+.hypotheses button{border-color:#aabeb4;line-height:1.35;padding:9px 5px}
+.hypotheses button[aria-pressed=true]{border-color:var(--green)}
+#hyptext{padding:0;margin:0;border:0;color:var(--text);min-height:3.4em;font-size:14px;line-height:1.65}
+html[lang=en] #hyptext{min-height:3.4em}
+section{padding:44px 0;border-color:#aec1b9}
+.split{grid-template-columns:215px minmax(0,1fr);gap:54px}
+.rail h2{margin:10px 0 13px;font-size:25px;line-height:1.4;letter-spacing:-.022em}
+.rail a{width:fit-content}
+.content{max-width:816px}
+.content>h3:first-child{font-size:clamp(23px,2.1vw,28px);margin-bottom:13px;letter-spacing:-.022em}
+.rail .num{font-size:12px}
+.axes{margin:20px 0 18px;border-block:1px solid var(--line)}
+.axes>div{display:grid;grid-template-columns:123px 1fr;gap:20px;font-size:15px;line-height:1.7;padding:14px 0}
+.axes>div+div{border-top:1px solid #dfe5df}
+.axes strong{color:var(--green)}
+#scan{margin:21px 0 18px}
+.scanlayout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(180px,1fr);align-items:center;gap:4%;margin:12px 0 15px}
+.readings{border-left:1px solid #c3d0c8;padding-left:22px}
+#atC{margin-bottom:8px;font-size:16px;letter-spacing:normal;color:var(--ink)}
+.pair{font-size:14px;gap:7px}
+.pair strong{margin-left:auto;font:600 15px var(--mono);font-variant-numeric:tabular-nums}
+#scantext{margin:11px 0 0;font-size:14px;line-height:1.6;min-height:3.2em}
+.query{justify-content:flex-start;gap:10px 17px;font-size:14px;font-weight:600}
+.query button{min-width:44px;font:550 14px/1.4 var(--mono)}
+#compare{margin:24px 0}
+.figgrid{grid-template-columns:minmax(0,1.39fr) minmax(240px,1fr);gap:19px}
+#compare .buttons button{padding:4px 7px}
+.paper h3{font-size:20px}
+.paperlinks{margin:10px 0 4px}
+#manuscripts .paper:first-child{padding-top:0;border:0}
+footer{padding-top:30px}
+#next{border-top:1px solid #aec1b9}
+@media(min-width:1051px){.rail{position:sticky;align-self:start;top:24px}}
+@media(max-width:1100px){
+  .split{grid-template-columns:185px minmax(0,1fr);gap:35px}
+  .hero{gap:3.5%;padding:38px 0}
+  .lead{font-size:17px}
+  .opening .tools{gap:9px 15px}
+  #potency{padding-inline:17px}
+  nav{column-gap:16px}
+  .hypotheses button{font-size:12.5px}
+  .figgrid{grid-template-columns:minmax(0,1.15fr) minmax(232px,1fr);gap:13px}
+}
+@media(max-width:950px){
+  nav{font-size:13px;gap:8px 14px}
+  .brand{font-size:20px}
+  .hero{grid-template-columns:.94fr 1.06fr;gap:3%}
+  h1{font-size:clamp(33px,4vw,40px)}
+  html[lang=en] h1{font-size:4.3vw}
+  .split{grid-template-columns:160px minmax(0,1fr);gap:28px}
+  .tracekeys{font-size:13px;gap:7px 12px}
+  .tracekeys b{font-size:12px}
+  .readings{padding-left:12px}
+  .scanlayout{grid-template-columns:minmax(0,1fr) 175px;gap:16px}
+  .figgrid{display:block}
+  #chart{max-width:480px;margin:auto}
+  .panelhead .num{font-size:11px;letter-spacing:.045em}
+  .picker button{padding:5px 9px}
+}
+@media(max-width:850px){
+  .navgit{display:none}
+  .hero{grid-template-columns:1fr;gap:24px}
+  .opening .lead,.origintext{max-width:44em}
+  .hero h1 br{display:none}
+  html[lang=en] h1 br{display:inline}
+  h1,html[lang=en] h1{font-size:40px}
+  #potency{padding:16px 22px}
+  #potplot{max-width:535px;margin:9px auto 0}
+  .split{display:block}
+  .rail{margin-bottom:20px}
+  .rail a{display:inline-block;margin:0 12px 4px 0}
+  .rail h2{margin:5px 0 9px}
+  .rail p{margin-bottom:5px}
+  .scanlayout{grid-template-columns:minmax(0,1.8fr) minmax(180px,1fr)}
+  .figgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(225px,1fr)}
+  section{padding:30px 0}
+  .bar{justify-content:space-between;width:100%}
+  nav{width:100%;gap:7px 22px}
+  header{padding:14px 0 11px;gap:10px}
+  .navgit{display:inline}
+}
+@media(max-width:690px){
+  main{width:90vw}
+  .hero{padding:29px 0 26px;gap:22px}
+  .opening{padding:0}
+  .hero h1 br{display:inline}
+  h1{font-size:clamp(30px,8.8vw,42px);line-height:1.27;margin:12px 0 16px}
+  html[lang=en] h1{font-size:clamp(32px,9vw,44px);line-height:1.1}
+  .opening .lead{font-size:16px}
+  .origintext{font-size:15px}
+  .opening .tools{margin-top:15px;font-size:13px}
+  .hero p{margin-bottom:11px}
+  #potency,figure{padding:14px;margin-inline:-6px}
+  .figgrid,.scanlayout{display:block}
+  .axes>div{grid-template-columns:83px 1fr;gap:14px;font-size:14px;padding:12px 0}
+  html[lang=en] .axes>div{grid-template-columns:1fr;gap:5px}
+  .readings{padding:13px 0 0;margin-top:8px;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:2px 18px}
+  #scantext{grid-column:span 2;min-height:0;margin:6px 0 0}
+  #atC{grid-row:span 2;align-self:center;margin:0}
+  #scan .picker{width:100%;flex-wrap:nowrap}
+  .query .picker button{min-width:0;flex:1}
+  .query{gap:5px}
+  #scanplot{max-width:435px;margin:auto}
+  nav{gap:4px;justify-content:space-between}
+  .navgit{display:none}
+  .brand{font-size:clamp(16px,5vw,20px)}
+  .rail h2{font-size:24px}
+  .rail{margin-bottom:17px}
+  .content>h3:first-child{font-size:21px}
+  .key{width:19px}
+  #potplot text,#scanplot text{font-size:16px}
+  .tracekeys>span{gap:5px}
+  .hypotheses{margin-top:13px;gap:5px}
+  .hypotheses button{padding:9px 3px}
+  .panelhead .num{font-size:10px}
+  #hyptext{font-size:13.5px}
+}
+@media(max-width:410px){
+  html[lang=en] nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px}
+  .panelhead .picker button{font-size:12px;padding:4px 7px}
+  #potency{padding:12px 10px}
+  .tracekeys>span{font-size:12px;gap:4px}
+  .tracekeys b{font-size:11.5px}
+  .hypotheses button{font-size:12px}
+  .panelhead{gap:6px}
+  .axes>div{grid-template-columns:1fr;gap:5px}
+}
+@media print{.rail{position:static}.hero{display:block}.opening{margin-bottom:20px}.picker,.hypotheses,.tools,nav,button,header .lang{display:none}.split{display:block}figure{max-width:95%}}
 
-    /* Quiet academic masthead */
-    header { padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
-    .meta {
-      font-size: 12.5px;
-      color: var(--muted);
-      letter-spacing: 0.02em;
-      margin-bottom: 10px;
-    }
-    h1 {
-      font-family: var(--serif);
-      font-size: 31px;
-      font-weight: 600;
-      line-height: 1.24;
-      letter-spacing: -0.015em;
-      margin: 0 0 12px;
-      color: var(--ink);
-    }
-    .subtitle {
-      margin: 0 0 18px;
-      font-size: 15.5px;
-      color: var(--body);
-      line-height: 1.62;
-    }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 18px;
-      font-size: 13.5px;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; text-underline-offset: 3px; }
-    nav a { font-weight: 600; }
+.scale-links{margin-top:19px}
+html[lang=en] h1{font-size:clamp(35px,4vw,51px);line-height:1.13}
+@media(min-width:851px) and (max-width:1100px){html[lang=en] h1{font-size:3.88vw}}
+@media(max-width:690px){html[lang=en] h1{font-size:clamp(30px,8.35vw,45px)}}
+@media(max-width:365px){html[lang=en] .kicker{font-size:10px;letter-spacing:.08em}html[lang=en] .opening .tools{gap:6px 12px;font-size:12px}html[lang=en] .panelhead .num{font-size:9px;letter-spacing:0}}
+.lead strong,.tracekeys>span{white-space:nowrap}
+.tracekeys small{font-size:13px;color:var(--muted)}
+@media(max-width:500px){
+ .tracekeys small{font-size:11.5px}
+ .tracekeys{column-gap:9px}
+}
+@media(max-width:370px){.tracekeys small{display:none}}
 
-    /* Editorial sections */
-    section { padding: 28px 0; border-bottom: 1px solid var(--rule); }
-    section:last-of-type { border-bottom: none; }
-    h2 {
-      font-family: var(--serif);
-      font-size: 20px;
-      font-weight: 600;
-      margin: 0 0 14px;
-      color: var(--ink);
-      letter-spacing: -0.01em;
-    }
-    h3 {
-      font-family: var(--serif);
-      font-size: 17px;
-      font-weight: 600;
-      margin: 0 0 6px;
-      color: var(--ink);
-      line-height: 1.35;
-    }
-    p { margin: 0 0 12px; color: var(--body); }
-    p:last-child { margin-bottom: 0; }
-    .zh-lead {
-      margin-top: 14px;
-      padding-left: 14px;
-      border-left: 2px solid var(--rule);
-      color: var(--body);
-      font-size: 14.5px;
-    }
+#rounds{margin:0;padding:19px 24px 17px;background:#edf4ee;border-bottom:1px solid #c6d9cd}
+#rounds .outputHeading{font-family:var(--serif);font-size:21px;color:var(--ink);font-weight:620;line-height:1.35;margin-top:12px}
+#rounds .outputHeading small{display:inline-block;font:400 13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--muted);margin-left:10px}
+#rateplot{width:100%;display:block;max-width:570px;height:auto;margin:0 auto 6px;overflow:visible}
+#roundTime{color:var(--ink);font-weight:600;margin-bottom:3px;font-size:15px;font-variant-numeric:tabular-nums}
+.ratekeys{justify-content:center;column-gap:35px}
+.speedpick{margin-top:16px;justify-content:center;gap:12px}
+.speedpick .picker{flex-wrap:nowrap}
+.speedpick button{min-width:50px}
+#rounds figcaption{padding-top:10px;margin-top:14px}
+#binding #potency{max-width:660px;margin:17px auto 22px}
+#binding #potplot{margin-inline:auto;max-width:540px}
+#binding #hyptext{min-height:0}
+#feedback h3:not(:first-child),#binding h3:not(:first-child){margin-top:27px}
+.opening .lead{margin-bottom:15px}
+html[lang=en] .opening h1{font-size:clamp(34px,3.55vw,45px);letter-spacing:-.037em}
+@media(min-width:851px) and (max-width:990px){html[lang=en] .opening h1{font-size:3.45vw}}
+@media(max-width:1100px){
+ #rounds{padding:16px}
+ .speedpick{gap:7px}
+ .speedpick .picker button{padding:5px 9px;min-width:37px}
+}
+@media(max-width:690px){
+ #rounds{padding:15px 13px;margin:0 -6px}
+ #rounds .outputHeading{font-size:18px}
+ #rounds .outputHeading small{margin-left:6px;font-size:12px}
+ .ratekeys{column-gap:14px}
+ #rateplot text{font-size:17px}
+ .speedpick{margin-top:12px;gap:7px;font-size:13px}
+ .speedpick .picker{flex:1}
+ .speedpick .picker button{flex:1;min-width:0;padding:6px 5px;font-size:13px}
+ html[lang=en] .speedpick .picker{flex-basis:100%}
+ #rounds figcaption,#roundTime{font-size:13.5px}
+ #binding #potency{margin-inline:0}
+ html[lang=en] .opening h1{font-size:7.7vw}
+}
+@media(max-width:366px){.speedpick .picker{flex-basis:100%}.ratekeys{column-gap:11px}}
+@media print{.speedpick{display:none}}
+.opening .lead strong{white-space:normal}
 
-    /* Minimal editorial regime table */
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
-    table.regime-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      line-height: 1.62;
-    }
-    table.regime-table th {
-      text-align: left;
-      font-weight: 600;
-      color: var(--ink);
-      padding: 8px 12px 8px 8px;
-      border-bottom: 1.5px solid var(--ink);
-      white-space: nowrap;
-    }
-    table.regime-table td {
-      vertical-align: top;
-      padding: 11px 12px 11px 8px;
-      border-bottom: 1px solid var(--rule);
-      color: var(--body);
-    }
-    table.regime-table tr.regime-focus td {
-      background: var(--surface);
-    }
-    table.regime-table tr.regime-focus td:first-child {
-      box-shadow: inset 2px 0 0 var(--accent);
-    }
-    .regime-stage {
-      font-weight: 600;
-      color: var(--ink);
-      display: block;
-      margin-bottom: 2px;
-    }
-    .regime-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      display: block;
-    }
-    .regime-note {
-      margin-top: 12px;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    /* Stacked manuscript entries */
-    .paper { padding: 18px 0; border-top: 1px solid var(--rule); }
-    .paper:first-of-type { border-top: none; padding-top: 4px; }
-    .paper-meta {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .paper-zh { font-size: 14px; color: var(--ink); font-weight: 500; margin-bottom: 8px; }
-    .paper ul {
-      margin: 8px 0 12px;
-      padding-left: 20px;
-      color: var(--body);
-      font-size: 14px;
-    }
-    .paper li { margin-bottom: 5px; }
-    .paper-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 16px;
-      font-size: 13.5px;
-      font-weight: 600;
-    }
-    .caveat {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    /* Interactive quick strip */
-    .tools-row {
-      margin-top: 18px;
-      padding: 14px 16px;
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-radius: 6px;
-      font-size: 13.5px;
-      color: var(--body);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* Quiet bottom appendix fold */
-    details.appendix {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--rule);
-      font-size: 13.5px;
-      color: var(--body);
-    }
-    details.appendix summary {
-      cursor: pointer;
-      color: var(--muted);
-      font-weight: 600;
-      list-style: none;
-    }
-    details.appendix summary::-webkit-details-marker { display: none; }
-    details.appendix summary:hover { color: var(--ink); }
-    .appendix-body { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--rule); }
-    .appendix-body ul { margin: 6px 0 12px; padding-left: 18px; font-size: 13.5px; }
-    .appendix-body li { margin-bottom: 6px; }
-    .appendix-subhead {
-      font-weight: 600;
-      color: var(--ink);
-      margin: 12px 0 6px;
-      font-size: 13.5px;
-    }
-    .appendix-subhead:first-child { margin-top: 0; }
-    details.aidd-fold summary { color: var(--accent); }
-
-    /* Code & BibTeX blocks */
-    .code-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin: 16px 0 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .copy-btn {
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      background: transparent;
-      border: 1px solid var(--rule);
-      border-radius: 4px;
-      padding: 2px 9px;
-      cursor: pointer;
-    }
-    .copy-btn:hover { background: var(--surface); }
-    pre {
-      margin: 0 0 14px;
-      padding: 13px 15px;
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-radius: 6px;
-      overflow-x: auto;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--ink);
-    }
-    code {
-      font-family: var(--mono);
-      font-size: 0.9em;
-      background: var(--surface);
-      padding: 1px 4px;
-      border-radius: 3px;
-    }
-    pre code { background: transparent; padding: 0; font-size: inherit; }
-
-    /* Footnote colophon */
-    footer {
-      padding-top: 22px;
-      border-top: 1px solid var(--rule);
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-    footer p { color: var(--muted); margin-bottom: 8px; }
-  </style>
+</style>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="meta">Working manuscripts (unpublished drafts) &middot; Lean 4.16.0 formalization &middot; Python ODE &amp; audit code</div>
-      <h1>Kinetic Control Bounds Under Time-Varying Drug Exposure and Linear Signaling Cascades</h1>
-      <p class="subtitle">
-        Analytical identifiability bounds for driven biochemical switches when cellular assays observe only an unknown strictly increasing readout <code>Y(t) = &Phi;(z<sub>N</sub>(t))</code> under nonautonomous pharmacokinetics <code>c(t)</code>.
-      </p>
-      <nav aria-label="Page sections">
-        <a href="#overview">Overview</a>
-        <a href="#manuscripts">Manuscripts</a>
-        <a href="interactive/prl_trilogy_parameter_explorer.html#note2">Interactive Plots</a>
-        <a href="interactive/trilogy_theorem_map.html">Theorem Map</a>
-        <a href="#usage">Usage &amp; Citation</a>
-        <a href="https://github.com/chlorogenic/kinetic-control-bounds">GitHub</a>
-      </nav>
-    </header>
+<main id="top">
+<header>
+<div class="bar"><a class="brand" href="#top"><svg width="37" height="28" viewBox="0 0 37 28" aria-hidden="true"><path d="M1 24Q7 -9 15 9T36 24" fill="none" stroke="#00695e" stroke-width="2.6"/><path d="M1 24C10 22 13 5 21 9S31 21 36 23" fill="none" stroke="#aa461e" stroke-width="2.2"/></svg>Kinetic Control Bounds</a><button type="button" class="lang" id="switch" aria-label="English">EN</button></div>
+<nav><a href="#scaling"><span class="zh" lang="zh-CN">规模</span><span class="en" lang="en">Scaling</span></a><a href="#bypass"><span class="zh" lang="zh-CN">旁路</span><span class="en" lang="en">Bypass</span></a><a href="#overview"><span class="zh" lang="zh-CN">洗脱</span><span class="en" lang="en">Washout</span></a><a href="#discussion"><span class="zh" lang="zh-CN">应用</span><span class="en" lang="en">Applications</span></a><a href="#next"><span class="zh" lang="zh-CN">AIDD</span><span class="en" lang="en">AIDD</span></a><a href="#manuscripts"><span class="zh" lang="zh-CN">文稿</span><span class="en" lang="en">Papers</span></a><a class="navgit" href="https://github.com/chlorogenic/kinetic-control-bounds">GitHub ↗</a></nav>
+</header>
+<div class="hero" id="origin">
+<div class="opening">
+<div class="kicker"><span class="zh" lang="zh-CN">药物发现　/　研究手记</span><span class="en" lang="en">DRUG DISCOVERY　/　RESEARCH NOTES</span></div>
+<h1><span class="zh" lang="zh-CN">分子设计越来越快，<br>什么还在限速？</span><span class="en" lang="en">When design speeds up,<br>what still takes time?</span></h1>
+<p class="lead"><span class="zh" lang="zh-CN">我最初想问，假如一个分子已经和靶点结合得足够紧，<strong>是什么限制了它在细胞里的效果？</strong></span><span class="en" lang="en">I started with a question about binding. Once a compound binds its target tightly enough, <strong>what limits its effect in a cell?</strong></span></p>
+<p class="lead"><span class="zh" lang="zh-CN">把同一个问题放到药物发现上。假如模型几乎瞬间就能提出一批候选分子，而且入选分子的实验达标率还在提高，<strong>下一轮设计还在等什么？</strong></span><span class="en" lang="en">Now ask the same question about discovery. Suppose generating molecules takes almost no time, and the candidates chosen for testing keep improving. <strong>What is the next round of design waiting for?</strong></span></p>
+<p class="origintext"><span class="zh" lang="zh-CN">一轮实验可以找到更多好分子，却未必能让我们更早知道下一步该改哪里。</span><span class="en" lang="en">How many compounds meet the goal each week? How soon do we learn what to change next? The answers can move independently.</span></p>
+<div class="tools"><a href="#feedback"><span class="zh" lang="zh-CN">下一轮在等什么？ ↓</span><span class="en" lang="en">What limits each round? ↓</span></a><a href="#binding"><span class="zh" lang="zh-CN">回到亲和力问题 ↓</span><span class="en" lang="en">Back to binding ↓</span></a></div>
+</div>
+<figure id="rounds">
+<div class="panelhead"><span class="num"><span class="zh" lang="zh-CN">思想实验　/　每轮 20 个分子</span><span class="en" lang="en">THOUGHT EXPERIMENT　/　20 PER ROUND</span></span></div>
+<div class="outputHeading"><span class="zh" lang="zh-CN">每周确认达标的分子数</span><span class="en" lang="en">Confirmed compounds per week</span><small><span class="zh" lang="zh-CN">长期平均</span><span class="en" lang="en">Long-run mean</span></small></div>
+<svg id="rateplot" role="img" viewBox="0 0 476 189"></svg>
+<div class="tracekeys ratekeys"><span><i class="key rust"></i><span class="zh" lang="zh-CN">达标率 10%</span><span class="en" lang="en">10% pass</span><b id="rateLow"></b></span><span><i class="key"></i><span class="zh" lang="zh-CN">达标率 40%</span><span class="en" lang="en">40% pass</span><b id="rateHigh"></b></span></div>
+<div class="query speedpick"><span class="zh" lang="zh-CN">生成速度</span><span class="en" lang="en">Generation speedup</span><div class="picker"><button type="button" data-speed="1">1×</button><button type="button" data-speed="10">10×</button><button type="button" data-speed="100">100×</button><button type="button" data-speed="1000">1000×</button></div></div>
+<figcaption><div id="roundTime" aria-live="polite"></div><span class="zh" lang="zh-CN">假设最初生成一批候选需 7 天，随后合成和验证另需 7 天。每轮都等结果返回才开始下一轮。</span><span class="en" lang="en">Assume 7 days to generate a batch initially, then 7 days to make and test it. Each round waits for the previous results.</span></figcaption>
+</figure>
+</div>
+<section class="split" id="scaling">
+<aside class="rail"><span class="num">01 A / SCALING</span><h2><span class="zh" lang="zh-CN">发现的速度</span><span class="en" lang="en">The pace of discovery</span></h2>
+<p><span class="zh" lang="zh-CN">思想实验 · 假设数据</span><span class="en" lang="en">Illustrative assumptions</span></p><a href="#budget-test"><span class="zh" lang="zh-CN">如何定位瓶颈 ↓</span><span class="en" lang="en">Finding the bottleneck ↓</span></a></aside>
+<div class="content" id="feedback">
 
-    <section id="overview">
-      <h2>Overview</h2>
-      <p>
-        In vivo, unbound drug concentration at the target site is rarely stationary: it rises after dosing and decays along pharmacokinetic clearance <code>c(t)</code> on timescales comparable to target dissociation, dephosphorylation, and downstream signaling. Because cellular assays typically measure only an unknown nonlinear readout <code>&Phi;</code> downstream of a signaling cascade (such as <code>RAF &rarr; MEK &rarr; ERK</code> or <code>JAK2 &rarr; STAT</code>), steady-state <code>IC<sub>50</sub></code> curves and single washout endpoints routinely conflate reversible cooperative dimers with primed nonequilibrium switches, while slow downstream reporters can mask true rebound peaks.
-      </p>
-      <p>
-        The two coupled 4-page working manuscripts below characterize what remains invariant without fitting <code>&Phi;</code> or downstream cascade rates, and where identifiability breaks inside the convolution fiber. In practical screening and machine-learning pipelines, these bounds separate assay-invariant dose coordinates and pairwise rankings from ambiguous single-washout mixtures and low-bandwidth censored negatives.
-      </p>
-      <p class="zh-lead">
-        <strong>简明说明：</strong>在体靶点处的游离药物浓度 <code>c(t)</code> 并非恒定稳态，而是随给药与药代清除快速起伏；与此同时，细胞实验往往只能通过未知的单调非线性读出 <code>&Phi;</code> 和多级信号级联间接观测上游靶点。以下两篇配套 4 页工作稿（未投稿、未同行评审）探讨：在不拟合 <code>&Phi;</code> 与下游级联速率的前提下，哪些动力学判据仍然严格成立（用以区分协同二聚体、界面破坏剂与非平衡预激活开关），哪些速率信息会被级联滤波抹平，以及如何据此指导早期筛选与机器学习训练数据的分层标注。
-      </p>
-    </section>
+<h3><span class="zh" lang="zh-CN">模型变好，能省下哪一段时间？</span><span class="en" lang="en">Which part of the wait can a better model shorten?</span></h3><p><span class="zh" lang="zh-CN">假设每轮只能送验 20 个设计。<strong>生成提速 100 倍</strong>，一轮从 14 天缩到 7.07 天。再快十倍，只省约 91 分钟。接下来要缩短等待，就得看合成、实验排队和生物效应显现各用了多久。</span><span class="en" lang="en">Suppose we can test 20 designs per round. <strong>Speed alone</strong> takes the cycle from 14 days to 7.07 days at 100×. A further tenfold speedup saves about 91 minutes. To shorten the remaining wait, measure synthesis time, queues and the time it takes for the biological response to emerge.</span></p><p><span class="zh" lang="zh-CN"><strong>如果入选分子的质量也在提高</strong>，结论就不同。即使生成已经快到可以忽略，达标率从 10% 提高到 40%，每轮平均仍能从 2 个达标分子增加到 8 个。如果目标是找到第一个达标分子，可能连等待的轮数也会减少。</span><span class="en" lang="en"><strong>Better candidates still matter.</strong> Even with negligible generation time, moving from a 10% to a 40% pass rate raises the expected yield from 2 to 8 per round. If the goal is the first success, better designs may also reduce the number of rounds needed.</span></p><details id="round-model"><summary><span class="zh" lang="zh-CN">这个例子怎样算？哪些假设会改变答案？</span><span class="en" lang="en">How is the example calculated, and when would it change?</span></summary>
+<p><span class="zh" lang="zh-CN">令 a 为生成速度，p 为每个入选设计通过事先约定的独立实验标准的平均概率。每轮 20 个设计，未能合成的也计入分母。同一轮内并行，轮次之间串行。</span><span class="en" lang="en">Let a be the generation speedup and p the mean probability that a selected design passes a prespecified independent experimental test. All 20 designs count, including failed syntheses. Work within each batch is parallel. Successive rounds are serial.</span></p><div class="eq"><span class="zh" lang="zh-CN">每轮天数 T = 7/a + 7<br>每周平均达标数 = 7 × 20p / T</span><span class="en" lang="en">Days per round T = 7/a + 7<br>Expected passes per week = 7 × 20p / T</span></div><p><span class="zh" lang="zh-CN">图中两条曲线各自固定 p。模型、筛选和合成能力都可能影响 p。若生成、合成和检测能跨批次并行，吞吐量要按实际排程重算。若目标是单个分子的性能上限，达标数也无法衡量超过门槛后还能提高多少。</span><span class="en" lang="en">Each curve holds p fixed. Generator quality, selection and synthesis can all affect p. Overlapping batches call for a different throughput calculation. Counts above a threshold also miss improvements in how far the best compound exceeds it.</span></p><p><span class="zh" lang="zh-CN">只知道平均达标率，无法算出等到第一个成功需要多久。同一家族的分子可能一起失败。这些数字是为区分时间和产出而设的假设值，未拟合真实研发数据。</span><span class="en" lang="en">The mean pass rate alone does not determine time to first success. Related compounds may fail together. These illustrative numbers separate latency from yield and are not fitted to project data.</span></p>
+</details><h3><span class="zh" lang="zh-CN">如果每个分子都达标了呢？</span><span class="en" lang="en">What if every compound passes?</span></h3><p><span class="zh" lang="zh-CN">先看“达标”指什么。如果目标就是通过这项实验，20 个名额全部成功，剩下的限制是每轮能验证多少个，以及结果何时返回。但如果下一步要决定该优化结合还是胞内暴露，这 20 个阳性结果也可能无法区分两种解释。</span><span class="en" lang="en">It depends on the goal. If passing this assay is sufficient, 20 successes fill all 20 slots. Capacity and turnaround then set the pace. If the goal is to choose the next chemical modification, all 20 positives could still leave the same two explanations open.</span></p><p><span class="zh" lang="zh-CN">这也是我对 <em lang="en">“garbage in, garbage out”</em> 的疑问。<strong>数据可以完全准确，却仍然回答不了决定下一步设计的那个问题。</strong></span><span class="en" lang="en">This is what bothered me about <em>“garbage in, garbage out.”</em> <strong>Every measurement can be accurate and still leave the next design decision unresolved.</strong></span></p><p><span class="zh" lang="zh-CN">比如，同样是细胞效力提高五倍，在相同外加剂量下，一种解释预测胞内游离浓度不变，另一种预测它提高五倍。此时，测一次胞内暴露可能比再筛一批分子更能指导下一次改造。</span><span class="en" lang="en">For example, two hypotheses can both explain improved cellular potency. If one predicts unchanged intracellular free concentration and the other predicts a fivefold increase at the same dose, we have a specific measurement to compare.</span></p><details id="budget-test"><summary><span class="zh" lang="zh-CN">怎样判断一个项目究竟卡在哪里？</span><span class="en" lang="en">How could a project locate its bottleneck?</span></summary>
+<p><span class="zh" lang="zh-CN">固定目标、实验名额和预算，比较两版生成器。先在同一筛选规则下比较入选设计的独立达标率。若想知道生成器本身是否提高了好分子的比例，再从各自的候选池随机抽样验证。</span><span class="en" lang="en">Fix the goal, test slots and budget across generator versions. Compare independent pass rates under the same selection rule. To measure changes in the underlying candidate pools, also validate a random sample from each pool.</span></p><p><span class="zh" lang="zh-CN">另记两段时间，从提出问题到拿到可测分子，以及从拿到分子到获得足以改变下一轮决策的结果。事先写明哪种结果会改变选择。如果两种机制对所有现有读数都给出相同预期，优先找一个预测不同的观测量。</span><span class="en" lang="en">Record time to obtain testable compounds and time from receipt to a result that can change the next choice. Define the decision rule in advance. If two explanations predict identical outcomes for every current measurement, seek an observable on which they differ.</span></p>
+</details>
+</div></section>
+<section class="split" id="binding">
+<aside class="rail"><span class="num">01 B / BINDING</span><h2><span class="zh" lang="zh-CN">亲和力与暴露</span><span class="en" lang="en">Binding and exposure</span></h2><p><span class="zh" lang="zh-CN">单一位点平衡模型</span><span class="en" lang="en">Single-site equilibrium model</span></p><a href="#learning"><span class="zh" lang="zh-CN">比较实验预算 ↓</span><span class="en" lang="en">Comparing budgets ↓</span></a></aside>
+<div class="content">
+<h3><span class="zh" lang="zh-CN">细胞效力相差五倍，谁的亲和力更高？</span><span class="en" lang="en">Fivefold more potent in cells. Does it bind more tightly?</span></h3><p><span class="zh" lang="zh-CN">换一个取代基，达到 50% 靶点占据所需的胞外浓度从 <strong>100 nM</strong> 降到 <strong>20 nM</strong>。是分子与靶点结合得更紧，还是有更多游离药物到达了靶点？</span><span class="en" lang="en">After one substituent change, the external concentration needed for half occupancy drops from <strong>100 nM</strong> to <strong>20 nM</strong>. Does the new compound bind more tightly, or does more free drug reach the target?</span></p>
 
-    <section id="boundary">
-      <h2>When Static Assay Bounds End and Kinetic ODEs Begin</h2>
-      <p>
-        The same unknown-readout quotient (<code>Y = &Phi;(&middot;)</code>) applies upstream in early screening where quasi-equilibrium still holds. The two working manuscripts below take over only once target depletion, slow dissociation, or time-varying exposure breaks static potency rules.
-      </p>
-      <div class="table-wrap">
-        <table class="regime-table">
-          <thead>
-            <tr>
-              <th>Stage</th>
-              <th>Physical Regime</th>
-              <th>Calibration-Free Diagnostic &amp; Decision Rule</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <span class="regime-stage">1. Static fast-off</span>
-                <span class="regime-sub">Hit &rarr; Hit-to-Lead</span>
-              </td>
-              <td>Fast dissociation (seconds) and <code>[R]<sub>tot</sub> &ll; K<sub>d</sub></code>; quasi-equilibrium holds.</td>
-              <td>No ODE needed. A <code>3&times;3</code> co-titration with a same-site anchor yields straight isoboles with <code>&Phi;</code>-free slope <code>MRS = K<sub>2</sub>/K<sub>1</sub></code> (curved for a distinct node); pairing proximal and distal readouts separates <code>10 &mu;M</code> off-target toxicity off the anchor orbit; at low drive (<code>u = c/K<sub>d</sub> &le; 0.5</code>), bounded-floor and full-depth curves stay within <code>u<sup>2</sup>/4</code>, leaving efficacy ceilings unidentifiable until higher drive.</td>
-            </tr>
-            <tr>
-              <td>
-                <span class="regime-stage">2. Saturation wall</span>
-                <span class="regime-sub">Lead optimization</span>
-              </td>
-              <td>Target level approaches <code>K<sub>d</sub></code> (<code>&rho; = [R]<sub>tot</sub>/K<sub>d</sub> &ge; 1</code>), or dissociation slows toward turnover (<code>k<sub>off</sub> &sim; k<sub>turn</sub></code>) and clearance <code>k<sub>el</sub></code>.</td>
-              <td>Stoichiometric elasticity <code>&eta;<sub>stoich</sub> = 1/(1 + &rho;/2)</code> and turnover elasticity <code>&eta;<sub>turn</sub> = k<sub>off</sub>/(k<sub>turn</sub> + k<sub>off</sub>)</code> collapse while the high-dose residual floor <code>&Phi;(a)</code> stays invariant to <code>K<sub>d</sub></code>. Further static affinity gains stall, and washout tails, rebound, and feedback begin to entangle.</td>
-            </tr>
-            <tr class="regime-focus">
-              <td>
-                <span class="regime-stage">3. Driven kinetics</span>
-                <span class="regime-sub">Manuscripts 1 &amp; 2 below</span>
-              </td>
-              <td>Unbound exposure <code>c(t)</code> varies on target-dissociation, switch-relaxation, and signaling-cascade timescales.</td>
-              <td>Static <code>IC<sub>50</sub></code> and single washout endpoints lose identifiability; use the <code>&Phi;</code>-invariant dimer washout dichotomy, slow-clearance latch ceiling, disruptor threshold, and <code>N</code>-stage cascade bounds formalized below.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="regime-note">
-        <strong>与筛查实操的衔接：</strong>解离快（秒级）且靶标未耗药时，静态 <code>&Phi;</code>-商（<code>3&times;3</code> 锚点共滴定、双读出剔脱靶与低驱动 <code>u<sup>2</sup>/4</code> 混叠界）已足够做苗头判定，不必强上方程；一旦触及靶标计量墙或小时级慢解离，静态 <code>K<sub>d</sub></code> 收益衰减，即切入下方两篇工作稿的时变暴露与级联界分析。<em>Scope note:</em> rows 1–2 summarize the upstream static entry boundary motivating when kinetic ODEs are needed; they serve as background context and are not counted among the 40 Lean 4.16.0 declarations verified in this repository.
-      </p>
+<figure id="potency">
+<div class="panelhead"><span class="num"><span class="zh" lang="zh-CN">靶点占据　/　假设数据</span><span class="en" lang="en">OCCUPANCY　/　ILLUSTRATION</span></span>
+<div class="picker"><button type="button" data-axis="out"><span class="zh" lang="zh-CN">胞外</span><span class="en" lang="en">Outside</span></button><button type="button" data-axis="in"><span class="zh" lang="zh-CN">胞内游离</span><span class="en" lang="en">Free inside</span></button></div></div>
+<svg id="potplot" role="img" viewBox="0 0 476 216"></svg>
+<div class="tracekeys"><small><span class="zh" lang="zh-CN">半占据</span><span class="en" lang="en">Half occupancy</span></small><span><i class="key rust"></i><span class="zh" lang="zh-CN">原分子</span><span class="en" lang="en">Parent</span><b id="parent50">100 nM</b></span><span><i class="key"></i><span class="zh" lang="zh-CN">新分子</span><span class="en" lang="en">Analogue</span><b id="new50">20 nM</b></span></div>
+<div class="hypotheses"><button type="button" data-why="0"><span class="zh" lang="zh-CN">结合增强</span><span class="en" lang="en">Tighter binding</span></button><button type="button" data-why="1"><span class="zh" lang="zh-CN">仅暴露增加</span><span class="en" lang="en">Exposure only</span></button><button type="button" data-why="2"><span class="zh" lang="zh-CN">结合变弱</span><span class="en" lang="en">Weaker binding</span></button></div>
+<figcaption id="hyptext" aria-live="polite"></figcaption>
+</figure>
+<p><span class="zh" lang="zh-CN">上图的三种解释给出<strong>完全相同的胞外曲线</strong>。切换到“胞内游离”，再逐一比较三种假设，就会看到亲和力可能提高、不变，甚至降低。仅凭胞外曲线，重复测量多少次也无法区分。</span><span class="en" lang="en">All three explanations give <strong>the same extracellular curve</strong>. Switch between them, then change the axis to “Free inside.” The three binding relationships now differ. The external curve alone leaves even the direction of the binding change unresolved.</span></p>
+<p><span class="zh" lang="zh-CN">如果把训练集扩大十倍，模型对新骨架的细胞效力预测越来越准，<strong>它对亲和力的预测误差也会一起下降吗？</strong> 要回答这个问题，需要在同一批留出分子上分别测量这两个量。</span><span class="en" lang="en">Suppose a tenfold increase in training data improves cellular potency predictions on new scaffolds. <strong>Does the error in predicted affinity fall too?</strong> Answering that question requires measuring both outcomes on the same held-out compounds.</span></p>
+<details id="occupancy"><summary><span class="zh" lang="zh-CN">算一遍　为什么整条曲线都一样？</span><span class="en" lang="en">Why do the entire curves coincide?</span></summary>
 
-      <details class="appendix aidd-fold">
-        <summary>&#9656; Elementary derivations (rows 1–2) &amp; AIDD / ML modeling actions（初等推导与 AIDD 训练落地）</summary>
-        <div class="appendix-body">
-          <div class="appendix-subhead">1. Elementary algebraic &amp; calculus derivations (rows 1–2; verifiable by inspection)</div>
-          <ul>
-            <li><strong>Anchor MRS vs. distinct-node curvature &amp; dual-readout orbit:</strong> Under same-site competitive drive <code>s = c<sub>1</sub>/K<sub>1</sub> + c<sub>2</sub>/K<sub>2</sub></code> with strictly monotone <code>&Phi;, f</code>, level sets of <code>Y = &Phi;(f(s))</code> are exact straight lines <code>s = const</code>, and the chain rule cancels <code>&Phi;'f'</code> to leave <code>(&part;Y/&part;c<sub>1</sub>)/(&part;Y/&part;c<sub>2</sub>) = K<sub>2</sub>/K<sub>1</sub></code>. For independent two-node inhibition <code>A = [(1 + c<sub>1</sub>/K<sub>1</sub>)(1 + c<sub>2</sub>/K<sub>2</sub>)]<sup>&minus;1</sup></code>, the same ratio equals <code>(K<sub>2</sub> + c<sub>2</sub>)/(K<sub>1</sub> + c<sub>1</sub>)</code> and bends with dose. Pairing proximal <code>Y<sub>1</sub> = &Phi;<sub>1</sub>(A<sub>1</sub>(s))</code> and distal <code>Y<sub>2</sub> = &Phi;<sub>2</sub>(A<sub>2</sub>(s))</code> keeps on-target hits on a single 1D curve <code>Y<sub>2</sub> = &Psi;(Y<sub>1</sub>)</code>, while an off-target shift <code>&delta; &gt; 0</code> solely on <code>Y<sub>2</sub></code> drops strictly below it (<code>&Phi;<sub>2</sub>(A<sub>2</sub> &minus; &delta;) &lt; &Phi;<sub>2</sub>(A<sub>2</sub>)</code>). <em>Caveat:</em> non-monotone free concentration from colloidal aggregation/precipitation also breaks linearity and requires orthogonal detergent/DLS checks.</li>
-            <li><strong>Low-drive <code>O(u<sup>2</sup>)</code> floor confounding (<code>u = c/K<sub>d</sub></code>):</strong> Comparing a bounded-floor curve <code>A<sub>floor</sub>(u) = a + (1 &minus; a)/(1 + u)</code> (<code>a &isin; (0,1)</code>) against the initial-slope-matched unbounded curve <code>A<sub>full</sub>(u) = 1/(1 + (1 &minus; a)u)</code> gives the exact difference <code>A<sub>floor</sub> &minus; A<sub>full</sub> = a(1 &minus; a)u<sup>2</sup> / [(1 + u)(1 + (1 &minus; a)u)] &le; u<sup>2</sup>/4</code>. At <code>u &le; 0.5</code>, the exact maximum gap across all <code>a &isin; (0,1)</code> is <code>&lt; 3.4%</code> (inside routine assay noise); only at higher drive (<code>u &ge; 1</code>) does <code>&Phi;(A<sub>full</sub>) &lt; &Phi;(A<sub>floor</sub>)</code> unmask the floor <code>a</code>.</li>
-            <li><strong>Stoichiometric &amp; turnover saturation walls:</strong> From Morrison mass balance <code>C<sub>tot,50</sub> = K<sub>d</sub> + [R]<sub>tot</sub>/2</code>, log-sensitivity is <code>&eta;<sub>stoich</sub> = &part; ln C<sub>tot,50</sub> / &part; ln K<sub>d</sub> = 1/(1 + &rho;/2)</code> (with <code>&rho; = [R]<sub>tot</sub>/K<sub>d</sub></code>; drops below <code>&epsilon;</code> once <code>&rho; &gt; 2(1/&epsilon; &minus; 1)</code>, e.g., <code>&rho; &gt; 18</code> for <code>10%</code>). With target turnover <code>k<sub>turn</sub></code>, effective residence lifetime <code>&tau;<sub>eff</sub> = (k<sub>turn</sub> + k<sub>off</sub>)<sup>&minus;1</sup></code> gives <code>&eta;<sub>turn</sub> = &part; ln &tau;<sub>eff</sub> / &part; ln(1/k<sub>off</sub>) = k<sub>off</sub>/(k<sub>turn</sub> + k<sub>off</sub>)</code>, while the high-dose plateau <code>&Phi;(a)</code> is invariant to <code>K<sub>d</sub> &gt; 0</code>.</li>
-          </ul>
+<p><span class="zh" lang="zh-CN">假设单一位点、平衡结合，靶点可接触的胞内游离浓度为 κc，κ 在考察的浓度范围内恒定。c 为胞外浓度，K 是靶点达到半占据时的胞内游离浓度。</span><span class="en" lang="en">Assume a single binding site at equilibrium. The free concentration at the target is κc, where c is the extracellular concentration and κ is constant over the dose range. K is the free concentration at half occupancy.</span></p>
+<div class="eq">A(c) = κc / (K + κc) = c / (K/κ + c)</div>
+<table class="numeric"><thead>
+<tr><th><span class="zh" lang="zh-CN">假设</span><span class="en" lang="en">Case</span></th><th>κ</th><th>K (nM)</th><th>K/κ (nM)</th></tr></thead><tbody>
+<tr><td><span class="zh" lang="zh-CN">原分子</span><span class="en" lang="en">Parent</span></td><td>0.10</td><td>10</td><td>100</td></tr>
+<tr><td><span class="zh" lang="zh-CN">结合增强</span><span class="en" lang="en">Tighter binding</span></td><td>0.10</td><td>2</td><td>20</td></tr>
+<tr><td><span class="zh" lang="zh-CN">仅暴露增加</span><span class="en" lang="en">Exposure only</span></td><td>0.50</td><td>10</td><td>20</td></tr>
+<tr><td><span class="zh" lang="zh-CN">结合变弱</span><span class="en" lang="en">Weaker binding</span></td><td>1.00</td><td>20</td><td>20</td></tr></tbody></table>
+<p><span class="zh" lang="zh-CN">只有 K/κ 出现在胞外曲线里。若在半占据点独立测得靶点处的游离浓度，就能在这个模型中读出 K。图中的胞内曲线按各自的假设计算，未使用实测暴露。真实信号的半幅也未必对应半占据。</span><span class="en" lang="en">Only K/κ enters the external curve. An independent measurement of free concentration at the target at half occupancy gives K in this model. The intracellular curves are conditional predictions. A real assay’s half-maximal signal need not mean half occupancy.</span></p>
+</details><h3><span class="zh" lang="zh-CN">下一笔预算，测更多分子，还是加测胞内暴露？</span><span class="en" lang="en">More compounds, or another measurement per compound?</span></h3>
+<div class="axes"><div><strong><span class="zh" lang="zh-CN">重复次数</span><span class="en" lang="en">Replicates</span></strong><div><span class="zh" lang="zh-CN">独立重复能降低均值的随机误差。即使没有噪声，胞外曲线也只确定了 K 与 κ 的比值。</span><span class="en" lang="en">Independent repeats reduce random error in the mean. Even an exact curve still gives only K/κ.</span></div></div>
+<div><strong><span class="zh" lang="zh-CN">分子与条件</span><span class="en" lang="en">Chemical and biological coverage</span></strong><div><span class="zh" lang="zh-CN">更多骨架和细胞背景能检验规律能否迁移。要分别留出新骨架和新细胞系，检查模型在哪一步失效。</span><span class="en" lang="en">More scaffolds and cell contexts let us test transfer. Hold out new scaffolds and new cell lines separately to locate failures.</span></div></div>
+<div><strong><span class="zh" lang="zh-CN">模型与算力</span><span class="en" lang="en">Model size and compute</span></strong><div><span class="zh" lang="zh-CN">更大的模型可能更善于利用结构或预训练提供的先验。固定数据，分别改变模型大小和训练算力，才能比较各自的收益。</span><span class="en" lang="en">Larger models may make better use of prior information from structure or pretraining. Hold the data fixed and vary model size and training compute separately.</span></div></div>
+<div><strong><span class="zh" lang="zh-CN">配对观测</span><span class="en" lang="en">Paired measurements</span></strong><div><span class="zh" lang="zh-CN">在胞外浓度为 20 nM 时，三种解释预测的胞内游离浓度分别是 2、10、20 nM。一次足够精确的暴露测量就能区分这三种情况。</span><span class="en" lang="en">At 20 nM outside, the predicted free concentrations inside are 2, 10 and 20 nM. A sufficiently precise exposure measurement can distinguish these three cases.</span></div></div>
+</div>
+<p><span class="zh" lang="zh-CN">再往前一步，即使准确预测了分子亲和力，换一个细胞系，暴露、靶点丰度和下游动力学都可能改变。要知道预测能否从分子尺度延伸到细胞尺度，还要在新细胞系上检验。</span><span class="en" lang="en">Moving from a molecule to a cell poses a further question. Even with binding known, predicting a signal in another cell type can require exposure, target abundance and downstream kinetics. Each step calls for its own independent readout.</span></p>
+<details id="evidence"><summary><span class="zh" lang="zh-CN">已有研究怎样衡量规模带来的收益？</span><span class="en" lang="en">What has scaling improved in published studies?</span></summary>
 
-          <div class="appendix-subhead">2. Direct actions for AIDD / QSAR / generative pipelines（对建模与分子生成的直接落地）</div>
-          <ul>
-            <li><strong>Loss &amp; readout head（跨细胞系/assay 去校准）：</strong>避免直接用 MSE 混拼不同细胞系的 <code>pIC<sub>50</sub></code>（实质是在硬拟合不同的未知 <code>&Phi;</code>）；改由分子编码器输出共享潜变量 <code>(log K<sub>d</sub>, a)</code>，为每个 assay 配轻量严格单调读出头 <code>&Phi;<sub>assay</sub></code>，并以<strong>同 assay 成对排序损失</strong>为主监督。</li>
-            <li><strong>Label decontamination（剔除 10 &mu;M 脏毒性标签）：</strong>在双读出表型数据集中，按待测分子偏离锚点探针 <code>(近端磷酸化, 活率)</code> 1D 轨道的残差自动降权，避免把高浓度非特异细胞毒当作真靶向活性喂进训练集。</li>
-            <li><strong>Low-drive multi-task masking（弱苗头阶段冻结天花板外推）：</strong>对仅在低驱动区（<code>u &le; 0.5–1</code>）有数据的初筛骨架，仅监督可辨识的初段斜率 <code>(1 &minus; a)/K<sub>d</sub></code>，掩蔽独立的 <code>E<sub>max</sub></code>/残余底预测头，待系列进入高驱动 H2L 区再解耦。</li>
-            <li><strong>Reward ceiling in BO &amp; molecular generation（生成/主动学习止损）：</strong>当预测 <code>K<sub>d</sub></code> 跨过 <code>[R]<sub>tot</sub>/2</code> 或 <code>k<sub>turn</sub>/k<sub>on</sub></code> 拐点（<code>&eta; &lt; 0.1–0.2</code>）时对亲和力奖励封顶，将多目标优化预算转向透膜性、游离分数 <code>f<sub>u</sub></code> 与代谢清除，或切换降解/共价模式以压低残余底 <code>a</code>。</li>
-            <li><strong>Negative guardrails from Manuscripts 1 &amp; 2（下方两篇动力学稿对 AIDD 的防踩坑约束）：</strong>勿用下游级联达峰时间（如 <code>pERK/pSTAT</code>）训练解离速率 <code>k<sub>off</sub></code> 反演模型（<code>C3</code> 证明 <code>k<sub>off</sub> &harr; k<sub>z</sub></code> 对称不可辨识）；亦勿在未核对 <code>k<sub>z</sub>/k<sub>el</sub></code> 时，把慢读出下的平坦洗脱曲线直接标成“无反弹”真阴性样本（<code>C4d</code> 带宽截断）。</li>
-          </ul>
-        </div>
-      </details>
-    </section>
+<p><span class="zh" lang="zh-CN"><a href="https://doi.org/10.1126/science.ade2574"><span class="zh" lang="zh-CN">Lin 等，Science，2023</span><span class="en" lang="en">Lin et al., Science, 2023</span></a>　将蛋白质语言模型扩大到 150 亿参数后，作者在序列表征中观察到原子分辨率的结构信息。这里评价的是从序列预测结构。</span><span class="en" lang="en"><a href="https://doi.org/10.1126/science.ade2574"><span class="zh" lang="zh-CN">Lin 等，Science，2023</span><span class="en" lang="en">Lin et al., Science, 2023</span></a>　The authors reported atomic-resolution structural information in representations as protein language models scaled to 15 billion parameters. Their task was structure prediction from sequence.</span></p>
+<p><span class="zh" lang="zh-CN"><a href="https://doi.org/10.1021/acs.jcim.6c01018"><span class="zh" lang="zh-CN">Schiebroek 等，JCIM，2026</span><span class="en" lang="en">Schiebroek et al., JCIM, 2026</span></a>　在先导优化的留出实验评估中，按靶点汇总、限定实验条件和按条件分任务三种策略的性能没有明显差异。数据量和标签一致性同时变化，这项比较无法单独估计样本量的作用。</span><span class="en" lang="en"><a href="https://doi.org/10.1021/acs.jcim.6c01018"><span class="zh" lang="zh-CN">Schiebroek 等，JCIM，2026</span><span class="en" lang="en">Schiebroek et al., JCIM, 2026</span></a>　In leave-assay-out tests for lead optimization, the authors found similar performance for pooling by target, matching assay conditions and multitask training by condition. Dataset size and label consistency varied together, so the comparison does not isolate a sample-size effect.</span></p>
+<p><span class="zh" lang="zh-CN">两项工作的问题、输入和评价指标都不同，不能合并推断生命科学有一条共同的规模定律。</span><span class="en" lang="en">The tasks, inputs and metrics differ. These studies cannot establish a shared scaling law for biology.</span></p>
+</details>
+<div class="tools scale-links"><a href="#learning"><span class="zh" lang="zh-CN">比较两种预算分配的实验设计 ↓</span><span class="en" lang="en">Comparing equal-cost designs ↓</span></a><a href="#paired-data"><span class="zh" lang="zh-CN">PROTAC 的配对测量 ↓</span><span class="en" lang="en">Paired PROTAC measurements ↓</span></a></div></div></section>
 
-    <section id="manuscripts">
-      <h2>Working Manuscripts</h2>
+<section class="split" id="bypass">
+<aside class="rail"><span class="num">02 / NOTE I</span><h2><span class="zh" lang="zh-CN">稳态与旁路</span><span class="en" lang="en">Steady-state bypasses</span></h2>
+<p class="flags"><span class="zh" lang="zh-CN">模型结果 · 审阅稿 v5</span><span class="en" lang="en">Model result · draft v5</span></p>
+<p><span class="zh" lang="zh-CN">本节的 c 表示已标定的清除强度。U(c) 是稳态信号相对于基线的比例。</span><span class="en" lang="en">Here c is a calibrated clearance setting. U(c) is the steady signal relative to baseline.</span></p><a href="prl1_vertex_cuts/letter-v5/main.pdf"><span class="zh" lang="zh-CN">阅读正文 ↗</span><span class="en" lang="en">Read the Letter ↗</span></a><a href="prl1_vertex_cuts/letter-v5/supplemental.pdf"><span class="zh" lang="zh-CN">补充材料 ↗</span><span class="en" lang="en">Supplement ↗</span></a></aside>
+<div class="content">
 
-      <article class="paper">
-        <h3>1. Nonautonomous Kinetic Bounds and Monotone-Invariant Switch Identifiability</h3>
-        <div class="paper-meta">Primary working draft (4 pp. + 6 pp. supplemental) &middot; 14 Lean 4.16.0 theorems (<code>K1a–K4c</code>) &middot; 8 Python unit tests</div>
-        <div class="paper-zh">主文（瞬时非线性读出 &Phi;）：时变药代浓度下，协同二聚体洗脱反超的精确分界（&alpha; &lt; 1）、非平衡开关在缓慢清除下的衰减上界，以及二聚体破坏剂的临界解聚条件。</div>
-        <ul>
-          <li>Independent two-site dimers preserve the binomial manifold for arbitrary <code>c(t) &ge; 0</code> with universal upper bound <code>Y(t) &le; &Phi;(1/2)</code> (<code>K1a–K1c</code>); cooperative washout exceeds the static peak iff <code>&alpha; &lt; 1</code> for every strictly increasing <code>&Phi;</code> (<code>K2a–K2c</code>).</li>
-          <li>Primed two-state nonequilibrium switches (monomeric kinetic latches) obey a Lyapunov rebinding upper bound, a logarithmic-mean peak-time bracket, and finite-<code>r</code> slow-clearance attenuation <code>L<sub>A</sub>(t) &le; &nu;/(1 + &nu;/max(1, r)) &lt; &nu;</code> (<code>K3a–K3e</code>); dimer disruptors abolish paradoxical activation for <code>f &ge; (1 + K<sub>A</sub>)/2</code> while preserving &Phi;-invariant crossover doses <code>c<sub>cross</sub></code> (<code>K4a–K4c</code>).</li>
-        </ul>
-        <p class="caveat">
-          Empirical status (boundary-by-boundary): four published datasets (SK-MEL-2 9-RAFi, PLX8394, ELV-3111 vs. Naporafenib, JAK2 ruxolitinib vs. CHZ868) are scored per bound; the quantitative PLX8394 threshold (unmeasured <code>K<sub>A</sub></code>) and slow-clearance attenuation remain marked <em>undecided</em>.
-        </p>
-        <div class="paper-links">
-          <a href="prl2_kinetic_bridge/manuscript/main.pdf">Draft PDF (4p)</a>
-          <a href="prl2_kinetic_bridge/manuscript/supplemental.pdf">Supplemental (6p)</a>
-          <a href="https://github.com/chlorogenic/kinetic-control-bounds/blob/main/lean/KineticMonotoneBridge.lean">Lean 4 source</a>
-          <a href="interactive/prl_trilogy_parameter_explorer.html#note2">Interactive plot</a>
-        </div>
-      </article>
+<h3><span class="zh" lang="zh-CN">只问有没有旁路，要测几次？</span><span class="en" lang="en">How many measurements reveal a bypass?</span></h3>
+<p><span class="zh" lang="zh-CN">上例中，整条曲线也分不开两个参数。换一个问题，有限次测量就能给出答案。设物质从源点流向读出端，在途中选定一些状态加快清除。有没有一条路可以绕过所有这些状态？</span><span class="en" lang="en">In the previous example the full curve leaves two parameters confounded. A different question has a finite answer. Increase removal at selected states between a source and a readout. Can material reach the readout without visiting any of them?</span></p>
+<p><span class="zh" lang="zh-CN">下面两个强连通网络都有四个状态。两个中间态的额外清除率都是 16c，源点总流出率都为 g = 3/2。两个网络在基线和三个正清除强度下的读数完全相同。</span><span class="en" lang="en">Both strongly connected networks below have four states, two intermediate states with added removal 16c, and the same total source exit rate g = 3/2. Their baseline and three positive readings agree exactly.</span></p><figure id="scan">
+<div class="panelhead"><span class="num"><span class="zh" lang="zh-CN">清除扫描　/　精确模型</span><span class="en" lang="en">CLEARANCE SCAN　/　EXACT MODEL</span></span></div>
+<div class="scanlayout">
+<div><svg viewBox="0 0 448 244" id="scanplot" role="img"></svg></div>
+<div class="readings"><div class="num" id="atC"></div>
+<div class="pair"><i class="key"></i><span class="zh" lang="zh-CN">无旁路</span><span class="en" lang="en">Cut</span><strong id="cutRead"></strong></div>
+<div class="pair"><i class="key rust"></i><span class="zh" lang="zh-CN">有旁路</span><span class="en" lang="en">Bypass</span><strong id="bypRead"></strong></div>
+<p id="scantext" aria-live="polite"></p></div>
+</div>
+<div class="query"><span class="zh" lang="zh-CN">查看清除强度 c</span><span class="en" lang="en">Inspect c</span><div class="picker"><button type="button" data-setting="1"><span class="zh" lang="zh-CN">1</span><span class="en" lang="en">1</span></button><button type="button" data-setting="2"><span class="zh" lang="zh-CN">2</span><span class="en" lang="en">2</span></button><button type="button" data-setting="4"><span class="zh" lang="zh-CN">4</span><span class="en" lang="en">4</span></button><button type="button" data-setting="8"><span class="zh" lang="zh-CN">8</span><span class="en" lang="en">8</span></button><button type="button" data-setting="16"><span class="zh" lang="zh-CN">16</span><span class="en" lang="en">16</span></button><button type="button" data-setting="∞"><span class="zh" lang="zh-CN">∞</span><span class="en" lang="en">∞</span></button></div></div>
+<figcaption><span class="zh" lang="zh-CN">深色圆点标出三个读数重合的正清除强度。横轴用 c/(4+c) 压缩，刻度标原始 c。∞ 是模型极限，不能作为测量点。</span><span class="en" lang="en">Dark dots mark the three shared positive settings. The axis maps c to c/(4+c) and shows the original values. Infinity is a model limit, never a measurement.</span></figcaption>
+</figure>
+<p><span class="zh" lang="zh-CN"><strong>判定旁路有无，最坏情况下需要与恢复整条响应曲线同样多的测量。</strong> 考虑具有共同正基础损失率的有限开放 Markov 网络，固定输入、转移速率和非负线性读出。至多 s 个状态的附加清除率与 c 成正比。给定正基线，测量 2s 个不同正清除强度下的精确稳态响应就足够了。即使根据先前读数逐次选点，确定性方案也无法保证用更少的测量完成判定。</span><span class="en" lang="en"><strong>In the worst case, the yes-or-no decision costs as many measurements as recovering the whole response.</strong> In a finite open Markov network with a common positive basal loss rate, fix the input, transitions and nonnegative linear readout. With a known positive baseline and at most s states subject to additional losses proportional to c, 2s distinct positive settings suffice for exact steady readings. Even a deterministic adaptive protocol cannot guarantee fewer.</span></p>
+<p class="fine"><span class="zh" lang="zh-CN">这条界限计算的是同一网络需要多少种清除强度。它没有给出训练模型需要多少个分子，也没有规定学习曲线的形状。</span><span class="en" lang="en">This count concerns distinct interventions on one network. It specifies neither the sample size for training a model nor the shape of a learning curve.</span></p>
+<details id="flux"><summary><span class="zh" lang="zh-CN">为什么标定源点总流出率 g 还会有歧义？</span><span class="en" lang="en">Why can calibration of the source exit rate g leave ambiguity?</span></summary>
 
-      <article class="paper">
-        <h3>2. Slow-Clearance Mechanism Separation Across Arbitrary Linear Signaling Cascades</h3>
-        <div class="paper-meta">Cascade extension (4 pp. + 7 pp. supplemental) &middot; 16 Lean 4.16.0 declarations (10 theorems <code>C1a–C4e</code> + 6 helper lemmas) &middot; 9 Python unit tests</div>
-        <div class="paper-zh">续篇（多级信号级联滤波）：经过任意 N 级线性低通级联后，先固定级联再缓慢撤药（k<sub>el</sub> &rarr; 0<sup>+</sup>）仍可分离二聚体与非平衡开关；但若读出过慢（k<sub>z</sub>/k<sub>el</sub> &rarr; 0），二聚体信号亦被滤平，且下游达峰时间无法反推解离速率 k<sub>off</sub>。</div>
-        <ul>
-          <li>Replaces instantaneous readout <code>Y(t) = &Phi;(A(t))</code> by a fixed <code>N</code>-stage linear low-pass cascade <code>&zdot;<sub>j</sub> = k<sub>j</sub>(z<sub>j-1</sub> &minus; z<sub>j</sub>)</code>: inductive <code>L<sup>&infin;</sup></code>-contraction forwards upstream upper bounds uniformly in <code>(N, k<sub>j</sub>, &Phi;)</code> (<code>C1a–C2</code>).</li>
-          <li>Under the ordered limit (fix <code>(N, k<sub>j</sub>)</code> first, then <code>k<sub>el</sub> &rarr; 0<sup>+</sup></code>), cooperative dimers are bracketed two-sidedly in <code>P<sub>ss</sub>(&alpha;) &plusmn; &epsilon;</code> while finite-<code>r</code> latches attenuate below <code>&gamma;</code> (<code>C4e</code>). Reversing the limit order (<code>k<sub>z</sub>/k<sub>el</sub> &rarr; 0</code>) suppresses dimers beneath <code>(4/&radic;&alpha;)(k<sub>z</sub>/k<sub>el</sub>) &rarr; 0</code> (<code>C4d</code>), and 3-pole <code>k<sub>off</sub> &harr; k<sub>z</sub></code> symmetry prevents residence-time inversion from washout timing (<code>C3</code>).</li>
-        </ul>
-        <p class="caveat">
-          Empirical status (convolution fiber): monotone <code>pJAK2</code> decay vs. delayed ~60 min <code>pSTAT</code> peak rules out instantaneous <code>Y = &Phi;(A)</code>; same-compound, free-exposure-matched fast-vs-slow withdrawal experiments remain <em>open</em>.
-        </p>
-        <div class="paper-links">
-          <a href="prl3_cascade_bounds/manuscript/main.pdf">Draft PDF (4p)</a>
-          <a href="prl3_cascade_bounds/manuscript/supplemental.pdf">Supplemental (7p)</a>
-          <a href="https://github.com/chlorogenic/kinetic-control-bounds/blob/main/lean/CascadeFilteredBounds.lean">Lean 4 source</a>
-          <a href="interactive/prl_trilogy_parameter_explorer.html#note3">Interactive plot</a>
-        </div>
-      </article>
+<p><span class="zh" lang="zh-CN">在工作稿指定的 s + 2 态网络中，基础损失率、输入和读出端回到源点的速率均为 1，中间态共同增加 kc 的损失。记 B 为读出基线，U 为归一化响应。将平衡方程形式上代入 c = −1/k，中间态对环境的损失正好抵消。由总量和源点平衡得到</span><span class="en" lang="en">In the specified network of s + 2 states, basal loss, source input and the readout-to-source rate are all one. Each intermediate acquires loss kc. Write B for the baseline and U for the normalized response. Formally evaluating at c = −1/k cancels the intermediates’ environmental losses. Total and source balances then give</span></p>
+<div class="eq">B(g + 1) U(−1/k) = g − 1 − φ</div>
+<p><span class="zh" lang="zh-CN">φ 是在这个形式点由中间态直接回到源点的额外通量。这里没有施加负清除。给定 B 和 g，确定这个外推值等价于确定 φ。上图两个网络的 φ 分别为 17/126 和 3121/24192。</span><span class="en" lang="en">Here φ is the extra flux returning directly from an intermediate at the formal point. No negative clearance is applied. Given B and g, fixing this extrapolated value is equivalent to fixing φ. The two examples have φ equal to 17/126 and 3121/24192, respectively.</span></p>
+<table><thead>
+<tr><th><span class="zh" lang="zh-CN">观测条件</span><span class="en" lang="en">Known information</span></th><th><span class="zh" lang="zh-CN">最坏所需正点数</span><span class="en" lang="en">Worst-case settings</span></th></tr></thead><tbody>
+<tr><td><span class="zh" lang="zh-CN">一般网络，已知基线</span><span class="en" lang="en">General network, baseline known</span></td><td>2s</td></tr>
+<tr><td><span class="zh" lang="zh-CN">指定网络，已知 B、g，仅读出端回流</span><span class="en" lang="en">Specified network, B and g, sole return from readout</span></td><td>2s − 1</td></tr>
+<tr><td><span class="zh" lang="zh-CN">同上，另有速率未知的中间态回流</span><span class="en" lang="en">Same, with an extra intermediate return at an unknown rate</span></td><td>2s</td></tr></tbody></table>
+<p><span class="zh" lang="zh-CN">只有读出端回流时，φ = 0。标定 g 提供一个额外标量，替代一次扫描，插值条件总数仍为 2s + 1。</span><span class="en" lang="en">With the sole return, φ = 0. Calibrating g provides one extra scalar in place of a scan point. There are still 2s + 1 interpolation conditions.</span></p>
+</details>
+<details id="limits"><summary><span class="zh" lang="zh-CN">图上的 32.8% 和文稿里的 19.1% 分别指什么？</span><span class="en" lang="en">Why does the plot show 32.8% and the paper report 19.1%?</span></summary>
 
-      <div class="tools-row">
-        <span><strong>Interactive exploration:</strong> inspect phase boundaries, unknown-<code>&Phi;</code> distortion, and the 40-declaration dependency graph directly in the browser.</span>
-        <span>
-          <a href="interactive/prl_trilogy_parameter_explorer.html#note2">Parameter Explorer</a>
-          &nbsp;&middot;&nbsp;
-          <a href="interactive/trilogy_theorem_map.html">Theorem Dependency Map</a>
-        </span>
-      </div>
+<p><span class="zh" lang="zh-CN">图中固定 c = 1、2、4，两个极限为 0 和 21/64。用下面的两条式子可直接复算。</span><span class="en" lang="en">For the fixed settings 1, 2 and 4, the displayed pair has limits 0 and 21/64. Its responses are</span></p>
+<div class="eq">U₀(c) = (16 + 93c/8) / (16 + 17c + c²)<br>U₁(c) = (1 + 15c/4 + 21c²/64) / (1 + 17c/4 + c²)</div>
+<p><span class="zh" lang="zh-CN">换成文稿图 2 的问题，固定上面的无旁路网络、g = 3/2 和额外未知回流，允许在 0 &lt; c ≤ 4 内优化三个正设置。对每种确定性方案，先求所有相容网络的极限比例上确界，再对方案取下确界，得到 34391/179899 ≈ 19.12%。与之匹配的旁路网络可随选点改变。图中的 8 和 16 只用于区分这对指定曲线，超出了这个优化窗口。</span><span class="en" lang="en">Figure 2 of the Letter fixes the cut response, g = 3/2 and the extra unknown return, and allows three positive queries in 0 &lt; c ≤ 4. The infimum over deterministic designs of the supremum of compatible limiting fractions is 34391/179899 ≈ 19.12%. The matching network can vary with the design. Settings 8 and 16 above illustrate separation of this pair outside the optimization window.</span></p>
+<p><span class="zh" lang="zh-CN">有测量误差时，若另有局部清除比标定，一次读数有时能证实足够大的旁路。这个单侧检验不能保证排除任意小的旁路。有限时间的分子剂量读数也不能直接用来检验 2s 阈值。</span><span class="en" lang="en">With bounded error and local clearance calibration, a single reading can sometimes certify a sufficiently large bypass. This one-sided test cannot rule out every small bypass. Finite-time molecular assays do not directly test the 2s threshold.</span></p>
+</details></div></section>
 
-      <details class="appendix">
-        <summary>&#9656; Additional steady-state note (applied mathematics / NESS topology): Directed Vertex Cuts and Linear Subadditivity (4p draft, 10 Lean theorems)</summary>
-        <div class="appendix-body">
-          <p>
-            A separate steady-state (NESS) working note analyzing open linear Markov networks <code>(&gamma;I &minus; W + diag(r))x = b</code>: M-matrix resolvent asymptotic lower bound <code>H<sup>&infin;</sup>(S) = 0</code> iff <code>S</code> forms a directed vertex cut; rank-1 Schur-complement reduction and linear subadditivity (<code>&Sigma; &le; 0</code>); finite-rate two-sink survival phase band <code>max(0, u<sub>1</sub>+u<sub>2</sub>&minus;1) &le; u<sub>12</sub> &le; min(u<sub>1</sub>, u<sub>2</sub>)</code>; and extension to the open chemical master equation.
-          </p>
-          <p class="caveat">
-            Empirical status (caveat B1): state-dependent clearance cut causal audit on KRAS explicitly flags that effective cellular inactivation rates can differ from purified hydrolysis constants by 1–2 orders of magnitude.
-          </p>
-          <div class="paper-links">
-            <a href="prl1_vertex_cuts/manuscript/main.pdf">Draft PDF (4p)</a>
-            <a href="prl1_vertex_cuts/manuscript/supplemental.pdf">Supplemental (16p)</a>
-            <a href="https://github.com/chlorogenic/kinetic-control-bounds/blob/main/lean/OpenSystemKineticHorizon.lean">Lean 4 source</a>
-            <a href="interactive/prl_trilogy_parameter_explorer.html#note1">Interactive plot</a>
-          </div>
-        </div>
-      </details>
-    </section>
+<section class="split" id="overview">
+<aside class="rail"><span class="num">03 / NOTES II + III</span><h2><span class="zh" lang="zh-CN">洗脱与峰时</span><span class="en" lang="en">Washout and peak time</span></h2>
+<p><span class="zh" lang="zh-CN">工作稿 II、III 合并解读。这里考察浓度随时间变化时的信号。</span><span class="en" lang="en">A joint reading of Notes II and III on signals under time-varying exposure.</span></p><a href="prl_kinetics_merged/main.pdf"><span class="zh" lang="zh-CN">阅读合稿 ↗</span><span class="en" lang="en">Combined paper ↗</span></a><a href="#compare"><span class="zh" lang="zh-CN">调节协同性 ↓</span><span class="en" lang="en">Vary cooperativity ↓</span></a><a href="#boundary"><span class="zh" lang="zh-CN">静态筛查边界 ↓</span><span class="en" lang="en">Static assays ↓</span></a></aside>
+<div class="content">
 
-    <section id="usage">
-      <h2>Model Invocation &amp; Citation</h2>
-      <p>
-        Both analytical bounds and stiff Radau ODE integrators (<code>numpy</code> + <code>scipy</code>) are exposed through a lightweight Python facade <code>kinetic_bounds.py</code>. External screening or ML pipelines can install directly from GitHub without modifying internal paths.
-      </p>
+<h3><span class="zh" lang="zh-CN">药物洗脱后，峰值能告诉我们什么？</span><span class="en" lang="en">What does a peak after drug washout tell us?</span></h3>
+<p><span class="zh" lang="zh-CN">结合状态改变可以引起反弹，下游信号传递也会推迟峰值。先固定静态峰，改变产生协同性的速率，看看洗脱时会发生什么。</span><span class="en" lang="en">Binding transitions can produce a rebound. Downstream signaling can delay it. Hold the static peak fixed and vary which rates generate cooperativity.</span></p><figure id="compare">
+<div class="figgrid">
+<div>
+<h3><span class="zh" lang="zh-CN">相同的静态峰，两种洗脱轨迹</span><span class="en" lang="en">One static peak, two washout traces</span></h3><svg id="chart" role="img" viewBox="0 0 480 242"></svg></div>
+<div>
+<div class="control"><label for="alpha"><span class="zh" lang="zh-CN">协同性参数</span><span class="en" lang="en">Cooperativity</span> &nbsp;α = K<sub>d,1</sub>/K<sub>d,2</sub></label><strong><output for="alpha" id="aval">0.25</output></strong></div>
+<input id="alpha" type="range" min="-3" max="3" step="0.05" value="-2">
+<div class="buttons"><button data-v="-2">α = 0.25</button><button data-v="0">α = 1</button><button data-v="2">α = 4</button></div>
+<div class="legend">
+<div><i class="key static"></i><span class="zh" lang="zh-CN">静态峰</span><span class="en" lang="en">Static peak</span> <b id="ss"></b></div>
+<div><i class="key"></i><span class="zh" lang="zh-CN">纯解离协同</span><span class="en" lang="en">Off-rate only</span> <b id="off"></b></div>
+<div><i class="key rust"></i><span class="zh" lang="zh-CN">纯结合协同</span><span class="en" lang="en">On-rate only</span> <b>0.500</b></div>
+</div>
+<p id="interpret" aria-live="polite"></p>
+</div></div>
+<figcaption><span class="zh" lang="zh-CN">解析模型示例。初始二聚体完全双占据，随即将游离药物浓度降为零。纵轴是单占据比例 D₁，横轴是无量纲时间 τ = k<sub>off,1</sub> t。两条曲线使用相同的 α 和第一步解离速率。水平线表示跨浓度的静态峰。</span><span class="en" lang="en">Analytical illustration. Start with fully occupied dimers and set free drug to zero. The curves share α and the first dissociation rate. The vertical axis is the singly occupied fraction D₁. Time is scaled as τ = k<sub>off,1</sub> t. The horizontal line is the maximum across steady-state doses.</span></figcaption>
+</figure>
 
-      <div class="code-head">
-        <span>Python installation &amp; minimal example (bounds + time-varying PK ODEs)</span>
-        <button type="button" class="copy-btn" onclick="copyBlock('code-py', this)">Copy</button>
-      </div>
-      <pre id="code-py"><code># Install directly from GitHub (Python &gt;= 3.10, numpy, scipy)
+<article>
+
+<p class="flags"><span class="zh" lang="zh-CN">模型定理 · 指定初态与读出</span><span class="en" lang="en">MODEL RESULTS · SPECIFIED INITIAL STATES AND READOUT</span></p>
+
+<h3><span class="zh" lang="zh-CN">哪些关系不受读出尺度影响？</span><span class="en" lang="en">What survives an unknown readout?</span></h3>
+
+<p><span class="zh" lang="zh-CN">若同一实验条件下的读出满足 Y = Φ(A)，且 Φ 严格递增、无记忆，信号的顺序、达到峰值的位置和与基线相等的位置都保留。倍数变化和不同实验之间的绝对幅度没有这种保证。</span><span class="en" lang="en">A shared, strictly increasing, memoryless readout Y = Φ(A) preserves order, peak locations and equality to baseline. It need not preserve fold changes or absolute amplitudes across assays.</span></p>
+
+<p><span class="zh" lang="zh-CN">独立等价位点从二项分布出发，单占据比例最多为 1/2，达到半占据时取等。若协同性仅来自解离，上图中洗脱峰高于静态峰当且仅当 α &lt; 1。若协同性仅来自结合，方向反转。因此，超调本身不能证明存在非平衡开关。</span><span class="en" lang="en">For independent identical sites with a binomial initial distribution, the singly occupied fraction reaches its ceiling of 1/2 only at half occupancy. For off-rate cooperativity alone, washout exceeds the static peak exactly when α &lt; 1. For on-rate cooperativity alone the direction reverses. Overshoot alone cannot establish a kinetic latch.</span></p>
+
+<details><summary><span class="zh" lang="zh-CN">K1、K2、K4　推导与可辨识条件</span><span class="en" lang="en">K1, K2, K4　Derivation and scope</span></summary>
+
+<p><span class="zh" lang="zh-CN">记 ρ 为第二步与第一步的微观速率之比。静态峰取决于 α，瞬时洗脱轨迹则由解离速率决定。</span><span class="en" lang="en">Let ρ denote the second-to-first microscopic rate ratio. The static peak depends on α, while the pure washout trajectory depends on the off-rates.</span></p>
+
+<div class="eq">α = ρ<sub>on</sub> / ρ<sub>off</sub> &nbsp;·&nbsp; P<sub>ss</sub> = 1/(1+√α)<br>τ = k<sub>off,1</sub> t &nbsp;·&nbsp; r = 2ρ<sub>off</sub><br>D₁(τ) = r(e<sup>−τ</sup> − e<sup>−rτ</sup>)/(r−1) &nbsp; (r ≠ 1)<br>D₁(τ) = τe<sup>−τ</sup> &nbsp; (r = 1)</div>
+
+<p><span class="zh" lang="zh-CN">K2b 针对纯解离协同，此时 ρ<sub>on</sub> = 1，r = 2/α。图中的纯结合协同是另一组对照，取 ρ<sub>off</sub> = 1，代入 K2a 得 r = 2，洗脱峰恒为 1/2。若 α 已知且不等于 1，限定在这两种假设内，峰值顺序能区分二者。若结合与解离都在变，仅凭两个未知尺度的峰值无法分别估计两种速率。</span><span class="en" lang="en">K2b assumes off-rate cooperativity alone, with ρ<sub>on</sub> = 1 and r = 2/α. The on-rate control uses ρ<sub>off</sub> = 1, giving r = 2 and a washout peak of 1/2 by K2a. For known α ≠ 1 the peak ordering distinguishes these two restricted hypotheses. When both rates change, two uncalibrated peak heights alone cannot identify both rate ratios.</span></p>
+
+<p><span class="zh" lang="zh-CN">K4 的单体–二聚体平衡模型中，f ≥ (1+K<sub>A</sub>)/2 足以抑制静态反常激活。对应的储库上界按 1/f 缩小。K4c 中五类机制的四位编码是预先指定的。Lean 检验了这些编码互异，仍需独立证明真实机制满足各自的编码。</span><span class="en" lang="en">In the K4 monomer–dimer equilibrium, f ≥ (1+K<sub>A</sub>)/2 suffices to suppress static paradoxical activation. The reservoir bound scales as 1/f. K4c assigns four-bit codes to five classes by definition. Lean checks that the codes are distinct. Their assignment to real mechanisms would require independent justification.</span></p>
+</details>
+</article>
+<article>
+
+<h3><span class="zh" lang="zh-CN">为什么完整曲线也可能分不清速率？</span><span class="en" lang="en">When is even a full trace ambiguous?</span></h3>
+
+<p><span class="zh" lang="zh-CN">预激活开关从全部结合状态开始，瞬时洗脱后释放活性分子。若下游再经过一级初值为零的线性低通滤波，解离速率和滤波速率可以交换，整条下游曲线不变。</span><span class="en" lang="en">Start with a fully bound primed pool. After instantaneous washout, active molecules are released and measured through one initially empty linear low-pass stage. Swapping the dissociation and filter rates leaves the entire downstream trace unchanged.</span></p>
+
+<div class="eq">ẑ(s) = k<sub>off</sub> k<sub>z</sub> / [(s+k<sub>off</sub>)(s+k<sub>deact</sub>)(s+k<sub>z</sub>)]</div>
+
+<p><span class="zh" lang="zh-CN">例如，固定失活速率为 1，(k<sub>off</sub>, k<sub>z</sub>) 取 (2, 0.4) 或 (0.4, 2)，测到的曲线完全相同，解离速率却相差五倍。增加同一通道的采样点无法打破这个对称性。独立测量下游响应速度，才有机会判断哪个速率对应药物解离。</span><span class="en" lang="en">At a deactivation rate of 1, the pairs (2, 0.4) and (0.4, 2) for (k<sub>off</sub>, k<sub>z</sub>) give identical traces despite a fivefold difference in dissociation. Denser sampling of that channel preserves the ambiguity. An independent estimate of filter speed can resolve the assignment.</span></p>
+</article>
+<article>
+
+<h3><span class="zh" lang="zh-CN">换一种清除方案，能区分两种机制吗？</span><span class="en" lang="en">Can a different clearance protocol separate the mechanisms?</span></h3>
+<p><span class="zh" lang="zh-CN"><strong>固定起始暴露，看峰时。</strong> 在合稿指定的初态和固定滤波器下，若指数清除很慢，且二聚体起始浓度高于静态最优浓度，二聚体在接近最优浓度时达峰，预激活池在接近起始浓度时达峰。若起点不高于最优值，这两个相对峰位的极限重合。</span><span class="en" lang="en"><strong>Fixed initial exposure, peak timing.</strong> With the stated initial conditions and fixed filters, sufficiently slow exponential clearance separates the relative peak locations when the dimer starts above its static optimum. It peaks near the optimum, whereas the primed pool peaks near its starting concentration. At or below the optimum the limiting relative locations coincide.</span></p>
+<h4><span class="zh" lang="zh-CN">随清除减慢而提高起始暴露，比较峰高</span><span class="en" lang="en">Peak heights when initial exposure rises as clearance slows</span></h4>
+
+<p><span class="zh" lang="zh-CN">固定有限个正速率的一阶低通级联和二聚体速率。若起始暴露与初值满足下列条件，指数清除足够慢时，滤波后的二聚体峰趋近静态峰，预激活开关的峰值上界趋于零。两者经过同一个严格递增读出后仍保持次序。</span><span class="en" lang="en">Fix finitely many first-order low-pass stages with positive rates and fix the dimer rates. Under the initial conditions below, sufficiently slow exponential clearance brings the filtered dimer peak near its static maximum while the latch peak bound goes to zero. A shared strictly increasing readout preserves their ordering.</span></p>
+
+<p><strong><span class="zh" lang="zh-CN">关键条件</span><span class="en" lang="en">Key condition</span></strong>　<span class="zh" lang="zh-CN">记 u(t) = u₀e<sup>−k<sub>el</sub>t</sup>，u₀ = c₀/K<sub>d</sub>，γ = k<sub>el</sub>/k<sub>deact</sub>。K3e 的开关上界要求 u₀ ≥ 1/γ。固定有限起始浓度、一味减慢清除，会离开这个定理的适用范围。</span><span class="en" lang="en">Write u(t) = u₀e<sup>−k<sub>el</sub>t</sup>, u₀ = c₀/K<sub>d</sub> and γ = k<sub>el</sub>/k<sub>deact</sub>. The K3e latch bound requires u₀ ≥ 1/γ. Taking clearance arbitrarily slow at fixed finite starting exposure eventually violates this hypothesis.</span></p>
+
+<details><summary><span class="zh" lang="zh-CN">K3b/e、C4c–e　初值、带宽和固定暴露反例</span><span class="en" lang="en">K3b/e, C4c–e　Initial conditions, bandwidth and a counterexample</span></summary>
+
+<p><span class="zh" lang="zh-CN">开关从 (L<sub>B</sub>, L<sub>A</sub>) = (1, 0) 出发，各滤波级初值为零。任意非负暴露下，再结合不能使峰值超过瞬时洗脱上界。满足上面的指数清除条件时，令 r = k<sub>off</sub>/k<sub>deact</sub>，则</span><span class="en" lang="en">For an initial latch state (L<sub>B</sub>, L<sub>A</sub>) = (1, 0) and empty filters, rebinding under nonnegative exposure cannot lift the peak above the instantaneous washout bound. Under the stated exponential protocol, write r = k<sub>off</sub>/k<sub>deact</sub>.</span></p>
+
+<div class="eq">0 ≤ z<sub>N,L</sub>(t) ≤ γ / [1 + γ / max(1, r)] &lt; γ</div>
+
+<p><span class="zh" lang="zh-CN">二聚体从平衡出发，u₀ ≥ 2/√α，每级初值在 0 和 P<sub>ss</sub> 之间。对 0 &lt; ε ≤ P<sub>ss</sub>/2，存在依赖于系统参数的清除阈值，使开关始终低于 ε、二聚体在某时刻超过 P<sub>ss</sub>−ε。若一级滤波速率也随清除减慢，准平衡输入下的 C4d 给出 z₁ ≤ (4/√α) k<sub>z</sub>/k<sub>el</sub>，此时峰也可能被滤平。</span><span class="en" lang="en">Start the dimer at equilibrium with u₀ ≥ 2/√α and each filter in [0, P<sub>ss</sub>]. For 0 &lt; ε ≤ P<sub>ss</sub>/2, a system-dependent clearance threshold keeps the latch below ε and allows the dimer to exceed P<sub>ss</sub>−ε. With a jointly slowing single filter and quasi-equilibrium input, C4d gives z₁ ≤ (4/√α) k<sub>z</sub>/k<sub>el</sub>. A sufficiently slow reporter can therefore mask the peak.</span></p>
+
+<p><strong><span class="zh" lang="zh-CN">固定起始暴露的数值对照</span><span class="en" lang="en">Numerical control at fixed starting exposure</span></strong>　u₀ = 10, k<sub>off</sub> = k<sub>deact</sub> = k<sub>z</sub> = 1. <span class="zh" lang="zh-CN">下表比较同一时刻的状态值，末行将药物暴露保持恒定。</span><span class="en" lang="en">Values are taken at one time point. The last row holds exposure constant.</span></p>
+
+<table class="numeric"><thead>
+<tr><th>γ</th><th>L<sub>A</sub>(1)</th><th>z₁(1)</th><th>u₀ ≥ 1/γ</th></tr></thead><tbody>
+
+<tr><td>0.1</td><td>0.08362</td><td>0.05012</td><td><span class="zh" lang="zh-CN">满足</span><span class="en" lang="en">Yes</span></td></tr>
+
+<tr><td>0.01</td><td>0.07829</td><td>0.04825</td><td><span class="zh" lang="zh-CN">不满足</span><span class="en" lang="en">No</span></td></tr>
+
+<tr><td>0.001</td><td>0.07777</td><td>0.04806</td><td><span class="zh" lang="zh-CN">不满足</span><span class="en" lang="en">No</span></td></tr>
+<tr class="hi"><td>0</td><td>0.07771</td><td>0.04804</td><td>—</td></tr>
+</tbody></table>
+
+<p><span class="zh" lang="zh-CN">这里的早期峰包含初始状态的松弛。即使恒药，总池也在消耗，长期没有正的活性稳态。若关注清除本身新增的信号，可把同初态恒药轨迹作为参照，并单独报告两条曲线的差。这是后续可检验的观测量。</span><span class="en" lang="en">The early signal includes relaxation from the prepared state. Even at constant exposure the total pool is depleted, so there is no positive steady activity. A follow-up study could compare with a constant-exposure trace from the same initial state to quantify additional signal associated with clearance.</span></p>
+</details>
+</article>
+</div></section>
+
+<section class="split" id="discussion">
+<aside class="rail"><span class="num">04 / DISCUSSION</span><h2><span class="zh" lang="zh-CN">应用讨论</span><span class="en" lang="en">Applications</span></h2>
+<p><span class="zh" lang="zh-CN">将模型条件与实际读数逐项对照。下述应用仍需独立验证。</span><span class="en" lang="en">These applications require tests against the measurement conditions of each assay.</span></p>
+<a href="#boundary"><span class="zh" lang="zh-CN">药物筛查</span><span class="en" lang="en">Screening</span></a><a href="#raf"><span class="zh" lang="zh-CN">RAF 数据</span><span class="en" lang="en">RAF data</span></a><a href="#ml"><span class="zh" lang="zh-CN">机器学习</span><span class="en" lang="en">Machine learning</span></a><a href="#clinical"><span class="zh" lang="zh-CN">临床撤药</span><span class="en" lang="en">Clinical withdrawal</span></a></aside>
+<div class="content">
+<article id="boundary">
+
+<p class="flags"><span class="zh" lang="zh-CN">模型推论与筛查建议</span><span class="en" lang="en">MODEL IMPLICATIONS FOR SCREENING</span></p>
+
+<h3><span class="zh" lang="zh-CN">药物筛查要保留哪些信息？</span><span class="en" lang="en">Which assay details matter?</span></h3>
+
+<p><span class="zh" lang="zh-CN">同一个终点数值可能来自不同的浓度历史、孵育时间和报告系统。筛查表里保留游离暴露、处理时长、洗脱方式、读出层级以及原始采样范围，才能判断哪些分子可以比较。</span><span class="en" lang="en">The same endpoint can arise from different exposures, incubation times and reporters. To decide which compounds can be compared, retain free exposure, duration, washout protocol, reporter level and the sampled dose range.</span></p>
+
+<table class="cases"><thead>
+<tr><th><span class="zh" lang="zh-CN">观测</span><span class="en" lang="en">Signal</span></th><th><span class="zh" lang="zh-CN">保留的判断</span><span class="en" lang="en">Useful inference</span></th><th><span class="zh" lang="zh-CN">需要再核对</span><span class="en" lang="en">Follow-up</span></th></tr></thead><tbody>
+
+<tr><td><span class="zh" lang="zh-CN">双药共滴定</span><span class="en" lang="en">Co-titration</span></td><td><span class="zh" lang="zh-CN">同位点加和模型预言直线等效应线。3×3 网格可用于初步检查。</span><span class="en" lang="en">A shared-site additive model predicts straight isoboles. A 3×3 grid offers an initial check.</span></td><td><span class="zh" lang="zh-CN">用独立结合证据区分同位点与其他等效模型。</span><span class="en" lang="en">Use independent binding evidence to distinguish alternative models.</span></td></tr>
+
+<tr><td><span class="zh" lang="zh-CN">近端与远端读出</span><span class="en" lang="en">Paired reporters</span></td><td><span class="zh" lang="zh-CN">偏离参考曲线的化合物值得复核。</span><span class="en" lang="en">Flag compounds that depart from the reference curve.</span></td><td><span class="zh" lang="zh-CN">检查暴露、反馈和检测干扰。单凭偏离不足以指定脱靶毒性。</span><span class="en" lang="en">Check exposure, feedback and assay interference before attributing toxicity.</span></td></tr>
+
+<tr><td><span class="zh" lang="zh-CN">低浓度响应</span><span class="en" lang="en">Low exposure</span></td><td><span class="zh" lang="zh-CN">报告观测范围内的变化及误差。</span><span class="en" lang="en">Report the observed change and uncertainty.</span></td><td><span class="zh" lang="zh-CN">区分有限剂量上的最大值与真实平台。</span><span class="en" lang="en">Distinguish a sampled maximum from a plateau.</span></td></tr>
+
+<tr><td><span class="zh" lang="zh-CN">未见反弹</span><span class="en" lang="en">No detected peak</span></td><td><span class="zh" lang="zh-CN">记录该读出、该窗口内未检出。</span><span class="en" lang="en">Record a nondetection for this reporter and window.</span></td><td><span class="zh" lang="zh-CN">检查时间分辨率、报告系统的响应速度及检测下限。</span><span class="en" lang="en">Check temporal resolution, reporter speed and sensitivity.</span></td></tr>
+</tbody></table>
+
+<p><span class="zh" lang="zh-CN">计量与周转模型的两个交界处，相关量的对数灵敏度都还有一半。灵敏度随参数连续变化。要判断两个分子的差异是否可测，还需结合剂量覆盖范围、报告系统和重复测量误差。</span><span class="en" lang="en">At each crossover in the simple stoichiometry and turnover models, logarithmic sensitivity is still one half. It varies continuously. Distinguishability also depends on dose coverage, the reporter and replicate variability.</span></p>
+
+<details><summary><span class="zh" lang="zh-CN">静态推导　等效应线、低浓度界与弹性</span><span class="en" lang="en">Static derivations　Isoboles, low exposure and elasticities</span></summary>
+
+<p class="fine"><span class="zh" lang="zh-CN">以下是限定模型的代数推论，独立于本仓库的 Lean 声明。</span><span class="en" lang="en">These model-specific calculations are separate from the archived Lean declarations.</span></p>
+
+<p><span class="zh" lang="zh-CN">若信号严格单调地依赖 s = c₁/K₁ + c₂/K₂，以 c₁ 为横轴的等效应线斜率为 −K₂/K₁。两个独立抑制节点的乘积模型可产生曲线。该对照只区分所列模型。</span><span class="en" lang="en">For a strictly monotone function of s = c₁/K₁ + c₂/K₂, the isobole slope is −K₂/K₁ with c₁ on the horizontal axis. A product model for two independent inhibitory nodes can yield curved isoboles. This comparison concerns those particular models.</span></p>
+
+<p><span class="zh" lang="zh-CN">令 u = c/K<sub>d</sub>，0 &lt; a &lt; 1。下列潜在活性曲线在零剂量处斜率相同。</span><span class="en" lang="en">Set u = c/K<sub>d</sub> and 0 &lt; a &lt; 1. The two latent responses have the same initial slope.</span></p>
+
+<div class="eq">A₁ = a + (1−a)/(1+u) &nbsp;·&nbsp; A₂ = 1/[1+(1−a)u]<br>A₁ − A₂ = a(1−a)u² / [(1+u)(1+(1−a)u)] ≤ u²/4</div>
+
+<p><span class="zh" lang="zh-CN">只要 u &gt; 0 就有严格差异。未知读出可以放大或缩小这个差异，因此检测界限需要用实际噪声估计。</span><span class="en" lang="en">The gap is positive for every u &gt; 0. An unknown readout may enlarge or compress it, so detectability depends on measured noise.</span></p>
+
+<p><span class="zh" lang="zh-CN">对简单 1∶1 结合模型的半占据总浓度 C₅₀ = K<sub>d</sub> + [R]<sub>tot</sub>/2，以及独立周转模型的寿命 τ = 1/(k<sub>turn</sub> + k<sub>off</sub>)，相应的对数灵敏度为</span><span class="en" lang="en">For total concentration at half occupancy in simple 1:1 binding, C₅₀ = K<sub>d</sub> + [R]<sub>tot</sub>/2. With independent turnover, τ = 1/(k<sub>turn</sub> + k<sub>off</sub>). Their logarithmic sensitivities are</span></p>
+
+<div class="eq">∂ ln C₅₀ / ∂ ln K<sub>d</sub> = 1 / [1 + [R]<sub>tot</sub>/(2K<sub>d</sub>)]<br>∂ ln τ / ∂ ln (1/k<sub>off</sub>) = k<sub>off</sub> / (k<sub>turn</sub> + k<sub>off</sub>)</div>
+
+<p><span class="zh" lang="zh-CN">在 K<sub>d</sub> = [R]<sub>tot</sub>/2 和 k<sub>off</sub> = k<sub>turn</sub> 处，对应弹性均为 η = 0.5。若 K<sub>d</sub> = k<sub>off</sub>/k<sub>on</sub> 且固定 k<sub>on</sub>，后一个交界可写为 K<sub>d</sub> = k<sub>turn</sub>/k<sub>on</sub>。</span><span class="en" lang="en">The elasticities are both η = 0.5 at the respective crossovers K<sub>d</sub> = [R]<sub>tot</sub>/2 and k<sub>off</sub> = k<sub>turn</sub>. For K<sub>d</sub> = k<sub>off</sub>/k<sub>on</sub> at fixed k<sub>on</sub>, the second crossover is K<sub>d</sub> = k<sub>turn</sub>/k<sub>on</sub>.</span></p>
+</details>
+</article>
+<article id="raf">
+
+<p class="flags"><span class="zh" lang="zh-CN">公开数据复核</span><span class="en" lang="en">REANALYSIS OF PUBLISHED DATA</span></p>
+
+<h3><span class="zh" lang="zh-CN">RAF 抑制剂的两种读出有多一致？</span><span class="en" lang="en">How well do two RAF readouts agree?</span></h3>
+
+<p><span class="zh" lang="zh-CN">在 SK-MEL-2 的九种抑制剂中，pMEK/MEK 与 pERK/MEK 的采样峰位有 2/9 相同。两种读出都能估计峰后回落到基线的浓度时，只剩 4/9。下表完整列出这四种化合物。</span><span class="en" lang="en">In SK-MEL-2, the sampled maxima of pMEK/MEK and pERK/MEK occur at the same dose for 2 of 9 inhibitors. For 4 of 9, both reporters allow interpolation of the return to baseline after the peak. All four appear below.</span></p>
+
+<table class="numeric"><thead>
+<tr><th><span class="zh" lang="zh-CN">化合物</span><span class="en" lang="en">Compound</span></th><th>pMEK/MEK<br>μM</th><th>pERK/MEK<br>μM</th><th><span class="zh" lang="zh-CN">较大值 / 较小值</span><span class="en" lang="en">Larger / smaller</span></th></tr></thead>
+<tbody>
+<tr><td>AZ</td><td>0.4214</td><td>0.4625</td><td>1.10×</td></tr>
+<tr class="hi"><td>TAK</td><td>2.8024</td><td>1.1458</td><td>2.45×</td></tr>
+
+<tr><td>LY</td><td>0.2495</td><td>0.3338</td><td>1.34×</td></tr>
+
+<tr><td>SB</td><td>1.1904</td><td>1.2766</td><td>1.07×</td></tr></tbody></table>
+
+<p><span class="zh" lang="zh-CN">TAK 的两个交点估计相差约 2.45 倍。对数剂量插值、测量误差和多通道信号都值得检验。只有静态数据时，不能把这个差异归因于慢解离或下游延迟。</span><span class="en" lang="en">The two TAK estimates differ by about 2.45-fold. Interpolation on log dose, measurement error and multiple signaling channels merit investigation. Static data alone cannot attribute the discrepancy to slow dissociation or a downstream delay.</span></p>
+
+<p class="ref"><a href="https://elifesciences.org/articles/82739">Mendiratta &amp; Stites, 2023</a>　<a href="https://github.com/chlorogenic/kinetic-control-bounds/blob/main/prl2_kinetic_bridge/results/karoulia_dual_readout_audit.tsv"><span class="zh" lang="zh-CN">全部九种化合物与原始判词 ↗</span><span class="en" lang="en">All nine compounds and archived labels ↗</span></a></p>
+
+<details><summary><span class="zh" lang="zh-CN">另外两组 RAF 研究能检验什么？</span><span class="en" lang="en">What do two further RAF studies test?</span></summary>
+
+<p><a href="https://www.nature.com/articles/s41591-018-0274-5">PLX8394</a>　<span class="zh" lang="zh-CN">不同二聚体的响应支持研究界面效应，但尚缺检验 K4 充分条件所需的独立模型参数。</span><span class="en" lang="en">The dimer-dependent response motivates an interface model. Independent model parameters needed to test K4 remain unavailable.</span></p>
+
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/42926471/">ELV-3111</a>　<span class="zh" lang="zh-CN">预印本中的跨药物比较同时改变了多个因素。尚需同一化合物的受控清除曲线，才能比较模型预测。</span><span class="en" lang="en">The preprint compares different compounds, so several factors vary together. Testing the separation prediction requires controlled clearance profiles for the same compound.</span></p>
+</details>
+</article>
+<article id="ml">
+
+<p class="flags"><span class="zh" lang="zh-CN">待检验的训练策略</span><span class="en" lang="en">PROPOSED TRAINING STRATEGY</span></p>
+
+<h3><span class="zh" lang="zh-CN">给机器学习模型什么标签？</span><span class="en" lang="en">Which labels belong in a model?</span></h3>
+
+<p><span class="zh" lang="zh-CN">先记录测量对象，再选择训练目标。在同一条件下，共享且严格递增的 Φ 保留潜在响应的顺序。暴露不同，细胞响应排序与结合强弱的排序仍可能相反。若细胞系、基线或归一化改变，需保留实验身份，并检验排序是否仍然稳定。</span><span class="en" lang="en">Specify the observable before choosing the training objective. A shared strictly increasing Φ preserves latent response order under matched conditions. Differences in exposure can still reverse the order relative to binding potency. When cell line, baseline or normalization varies, retain assay identity and test rank stability.</span></p>
+
+<p><span class="zh" lang="zh-CN">例如，同一个洗脱峰可以训练“此方案下的下游响应”，但要学习 k<sub>off</sub>，需能打破速率交换对称性的额外信息。对不确定样本，可比较保留、标注不确定性或按任务屏蔽标签的影响。自动降权是否有效是一个研究问题。</span><span class="en" lang="en">A washout peak can supervise the downstream response for that protocol. Learning k<sub>off</sub> requires additional evidence that breaks the rate symmetry. Compare retaining uncertain records, recording uncertainty, or masking a label for one task. The effect of automatic downweighting remains an empirical question.</span></p>
+
+<details id="timing"><summary><span class="zh" lang="zh-CN">已知数学结果的应用　峰时能给解离速率排序吗？</span><span class="en" lang="en">Applying a known result　Can peak times rank dissociation rates?</span></summary>
+
+<p><span class="zh" lang="zh-CN">考虑上文的预激活开关，从完全结合状态瞬时洗脱。失活速率及至少一级线性滤波的所有正速率在分子间相同，滤波初值为零，只有解离速率变化。此时解离越快，连续无噪声曲线的峰就越早。每条曲线各自经过严格递增的无记忆变换，峰时仍保留。</span><span class="en" lang="en">Consider instantaneous washout of the fully bound latch. Fix deactivation and all positive rates of a common, initially empty cascade of one or more stages. Vary only the dissociation rate. Faster dissociation then gives an earlier peak of the continuous, noise-free trace. Even a different strictly increasing, memoryless transformation for each trace preserves its peak time.</span></p>
+
+<p><span class="zh" lang="zh-CN">将输出 z<sub>N</sub> 乘以 k<sub>deact</sub> 后，所得函数是若干独立指数等待时间之和的概率密度。失活及各级滤波贡献固定项，解离项的尺度是 1/k<sub>off</sub>。由下引文献引理 6，密度的众数随该尺度严格递增。C3 中交换两个速率会改变滤波器，因而不与此结论矛盾。</span><span class="en" lang="en">Multiplying z<sub>N</sub> by k<sub>deact</sub> gives the density of a sum of independent exponential waiting times. Deactivation and filter terms stay fixed. The dissociation term has scale 1/k<sub>off</sub>. Lemma 6 below gives strict increase of the mode with that scale. The C3 rate exchange changes the filter, so it remains consistent with this ordering.</span></p>
+
+<p><span class="zh" lang="zh-CN">数值示例取 k<sub>deact</sub> = 1，单级滤波。每组内比较两种分子，时间单位与速率单位互为倒数。</span><span class="en" lang="en">Numerical example with k<sub>deact</sub> = 1 and one filter. Compare two molecules in each row. Time units are reciprocal to the rate units.</span></p>
+
+<table class="numeric"><thead>
+<tr><th><span class="zh" lang="zh-CN">滤波速率 k<sub>z</sub>（快 / 慢解离）</span><span class="en" lang="en">Filter k<sub>z</sub> (fast / slow off)</span></th><th><span class="zh" lang="zh-CN">峰时</span><span class="en" lang="en">Peak time</span><br>k<sub>off</sub> = 2</th><th><span class="zh" lang="zh-CN">峰时</span><span class="en" lang="en">Peak time</span><br>k<sub>off</sub> = 0.4</th></tr></thead><tbody>
+
+<tr><td>0.4 / 0.4</td><td>2.160</td><td>3.719</td></tr>
+
+<tr><td>0.4 / 2</td><td>2.160</td><td>2.160</td></tr>
+<tr class="hi"><td>0.1 / 4</td><td>3.229</td><td>1.826</td></tr>
+</tbody></table>
+
+<p><span class="zh" lang="zh-CN">若滤波随分子改变，较快的解离可以对应同一峰时，甚至更晚的峰。将峰时用作排序标签之前，需要核实共享动力学，评估采样间隔和噪声，再与独立的解离测量比较。该推论在这里单独给出，未计入仓库的 Lean 声明。</span><span class="en" lang="en">A varying filter can yield equal peak times or reverse the order. Before using peak times as ranking labels, check shared kinetics, sampling resolution and noise, and validate against independent dissociation data. This application is outside the repository’s Lean declarations.</span></p>
+
+<p class="ref"><a href="https://arxiv.org/pdf/1601.04731#page=11">Roosta-Khorasani &amp; Székely, Metrika, 2015 · Lemma 6 ↗</a></p>
+</details>
+</article>
+<article id="clinical">
+
+<p class="flags"><span class="zh" lang="zh-CN">文献观察与解释边界</span><span class="en" lang="en">PUBLISHED OBSERVATIONS AND LIMITATIONS</span></p>
+
+<h3><span class="zh" lang="zh-CN">临床撤药和体外洗脱如何对照？</span><span class="en" lang="en">How does clinical withdrawal relate to washout?</span></h3>
+
+<p><span class="zh" lang="zh-CN">在特定的细胞和刺激条件下，撤去部分 I 型 JAK 抑制剂后，pJAK2 从初始高点下降，pSTAT1/2 约 60 分钟达到采样峰。这样的时序与从 pJAK2 到 pSTAT 的直接瞬时递增映射不符。若 pJAK2 代表结合态与游离态的总量，活性游离池仍可以先升后降。峰位错开本身无法证明额外的滤波级数。</span><span class="en" lang="en">In specific cell and stimulation conditions after withdrawal of selected type I JAK inhibitors, pJAK2 declined from an initial high while pSTAT1/2 peaked at around 60 minutes. This conflicts with a direct instantaneous increasing map from pJAK2 to pSTAT. If pJAK2 measures a total pool, the free active fraction can still rise and fall. The lag alone cannot identify a filter order.</span></p>
+
+<p><span class="zh" lang="zh-CN">临床减量改变给药输入，模型中的 k<sub>el</sub> 描述暴露衰减，患者症状又属于另一层终点。既往回顾性队列可以帮助提出问题，尚不能用来确定减量疗效、分子机制或个体撤药方案。</span><span class="en" lang="en">Clinical tapering changes dose input, k<sub>el</sub> describes exposure decline, and patient symptoms are a separate endpoint. Retrospective observations motivate questions but cannot establish a molecular mechanism, a tapering benefit or an individual withdrawal schedule here.</span></p>
+
+<p class="ref"><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0311706">Gurevic et al., 2025 · Fig. 3–4</a>　<a href="https://www.nature.com/articles/s41408-020-00392-1">Palandri et al., 2021 · n = 251</a></p>
+</article>
+</div></section>
+
+<section class="split" id="next">
+<aside class="rail"><span class="num">05 / AIDD</span><h2><span class="zh" lang="zh-CN">构象与细胞读数</span><span class="en" lang="en">Conformers and cell assays</span></h2>
+<p class="flags"><span class="zh" lang="zh-CN">独立研究设想</span><span class="en" lang="en">PROPOSED STUDY</span></p>
+<p><span class="zh" lang="zh-CN">尚未训练模型。下图使用假设数值。</span><span class="en" lang="en">No model has been trained. The example uses simulated values.</span></p>
+<a href="#timing"><span class="zh" lang="zh-CN">洗脱峰时与排序 ↑</span><span class="en" lang="en">Washout ranks ↑</span></a><a href="#exposure"><span class="zh" lang="zh-CN">试算暴露校正</span><span class="en" lang="en">Explore exposure</span></a><a href="#design"><span class="zh" lang="zh-CN">研究设计</span><span class="en" lang="en">Study design</span></a><a href="#geometry"><span class="zh" lang="zh-CN">构象生成与评价</span><span class="en" lang="en">Evaluating conformers</span></a></aside>
+<div class="content">
+<article>
+
+<h3><span class="zh" lang="zh-CN">一个细胞读数能监督什么？</span><span class="en" lang="en">What can a cellular readout teach a model?</span></h3>
+
+<p><span class="zh" lang="zh-CN">设两个分子在细胞外达到同一竞争效应所需的浓度分别是 20 和 50 nM。前一个分子在这项实验里更强。若它也更容易在细胞内积累，换成胞内游离浓度，排序还会一样吗？</span><span class="en" lang="en">Two compounds require 20 and 50 nM outside the cell to reach the same level of tracer displacement. The first is more potent in that assay. If it also accumulates more readily inside the cell, does it still rank first on an intracellular unbound concentration scale?</span></p>
+
+<p><span class="zh" lang="zh-CN">构象集合的多示例学习已有长期研究。经典麝香分类假设至少一个构象满足条件即可给出阳性。这里将问题提前一步，先判断分子层面的标签能否支持想预测的药理量，再决定如何用构象。</span><span class="en" lang="en">Multi-instance learning over conformers has a long history. In the classic musk problem, one qualifying conformer suffices for a positive label. Here the first question is whether the molecule-level measurement supports the intended pharmacological target of prediction.</span></p>
+
+<p class="ref"><a href="https://doi.org/10.1016/S0004-3702(96)00034-3">Dietterich et al., 1997 · MIL</a>　<a href="https://pubmed.ncbi.nlm.nih.gov/34554736/"><span class="zh" lang="zh-CN">构象集合 QSAR，2021</span><span class="en" lang="en">Conformer ensemble QSAR, 2021</span></a></p>
+<h4 id="paired-data"><span class="zh" lang="zh-CN">已有实验证据</span><span class="en" lang="en">Published measurements</span></h4>
+
+<p><span class="zh" lang="zh-CN">Inganäs 等研究了 20 个 PROTAC。用实测胞内游离暴露重算后，在 E3 配体竞争实验中，最高与最低 NanoBRET IC₅₀ 的比值从约 4,000 降至约 150。部分分子还做了透化细胞对照。这个结果支持单独测量暴露，但未检验构象模型能否预测新分子。</span><span class="en" lang="en">Inganäs and colleagues studied 20 PROTACs. Expressing E3 tracer competition in terms of measured unbound intracellular exposure narrowed the range of NanoBRET IC₅₀ values from about 4,000-fold to about 150-fold. A subset was also assayed in permeabilized cells. This motivates measuring exposure. Generalization of a conformer model to new molecules remains untested here.</span></p>
+
+<p class="ref"><a href="https://doi.org/10.1021/acs.jmedchem.6c02063">Inganäs et al., J. Med. Chem., 2026 ↗</a></p>
+</article>
+<article id="exposure">
+
+<p class="flags"><span class="zh" lang="zh-CN">代数示例 · 虚拟数据</span><span class="en" lang="en">ALGEBRAIC EXAMPLE · SYNTHETIC DATA</span></p>
+
+<h3><span class="zh" lang="zh-CN">改用胞内浓度，排序会反转吗？</span><span class="en" lang="en">Can exposure correction reverse the order?</span></h3>
+
+<p><span class="zh" lang="zh-CN">固定细胞系、E3 连接酶、示踪剂和测量时间。用 x 表示胞外竞争 IC₅₀，κ 表示胞内游离浓度与所用胞外浓度的比值。假定 κ 在相关剂量范围内恒定，则同一读数对应的胞内游离浓度为 κx。κ 需独立测量，它综合了多种过程，无法直接用被动通透率替代。</span><span class="en" lang="en">Hold the cell system, E3 ligase, tracer and time fixed. Let x be the external competition IC₅₀ and κ the ratio of intracellular unbound to applied external concentration. If κ is constant over the relevant range, the intracellular concentration at that same readout is κx. Measure κ independently. Passive permeability alone need not determine it.</span></p>
+<figure id="rankdemo">
+<div class="control"><label for="ratio"><span class="zh" lang="zh-CN">分子 B 的暴露比 κ</span><span class="en" lang="en">Exposure ratio κ for B</span></label><strong><output for="ratio" id="kappa">0.10</output></strong></div>
+<input id="ratio" type="range" min="5" max="50" step="1" value="10">
+<div class="buttons"><button data-q="10">κ = 0.10</button><button data-q="20">κ = 0.20</button><button data-q="40">κ = 0.40</button></div>
+<div class="control"><label for="uncert"><span class="zh" lang="zh-CN">B 的暴露比浮动范围</span><span class="en" lang="en">Range around κ for B</span></label><strong><output for="uncert" id="spread">±20%</output></strong></div>
+<input id="uncert" type="range" min="10" max="60" step="10" value="20">
+<div class="scale"><span>0</span><span>20</span><span>40 nM</span></div>
+<div class="interval"><strong>A</strong><div><i style="left:20%;width:10%"></i></div><b>8–12</b></div>
+<div class="interval"><strong>B</strong><div><i id="barB"></i></div><b id="boundsB">4–6</b></div>
+<p id="decision" aria-live="polite"></p>
+<figcaption><span class="zh" lang="zh-CN">胞内游离浓度区间，单位 nM。A 的 x = 20 nM、κ = 0.50，B 的 x = 50 nM。A 的 κ 在中心值上下 20% 内变化，B 的范围可调。线段表示假设范围。这里没有估计统计置信水平。</span><span class="en" lang="en">Intracellular unbound concentrations in nM. A has x = 20 nM and κ = 0.50. B has x = 50 nM. Only κ varies, by ±20% for A and by the selected percentage for B. Bars show assumed ranges, without a statistical confidence interpretation.</span></figcaption>
+</figure>
+
+<p><span class="zh" lang="zh-CN">把 B 的 κ 调到 0.30。浮动 ±20% 时，两段在 12 nM 相接。收窄到 ±10% 后，B 的下限升到 13.5 nM，A 的区间才完全位于 B 左侧。两个中心值保持不变，但缩小不确定性后就能确定次序。</span><span class="en" lang="en">Set κ for B to 0.30. At ±20% the intervals touch at 12 nM. At ±10% the lower bound for B rises to 13.5 nM, placing A strictly to its left. The central estimates stay fixed while the evidence for ordering changes.</span></p>
+
+<details><summary><span class="zh" lang="zh-CN">为什么一整条曲线也分不开暴露和结合？</span><span class="en" lang="en">Why can a full curve fail to separate exposure from binding?</span></summary>
+
+<p><span class="zh" lang="zh-CN">取最简单的平衡占据模型，c 为胞外浓度，K 为胞内半占据浓度。</span><span class="en" lang="en">In a simple equilibrium occupancy model, c is the external concentration and K the intracellular half-occupancy concentration.</span></p>
+
+<div class="eq">A(c) = κc / (K + κc)　·　Y(c) = Φ(A(c))<br>(K, κ) → (λK, λκ),　λ &gt; 0</div>
+
+<p><span class="zh" lang="zh-CN">同时放大两个参数，整条曲线保持不变。例如 (10 nM, 0.1) 和 (50 nM, 0.5) 都在胞外 100 nM 时达到半占据。共享的严格递增 Φ 保留同一条件下潜在响应的次序，但读出半幅未必对应半占据。这里的例子只说明参数歧义。</span><span class="en" lang="en">Scaling both parameters together leaves the entire curve unchanged. For example, (10 nM, 0.1) and (50 nM, 0.5) both give half occupancy at 100 nM outside. A shared strictly increasing Φ preserves response order at a fixed condition, yet half the readout span need not mean half occupancy. This example illustrates a parameter ambiguity.</span></p>
+
+<p><span class="zh" lang="zh-CN">对于柔性、超出五规则范围的分子，连接链可能改变折叠偏好和通透性。仅凭曲线横移或平台高低，无法指定哪一个构象负责过膜或结合。PROTAC 的降解还取决于三元复合物、E3 丰度及后续反应，不能把竞争 IC₅₀、结合 K<sub>d</sub>、降解 DC₅₀ 和最大降解 D<sub>max</sub> 互换。</span><span class="en" lang="en">For flexible molecules beyond the rule of five, linker changes may alter folding and permeability. A shift or plateau cannot identify a unique permeating or binding conformer. PROTAC degradation also depends on ternary complex formation, E3 abundance and downstream reactions. Competition IC₅₀, binding K<sub>d</sub>, degradation DC₅₀ and maximal degradation D<sub>max</sub> are distinct endpoints.</span></p>
+
+<p class="ref"><a href="https://pubmed.ncbi.nlm.nih.gov/36170570/"><span class="zh" lang="zh-CN">折叠与通透性，2022</span><span class="en" lang="en">Folding and permeability, 2022</span></a>　<a href="https://pubmed.ncbi.nlm.nih.gov/37905604/"><span class="zh" lang="zh-CN">降解动力学，2023</span><span class="en" lang="en">Degradation kinetics, 2023</span></a></p>
+</details>
+</article>
+<article id="design">
+
+<p class="flags"><span class="zh" lang="zh-CN">待检验假说</span><span class="en" lang="en">HYPOTHESIS TO TEST</span></p>
+
+<h3><span class="zh" lang="zh-CN">用顺序明确的分子对训练，能改善预测吗？</span><span class="en" lang="en">Does training on stable comparisons improve ranking?</span></h3>
+
+<p><span class="zh" lang="zh-CN">以柔性 PROTAC 为候选体系。训练时对胞外 IC₅₀ 和暴露比都保留测量范围。若两个正量的区间分别为 [x₋, x₊] 和 [κ₋, κ₊]，若两者均在各自范围内，校正后的浓度必在 [κ₋x₋, κ₊x₊] 内。仅当一个区间的上限严格低于另一个的下限，才给这一对分子指定方向。区间相交时保留原始细胞记录。</span><span class="en" lang="en">Consider flexible PROTACs. For positive x and κ bounded by [x₋, x₊] and [κ₋, κ₊], the corrected concentration lies within [κ₋x₋, κ₊x₊]. Assign a training order only if one upper bound is strictly below the other lower bound. Keep the original cellular measurements even when the intervals overlap.</span></p>
+
+<p><span class="zh" lang="zh-CN">核心检验是对未见过的连接链家族，预测同一 E3、同一示踪剂下独立测量的透化细胞竞争 IC₅₀ 排序。与直接用校正点估计训练相比，考虑区间能否提高准确率？</span><span class="en" lang="en">The test is to rank previously unseen linker families against independently measured competition IC₅₀ in permeabilized cells, within the same E3 and tracer assay. Do interval-based labels improve on training with exposure-corrected point estimates?</span></p>
+
+<p><strong><span class="zh" lang="zh-CN">一个必须排除的简单解释</span><span class="en" lang="en">A necessary control</span></strong>　<span class="zh" lang="zh-CN">若所有分子的校正值 m = κx 都取相同的 ±20% 范围，区间分离恰好等价于较大值与较小值之比超过 1.5。此时只需按固定倍数筛选。要证明逐分子估计误差有用，必须和保留同样多分子对的固定倍数规则比较。</span><span class="en" lang="en">With the same ±20% bounds on every corrected value m = κx, strict separation is exactly the rule that the larger value exceeds 1.5 times the smaller. Evidence for molecule-specific uncertainty therefore requires a comparison with a fixed fold-change threshold at matched retention.</span></p>
+
+<p class="ref"><a href="https://doi.org/10.1021/acsomega.1c00463"><span class="zh" lang="zh-CN">已有的同实验排序 QSAR，2021</span><span class="en" lang="en">Prior assay-wise ranking QSAR, 2021</span></a></p>
+
+<details><summary><span class="zh" lang="zh-CN">数据准入、二维对照和失败判据</span><span class="en" lang="en">Data requirements, 2D controls and failure criteria</span></summary>
+<ol>
+<li><span class="zh" lang="zh-CN">先核对结构、重复测量、暴露和独立参照能配对多少。若 κ 随剂量或时间显著改变，应单独建模暴露曲线。两个边际置信区间相乘不会自动保留标称置信水平。20 个分子的先例适合检查可行性。配对不足时只报告覆盖率和排序变化，不训练并宣称泛化。</span><span class="en" lang="en">Audit matched structures, replicates, exposure and independent references. Model dose- or time-dependent exposure separately. Multiplying two marginal confidence intervals does not automatically preserve nominal coverage. The 20-compound precedent motivates a feasibility check. With too few matched records, report coverage and order changes and defer generalization claims.</span></li>
+<li><span class="zh" lang="zh-CN">固定构象生成器和采样预算。对二维指纹或图模型和三维构象集合模型，分别比较原始终点回归、同实验内排序、暴露校正后排序、区间筛选后排序。另设保留同样多分子对的随机对照和按重复误差筛选的对照。</span><span class="en" lang="en">Freeze the conformer generator and sampling budget. Cross 2D fingerprint or graph models and 3D ensembles with raw regression, within-assay ranking, corrected point ranking and interval-selected ranking. Add controls matched for the number of retained pairs, using random selection or replicate precision.</span></li>
+<li><span class="zh" lang="zh-CN">按连接链家族划分，同一分子的全部构象、重复和实验记录同组。测试预测只用结构和实验身份。禁止将测试分子的实测暴露或独立参照作为输入。</span><span class="en" lang="en">Split by linker family, grouping all conformers, repeats and assays of each molecule. Predict from structure and assay identity alone. Withhold measured exposure and reference outcomes for test compounds.</span></li>
+<li><span class="zh" lang="zh-CN">在相同的独立测试对上比较实验内排序准确率，报告训练对保留比例、测试覆盖率及按家族重采样的不确定性。若区间法未优于点估计和等量对照，增益假说得不到支持。二维与三维都改善时，还需比较增益之差，才能讨论三维的额外贡献。</span><span class="en" lang="en">Compare within-assay pairwise accuracy on the same independent test pairs. Report training-pair retention, test coverage and uncertainty from resampling families. A gain requires improvement over point estimates and matched controls. Compare the changes in accuracy for 3D and 2D to quantify any extra benefit specific to 3D.</span></li>
+</ol>
+</details>
+
+<details id="learning"><summary><span class="zh" lang="zh-CN">怎样比较扩大数据集和加测暴露的收益？</span><span class="en" lang="en">How would we compare more molecules with paired exposure assays?</span></summary>
+
+<p><span class="zh" lang="zh-CN">先核算单次测量成本。在相同预算下，一组尽可能多测分子的细胞竞争终点，另一组减少分子数，配对测量胞内游离暴露。对相同的候选分子池分层抽样，保持训练家族构成可比，另做等分子数对照，分开估计配对信息和样本量的作用。</span><span class="en" lang="en">First estimate assay costs. At each budget, compare screening more compounds with measuring both competition and unbound exposure on fewer compounds. Sample from the same pool, stratify by training family and add a matched-count control to separate the value of pairing from sample size.</span></p>
+<p><span class="zh" lang="zh-CN">逐步增加实验预算，先固定模型和训练方案，再单独改变模型容量并记录算力。对同一组留出家族，分别画出细胞终点预测误差和独立透化细胞排序准确率随成本的变化。用多次抽样和多个随机种子报告不确定性。若只改善前者，就只能说学会了更好地预测该细胞终点。</span><span class="en" lang="en">Fix the model and training protocol first. In a separate comparison vary model capacity and record compute. For identical held-out families, plot cell-endpoint error and independent permeabilized-cell ranking accuracy against cost. Repeat sampling and training seeds. Improvement on the first metric alone supports better prediction of that cellular endpoint only.</span></p>
+<p><span class="zh" lang="zh-CN">这项设计尚无训练结果，也未假设误差遵循幂律。透化细胞竞争读数只能作为独立竞争终点。要检验上文提出的亲和力问题，还要在留出分子上独立测量结合常数。</span><span class="en" lang="en">This is a proposed test. No learning curves have been measured and no power law is assumed. Permeabilized-cell competition provides an independent competition endpoint. Answering the binding question above still requires independent binding constants for held-out compounds.</span></p>
+</details>
+
+<details id="geometry"><summary><span class="zh" lang="zh-CN">从分子排序到小分子构象生成，还差什么？</span><span class="en" lang="en">From ranking molecules to generating conformers</span></summary>
+
+<p><span class="zh" lang="zh-CN">这个实验只检验暴露校正与标签选择。另一个可单独验证的问题是，共享滤波过程时，峰时顺序能否预测解离快慢。这需要时间分辨读数、报告通道标定及独立的速率参照。仅有单终点的记录仍可用于预测同一实验响应。</span><span class="en" lang="en">This experiment tests exposure correction and label selection. A separate test of peak-time ranking under a shared filter requires time-resolved observations, reporter calibration and independent rate measurements. Endpoint-only records can still supervise a matched assay response.</span></p>
+<div class="flow"><span class="zh" lang="zh-CN">分子图与立体化学</span><span class="en" lang="en">Graph and stereochemistry</span> <b>→</b> <span class="zh" lang="zh-CN">候选构象集合</span><span class="en" lang="en">Conformer ensemble</span> <b>→</b> <span class="zh" lang="zh-CN">实验条件下的分子评分</span><span class="en" lang="en">Assay-specific molecule score</span></div>
+
+<h4><span class="zh" lang="zh-CN">三种任务，三种证据</span><span class="en" lang="en">Three tasks and their evidence</span></h4>
+
+<table class="cases"><thead>
+<tr><th><span class="zh" lang="zh-CN">任务</span><span class="en" lang="en">Task</span></th><th><span class="zh" lang="zh-CN">可用信息</span><span class="en" lang="en">Evidence</span></th><th><span class="zh" lang="zh-CN">评价对象</span><span class="en" lang="en">Evaluation</span></th></tr></thead><tbody>
+
+<tr><td><span class="zh" lang="zh-CN">生成构象</span><span class="en" lang="en">Conformer generation</span></td><td><span class="zh" lang="zh-CN">分子连接、手性、参考构象集合。</span><span class="en" lang="en">Connectivity, stereochemistry and reference ensembles.</span></td><td><span class="zh" lang="zh-CN">几何有效性、参考集合覆盖率、对齐后的最小 RMSD。</span><span class="en" lang="en">Geometry, coverage and aligned minimum RMSD.</span></td></tr>
+
+<tr><td><span class="zh" lang="zh-CN">预测结合姿势</span><span class="en" lang="en">Binding pose</span></td><td><span class="zh" lang="zh-CN">靶蛋白结构、结合口袋和独立复合物结构。</span><span class="en" lang="en">Target structure, pocket and independently resolved complexes.</span></td><td><span class="zh" lang="zh-CN">能否恢复已知结合姿势。细胞活性不能直接提供坐标。</span><span class="en" lang="en">Recovery of a known pose. Cellular activity alone supplies no coordinates.</span></td></tr>
+
+<tr><td><span class="zh" lang="zh-CN">药理排序</span><span class="en" lang="en">Pharmacological ranking</span></td><td><span class="zh" lang="zh-CN">构象集合、靶标、实验条件和可比读出。</span><span class="en" lang="en">Ensemble, target, assay context and comparable responses.</span></td><td><span class="zh" lang="zh-CN">对新骨架分子，预测同一实验内的相对次序。</span><span class="en" lang="en">Within-assay ranking of molecules on held-out scaffolds.</span></td></tr>
+</tbody></table>
+
+<p class="ref"><span class="zh" lang="zh-CN">构象生成与评价背景</span><span class="en" lang="en">Conformer generation and evaluation</span>　<a href="https://arxiv.org/abs/2206.01729">Jing et al., Torsional Diffusion, 2022 ↗</a></p>
+</details>
+<blockquote><span class="zh" lang="zh-CN">分子排序改善只能支持相应的预测任务。若要声称改进了构象生成，还需改变生成器，在相同采样预算下，用独立的三维参考集合评价几何质量和覆盖率。</span><span class="en" lang="en">Better molecular ranking supports the prediction task. To establish a gain in conformer generation, vary the generator and evaluate geometry and coverage on independent 3D references at a matched sampling budget.</span></blockquote>
+</article>
+</div></section>
+
+<section class="split" id="manuscripts">
+<aside class="rail"><span class="num">06 / PAPERS</span><h2><span class="zh" lang="zh-CN">文稿与复现</span><span class="en" lang="en">Papers and code</span></h2>
+<p><span class="zh" lang="zh-CN">研究工作稿，未经同行评审。新稿与早期仓库版本分列。</span><span class="en" lang="en">Working drafts. These papers have not been peer reviewed. Revised and archived versions are listed separately.</span></p><a href="#usage"><span class="zh" lang="zh-CN">运行与引用 ↓</span><span class="en" lang="en">Run and cite ↓</span></a></aside>
+<div class="content">
+
+<div class="paper"><div class="num">NOTE I　/　v5</div>
+<h3><span class="zh" lang="zh-CN">开放 Markov 网络中，几次稳态测量可以判定旁路？</span><span class="en" lang="en">How Many Steady Measurements Reveal a Bypass in an Open Markov Network?</span></h3>
+<p><span class="zh" lang="zh-CN">Xueyuan Zhang　·　固定源点总流出率下的构造与测量次数。作者独立复核待完成。</span><span class="en" lang="en">Xueyuan Zhang　·　Measurement counts and realizations at fixed source exit rate. Independent author review pending.</span></p><div class="paperlinks"><a href="prl1_vertex_cuts/letter-v5/main.pdf"><span class="zh" lang="zh-CN">正文 PDF</span><span class="en" lang="en">Letter PDF</span></a><a href="prl1_vertex_cuts/letter-v5/supplemental.pdf"><span class="zh" lang="zh-CN">补充材料 PDF</span><span class="en" lang="en">Supplement PDF</span></a></div></div>
+<div class="paper"><div class="num">NOTES II + III</div>
+<h3><span class="zh" lang="zh-CN">时变暴露与未知单调读出下生化开关的可辨识性</span><span class="en" lang="en">Identifiability of Biochemical Switches under Time-Dependent Exposure and Unknown Monotone Readouts</span></h3>
+<p><span class="zh" lang="zh-CN">瞬时洗脱的等价轨迹、慢清除下的峰位和峰高。合稿保留早期署名占位。</span><span class="en" lang="en">Equivalent washout traces, peak timing and peak heights under slow clearance. This draft retains its provisional byline.</span></p><div class="paperlinks"><a href="prl_kinetics_merged/main.pdf"><span class="zh" lang="zh-CN">合稿 PDF</span><span class="en" lang="en">Combined PDF</span></a><a href="prl_kinetics_merged/supplemental.pdf"><span class="zh" lang="zh-CN">补充材料 PDF</span><span class="en" lang="en">Supplement PDF</span></a></div></div>
+<details id="archive"><summary><span class="zh" lang="zh-CN">早期版本　原稿、Lean 证明和交互图</span><span class="en" lang="en">Archive　Original drafts, Lean proofs and explorers</span></summary>
+
+<div class="paper"><div class="num">NOTE II</div>
+<h3><span class="zh" lang="zh-CN">时变暴露下的开关动力学</span><span class="en" lang="en">Nonautonomous kinetics of biochemical switches</span></h3>
+<p><span class="zh" lang="zh-CN">独立与协同二聚体、再结合、预激活开关及平衡界。</span><span class="en" lang="en">Independent and cooperative dimers, rebinding, primed latches and equilibrium bounds.</span></p>
+ <div class="paperlinks"><a href="https://chlorogenic.github.io/kinetic-control-bounds/prl2_kinetic_bridge/manuscript/main.pdf"><span class="zh" lang="zh-CN">工作稿 PDF</span><span class="en" lang="en">Draft PDF</span></a>
+ <a href="https://chlorogenic.github.io/kinetic-control-bounds/prl2_kinetic_bridge/manuscript/supplemental.pdf"><span class="zh" lang="zh-CN">补充材料</span><span class="en" lang="en">Supplement</span></a>
+ <a href="https://github.com/chlorogenic/kinetic-control-bounds/blob/main/lean/KineticMonotoneBridge.lean">Lean 4</a>
+ <a href="https://chlorogenic.github.io/kinetic-control-bounds/interactive/prl_trilogy_parameter_explorer.html#note2"><span class="zh" lang="zh-CN">交互图</span><span class="en" lang="en">Interactive plot</span></a></div></div>
+
+<div class="paper"><div class="num">NOTE III</div>
+<h3><span class="zh" lang="zh-CN">信号级联中的速率歧义与慢清除分离</span><span class="en" lang="en">Rate ambiguity and slow-clearance separation</span></h3>
+<p><span class="zh" lang="zh-CN">滤波、峰时对称性、固定级联下的双侧界及低带宽反例。</span><span class="en" lang="en">Filtering, rate symmetry, fixed-cascade peak bounds and slow-reporter counterexamples.</span></p>
+ <div class="paperlinks"><a href="https://chlorogenic.github.io/kinetic-control-bounds/prl3_cascade_bounds/manuscript/main.pdf"><span class="zh" lang="zh-CN">工作稿 PDF</span><span class="en" lang="en">Draft PDF</span></a>
+ <a href="https://chlorogenic.github.io/kinetic-control-bounds/prl3_cascade_bounds/manuscript/supplemental.pdf"><span class="zh" lang="zh-CN">补充材料</span><span class="en" lang="en">Supplement</span></a>
+ <a href="https://github.com/chlorogenic/kinetic-control-bounds/blob/main/lean/CascadeFilteredBounds.lean">Lean 4</a>
+ <a href="https://chlorogenic.github.io/kinetic-control-bounds/interactive/prl_trilogy_parameter_explorer.html#note3"><span class="zh" lang="zh-CN">交互图</span><span class="en" lang="en">Interactive plot</span></a></div></div>
+
+<div class="paper"><div class="num">NOTE I</div>
+<h3><span class="zh" lang="zh-CN">早期工作 · 稳态网络拓扑</span><span class="en" lang="en">Earlier draft · Steady-state networks</span></h3>
+<p><span class="zh" lang="zh-CN">固定开放网络中的有向顶点割和双汇不等式。组合响应一般不能唯一确定拓扑。</span><span class="en" lang="en">Directed cuts and two-sink bounds for fixed open networks. Joint responses generally need not identify a unique topology.</span></p>
+ <div class="paperlinks"><a href="https://chlorogenic.github.io/kinetic-control-bounds/prl1_vertex_cuts/manuscript/main.pdf"><span class="zh" lang="zh-CN">工作稿 PDF</span><span class="en" lang="en">Draft PDF</span></a>
+ <a href="https://chlorogenic.github.io/kinetic-control-bounds/prl1_vertex_cuts/manuscript/supplemental.pdf"><span class="zh" lang="zh-CN">补充材料</span><span class="en" lang="en">Supplement</span></a>
+ <a href="https://github.com/chlorogenic/kinetic-control-bounds/blob/main/lean/OpenSystemKineticHorizon.lean">Lean 4</a>
+ <a href="https://chlorogenic.github.io/kinetic-control-bounds/interactive/prl_trilogy_parameter_explorer.html#note1"><span class="zh" lang="zh-CN">交互图</span><span class="en" lang="en">Interactive plot</span></a></div></div>
+
+<div class="tools"><a href="https://chlorogenic.github.io/kinetic-control-bounds/interactive/prl_trilogy_parameter_explorer.html#note2"><span class="zh" lang="zh-CN">三组参数图 ↗</span><span class="en" lang="en">Parameter explorer ↗</span></a><a href="https://chlorogenic.github.io/kinetic-control-bounds/interactive/trilogy_theorem_map.html"><span class="zh" lang="zh-CN">定理关系图 ↗</span><span class="en" lang="en">Theorem map ↗</span></a><a href="https://github.com/chlorogenic/kinetic-control-bounds/blob/main/README.md">README ↗</a><a href="https://github.com/chlorogenic/kinetic-control-bounds">GitHub ↗</a></div>
+
+</details>
+<details id="usage"><summary><span class="zh" lang="zh-CN">Python 示例、复现与引用</span><span class="en" lang="en">Python example, verification and citation</span></summary>
+
+<p><span class="zh" lang="zh-CN">两个模型都取 u₀ = 200。以相同的清除速率计算上界和数值轨迹。</span><span class="en" lang="en">Both examples start at u₀ = 200. The bound and trajectories use the same clearance rate.</span></p>
+<button type="button" class="copy" data-copy="code-py"><span class="zh" lang="zh-CN">复制示例</span><span class="en" lang="en">Copy example</span></button>
+<pre id="code-py"><code># Install directly from GitHub (Python &gt;= 3.10, numpy, scipy)
 pip install "git+https://github.com/chlorogenic/kinetic-control-bounds.git"
 
 # Evaluate exact bounds and N-stage filtered trajectories under c(t) = c0 * exp(-k_el * t)
@@ -450,62 +815,260 @@ python3 - &lt;&lt;'PY'
 import numpy as np
 import kinetic_bounds as kb
 
-# 1. Closed-form analytical bounds (K2a, K3e, C1, C4b)
+# 1. Closed-form analytical bounds (K2a, K3e, K3b + C1, C4b)
 p_ss   = kb.static_dimer_peak(alpha=0.25)
-cap    = kb.latch_triple_ceiling(k_off=2.0, k_deact=1.0, k_el=0.03, k_rates=[0.4, 0.4])
+cap    = kb.latch_triple_ceiling(k_off=2.0, k_deact=1.0, k_el=0.02, k_rates=[0.4, 0.4])
 k_star = kb.explicit_slow_taper_threshold(
     k_off1=2.0, rho_on=1.0, rho_off=4.0, k_deact=1.0, k_rates=[0.4, 0.4]
 )
 
 # 2. Stiff ODE trajectories through a 2-stage low-pass cascade
 dimer = kb.solve_filtered_dimer_ode(
-    k_off1=2.0, rho_on=1.0, rho_off=4.0, k_el=0.02, k_rates=[0.4, 0.4]
+    k_off1=2.0, rho_on=1.0, rho_off=4.0, k_el=0.02, k_rates=[0.4, 0.4], u0=200.0
 )
 latch = kb.solve_filtered_latch_ode(
-    k_off=2.0, k_deact=1.0, k_el=0.02, k_rates=[0.4, 0.4]
+    k_off=2.0, k_deact=1.0, k_el=0.02, k_rates=[0.4, 0.4], u0=200.0
 )
 print(f"P_ss={p_ss:.3f}, dimer_peak={np.max(dimer['z'][-1]):.3f}, "
       f"latch_peak={np.max(latch['z'][-1]):.3f} &lt;= cap={cap:.3f}, k_el*={k_star:.4f}")
 PY</code></pre>
 
-      <p>
-        <strong>Reproducing proofs and tests:</strong> clone the repository and run <code>make verify</code> (checks all 40 Lean 4.16.0 declarations against Mathlib <code>v4.16.0</code>, all 17 Python unit tests, and the Node.js browser-math audit). Standalone Lean modules live in <code>lean/KineticMonotoneBridge.lean</code>, <code>lean/CascadeFilteredBounds.lean</code>, and <code>lean/OpenSystemKineticHorizon.lean</code>.
-      </p>
-
-      <div class="code-head">
-        <span>BibTeX (also available via <a href="https://github.com/chlorogenic/kinetic-control-bounds/blob/main/CITATION.cff">CITATION.cff</a> on GitHub)</span>
-        <button type="button" class="copy-btn" onclick="copyBlock('code-bib', this)">Copy BibTeX</button>
-      </div>
-      <pre id="code-bib"><code>@misc{kinetic_control_bounds_2026,
+<p><span class="zh" lang="zh-CN">在仓库中运行</span><span class="en" lang="en">Run</span> <code>make verify</code> <span class="zh" lang="zh-CN">可检查 Lean 4.16.0 形式化声明、17 项 Python 测试及原参数探索器的数值对照。洗脱图和暴露排序已另行对照 Python，生成速度与旁路示例也分别核对了计算。Lean 的证明范围不包括网页代码。</span><span class="en" lang="en">in the repository for Lean 4.16.0 checks, 17 Python tests and numerical checks of the archived parameter explorer. The washout and exposure examples are checked against Python. The speed and bypass calculations are tested separately. Lean does not verify the page code.</span></p>
+<a href="https://github.com/chlorogenic/kinetic-control-bounds/blob/main/CITATION.cff">CITATION.cff</a>　<button class="copy" data-copy="code-bib" type="button"><span class="zh" lang="zh-CN">复制 BibTeX</span><span class="en" lang="en">Copy BibTeX</span></button>
+<pre id="code-bib"><code>@misc{kinetic_control_bounds_2026,
   author       = {chlorogenic},
   title        = {Kinetic Control Bounds: Nonautonomous Switch Identifiability Under Unknown Monotone Readouts and Linear Signaling Cascades},
   year         = {2026},
   howpublished = {Working manuscripts, Lean 4.16.0 formalization, and Python code repository},
   url          = {https://github.com/chlorogenic/kinetic-control-bounds}
 }</code></pre>
-    </section>
+</details></div></section>
+<footer class="fine">
+<p class="paperlinks"><span class="num">WEB V2 · 2026-12-14</span>
+<a href="https://github.com/chlorogenic/kinetic-control-bounds/tree/web-v2/interactive/site-checks"><span class="zh" lang="zh-CN">网页复核脚本</span><span class="en" lang="en">Website checks</span></a>
+<a href="https://github.com/chlorogenic/kinetic-control-bounds/tree/web-v1"><span class="zh" lang="zh-CN">上一版归档</span><span class="en" lang="en">Previous edition</span></a></p>
 
-    <footer>
-      <p>
-        <strong>Verification scope.</strong> Lean 4.16.0 verifies that the formalized ODE and matrix propositions follow deductively from their stated hypotheses (30 declarations in the two core notes + 10 in the steady-state appendix = 40 total; 0 <code>sorry</code>, standard axioms <code>[propext, Classical.choice, Quot.sound]</code> only, 0 Lean compiler warnings). Lean does not verify empirical biological truth or automatic equivalence with every prose statement; numerical checks and literature-table invariants are tested separately by the 17 Python unit tests and Node.js JS audit.
-      </p>
-      <p>
-        <strong>Acknowledgments &amp; AI assistance disclosure.</strong> We acknowledge the assistance of Gemini (theoretical structuring, Lean 4.16.0 formalization, automated CI/numerical checks, and interactive plots) and Grok (adversarial stress-testing, counterexample construction including limit-order sharpness <code>C4d</code> and convolution-fiber limits, and theorem-split critique). The author takes full responsibility for all mathematical statements, code, and manuscript content.
-      </p>
-    </footer>
-  </main>
+<p><strong><span class="zh" lang="zh-CN">验证范围</span><span class="en" lang="en">Verification scope</span></strong>　<span class="zh" lang="zh-CN">原仓库三篇工作稿有 40 条 Lean 声明（34 条定理、6 条辅助引理）。Note I v5 另核对了源点平衡等标量恒等式和给定响应碰撞时的决策逻辑，未形式化完整的网络实现和最优界。形式化证明检验所列假设下的数学推论，不覆盖生物学真实性、临床疗效、应用建议或后续 AIDD 计划。</span><span class="en" lang="en">The archived notes contain 40 Lean declarations (34 theorems and 6 helper lemmas). Separate checks in Note I v5 cover scalar balance identities and the decision logic given matching readings. Full network realizations and optimal bounds remain outside these checks. Formal checks apply to mathematical implications under the stated assumptions. They do not validate biological or clinical claims, applied proposals or the AIDD research plan.</span></p>
 
-  <script>
-    function copyBlock(id, btn) {
-      const text = document.getElementById(id).textContent;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          const prev = btn.textContent;
-          btn.textContent = "Copied";
-          setTimeout(() => { btn.textContent = prev; }, 1400);
-        });
-      }
-    }
-  </script>
-</body>
-</html>
+<p><span class="zh" lang="zh-CN">AI 辅助说明　Gemini 协助理论组织、形式化、数值检查及图示，Grok 协助反例检验，ChatGPT 与 Codex 协助推导、数值复核、形式化及本页编写。作者对研究内容负责。</span><span class="en" lang="en">AI assistance　Gemini assisted with theory, formalization, numerical checks and figures. Grok assisted with counterexamples. ChatGPT and Codex assisted with derivations, numerical checks, formalization and this page. The author remains responsible for the research.</span></p>
+<a href="#top"><span class="zh" lang="zh-CN">回到顶部 ↑</span><span class="en" lang="en">Back to top ↑</span></a>
+</footer></main>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const isEnglish=()=>document.documentElement.lang==="en";
+function dimerProfile(a){
+ const r=2/a;
+ const peak=r===1?Math.exp(-1):Math.exp(-Math.log(r)/(r-1));
+ const tp=r===1?1:Math.log(r)/(r-1);
+ const ss=1/(1+Math.sqrt(a));
+ const response=(t,k)=>k===1?t*Math.exp(-t):k*(Math.exp(-t)-Math.exp(-k*t))/(k-1);
+ return {r,ss,peak,tp,response};
+}
+function draw(){
+ const en=isEnglish(), loga=Number(byId("alpha").value), a=2**loga;
+ const {r,ss,peak,tp,response}=dimerProfile(a);
+ const x=t=>44+420*t/6, y=v=>199-185*v;
+ const path=k=>Array.from({length:601},(_,i)=>(i?'L':'M')+x(i/100).toFixed(2)+' '+y(response(i/100,k)).toFixed(3)).join(' ');
+ byId("aval").value=a.toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+ byId("alpha").setAttribute("aria-valuetext",a.toFixed(3));
+ byId("off").textContent=peak.toFixed(3);
+ byId("ss").textContent=ss.toFixed(3);
+ document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.v)===loga?'true':'false'));
+ const label=a===1?(en?'The traces coincide. Both peaks equal the static maximum.':'两条轨迹完全重合，峰值均等于静态峰。'):a<1?(en?'Only the off-rate model exceeds the static peak.':'只有纯解离协同模型超过静态峰。'):(en?'Only the on-rate model exceeds the static peak.':'只有纯结合协同模型超过静态峰。');
+ byId("interpret").textContent=label;
+ const svg=byId('chart');
+ svg.setAttribute('aria-label','α = '+a.toFixed(3)+'. '+label);
+ const txt=(u,v,str,anc='middle')=>'<text x="'+u+'" y="'+v+'" fill="#455e67" font-size="14" text-anchor="'+anc+'">'+str+'</text>';
+ let z=txt(57,10,'D₁','start');
+ for(let i=0;i<5;i++){const v=i/4;z+='<path stroke="#c4d4cf" d="M44 '+y(v)+'H464"/>'+txt(35,y(v)+5,v.toFixed(2),'end')}
+ for(let i=0;i<=6;i++) z+=txt(x(i),218,i);
+ z+=txt(255,239,en?'Scaled time  τ':'无量纲时间  τ');
+ z+='<path stroke="#172e3b" stroke-width="2" stroke-dasharray="2 4" d="M44 '+y(ss)+'H464"/>';
+ z+='<path fill="none" stroke="#00695e" stroke-width="3.3" d="'+path(r)+'"/>';
+ z+='<path fill="none" stroke="#aa461e" stroke-dasharray="7 5" stroke-width="2.7" d="'+path(2)+'"/>';
+ for(const [t,h,c] of [[tp,peak,'#00695e'],[Math.log(2),.5,'#aa461e']])
+   z+='<circle cx="'+x(t)+'" cy="'+y(h)+'" r="4.3" fill="'+c+'" stroke="white" stroke-width="1.5"/>';
+ svg.innerHTML=z;
+}
+function compareExposure(){
+ // The slider stores 100κ. Use twentieths of a nM to compare touching bounds exactly.
+ const en=isEnglish(), q=Number(byId("ratio").value);
+ const h=Number(byId("uncert").value);
+ const low=(10-h/10)*q,high=(10+h/10)*q,ratio=(q/100).toFixed(2);
+ byId("spread").value="±"+h+"%";
+ byId("uncert").setAttribute("aria-valuetext","±"+h+"%");
+ byId("kappa").value=ratio;
+ byId("ratio").setAttribute("aria-valuetext",ratio);
+ byId("boundsB").textContent=low/20+"–"+high/20;
+ byId("barB").style.left=low/8+"%";
+ byId("barB").style.width=(high-low)/8+"%";
+ document.querySelectorAll("[data-q]").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.q)===q?'true':'false'));
+ const order=high<160?"reverse":low>240?"same":"overlap";
+ byId("decision").dataset.order=order;
+ byId("decision").textContent=order==="reverse"?(en?"Order reverses. B requires a lower intracellular concentration across the assumed ranges.":"顺序反转。在给定范围内，B 达到同一读数所需的胞内浓度更低。"):order==="same"?(en?"Order is preserved. A still requires a lower intracellular concentration.":"顺序保持。A 所需的胞内浓度仍然更低。"):(en?"The ranges overlap or touch. A strict order remains unresolved.":"区间重叠或相接。现有信息不足以确定严格顺序。");
+}
+byId("ratio").oninput=compareExposure;
+byId("uncert").oninput=compareExposure;
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{byId('ratio').value=b.dataset.q;compareExposure()});
+// The three proposed analogues all have K/kappa = 20 nM.
+const parentDrug={K:10,kappa:0.1};
+const analogues=[{K:2,kappa:0.1},{K:10,kappa:0.5},{K:20,kappa:1}];
+let doseAxis='out', hypothesis=0, selectedC=4;
+const deep='#00695e', clay='#aa461e', slate='#49616a', gridColor='#cbdad6';
+function markText(x,y,text,anchor='middle',fill=slate,sz=14) {
+ return '<text x="'+x+'" y="'+y+'" font-size="'+sz+'" fill="'+fill+'" text-anchor="'+anchor+'">'+text+'</text>';
+}
+function lineAt(x1,y1,x2,y2,stroke=gridColor,extra=''){
+ return '<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+stroke+'" '+extra+'/>';
+}
+function dotAt(x,y,fill,r=5){
+ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="#fcfcf8" stroke-width="1.7"/>';
+}
+function strokePath(samples,color,broken=false){
+ return '<path d="M'+samples.join('L')+'" fill="none" stroke="'+color+'" stroke-width="3.1" stroke-linecap="round" '+(broken?'stroke-dasharray="7 6"':'')+'/>';
+}
+function pressed(key,val){
+ document.querySelectorAll('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute('data-'+key)===String(val))));
+}
+function doseHalf(drug,inside){return inside?drug.K:drug.K/drug.kappa}
+function drawDose(){
+ const en=isEnglish(),inside=doseAxis==='in',drug=analogues[hypothesis];
+ const p=doseHalf(parentDrug,inside),q=doseHalf(drug,inside);
+ const x=v=>47+(Math.log10(v)+1)*82, y=v=>161-142*v;
+ const tag=inside?(en?'Unbound intracellular concentration':'胞内游离浓度'):(en?'Extracellular concentration':'胞外浓度');
+ const trace=k=>Array.from({length:401},(_,i)=>{
+   const v=10**(i/80-1);
+   return x(v).toFixed(3)+' '+y(v/(k+v)).toFixed(3);
+ });
+ const normal=trace(p),analog=trace(q);
+ let g='';
+ for(const v of [0,.5,1]){
+    g+=lineAt(47,y(v),457,y(v),gridColor,v===.5?'stroke-dasharray="3 4"':'');
+    g+=markText(39,y(v)+5,100*v+'%','end');
+ }
+ for(const v of [.1,1,10,100,1000,10000]){
+    g+=lineAt(x(v),161,x(v),166,slate)+markText(x(v),182,v===10000?'10⁴':v===1000?'10³':v);
+ }
+ g+=markText(252,209,tag+' (nM)');
+ if(p!==q)g+='<path d="M'+analog.join('L')+'L'+normal.slice().reverse().join('L')+'Z" fill="#00695e" opacity=".065"/>';
+ for(const [k,col] of [[p,clay],[q,deep]])g+=lineAt(x(k),90,x(k),161,col,'opacity=".68" stroke-dasharray="3 3"');
+ g+=strokePath(analog,deep)+strokePath(normal,clay,true);
+ if(p===q){g+=dotAt(x(p),90,clay,7)+dotAt(x(q),90,deep,3.8)}
+ else{g+=dotAt(x(p),90,clay)+dotAt(x(q),90,deep)}
+ const svg=byId('potplot');
+ svg.innerHTML=g;
+ svg.setAttribute('aria-label',en?'Half occupancy by '+tag.toLowerCase()+'. Parent '+p+' nM, analogue '+q+' nM.':tag+'达到半占据时，原分子为 '+p+' nM，新分子为 '+q+' nM。');
+ byId('parent50').textContent=p+' nM';
+ byId('new50').textContent=q+' nM';
+ const desc=en?
+ ['At half occupancy, the analogue needs only 2 nM inside the cell. Exposure per dose stays the same.',
+ 'Both need 10 nM free inside the cell. The analogue delivers five times more free drug at the same dose.',
+ 'The analogue needs 20 nM inside the cell, twice as much as the parent. Tenfold exposure offsets weaker binding.']:
+ ['达到半占据时，新分子只需 2 nM 胞内游离浓度。相同外加剂量下，两者的胞内暴露相同。',
+ '两者都需要 10 nM 胞内游离浓度才能达到半占据。新分子在相同外加剂量下的胞内暴露提高了五倍。',
+ '新分子需要 20 nM 胞内游离浓度才能达到半占据，是原来的两倍。十倍的暴露增幅掩盖了结合变弱。'];
+ byId('hyptext').textContent=desc[hypothesis];
+ pressed('axis',doseAxis);pressed('why',hypothesis);
+}
+// Note I, Fig. 1. Limit values are computed separately from finite measurements.
+function networkReadings(c){
+ if(c===Infinity)return [0,21/64];
+ return [7/(24*(1+c))+17/(24*(1+c/16)),(1+15*c/4+21*c*c/64)/(1+17*c/4+c*c)];
+}
+function drawScan(){
+ const en=isEnglish(),c=selectedC,limit=c===Infinity,label=limit?'∞':String(c);
+ const x=t=>42+383*(t===Infinity?1:t/(4+t)),y=v=>187-166*v;
+ const [u0,u1]=networkReadings(c);
+ const pair=[[],[]];
+ let g=markText(42,13,'U(c)','start');
+ for(let i=0;i<5;i++){
+   const v=i/4;
+   g+=lineAt(42,y(v),425,y(v))+markText(34,y(v)+5,v.toFixed(2),'end');
+ }
+ for(const v of [0,1,2,4,8,16,Infinity])g+=markText(x(v),208,v===Infinity?'∞':v);
+ g+=markText(234,236,en?'Clearance setting  c':'清除强度  c');
+ for(let i=0;i<=480;i++){
+   const t=i===480?Infinity:4*i/(480-i);
+   networkReadings(t).forEach((v,j)=>pair[j].push(x(t).toFixed(3)+' '+y(v).toFixed(3)));
+ }
+ g+=lineAt(x(c),21,x(c),187,slate,'stroke-dasharray="3 4"');
+ g+=strokePath(pair[0],deep)+strokePath(pair[1],clay,true);
+ for(const t of [1,2,4])g+=dotAt(x(t),y(networkReadings(t)[0]),'#172e3b',4.5);
+ if([1,2,4].includes(c))g+='<circle cx="'+x(c)+'" cy="'+y(u0)+'" r="8" fill="none" stroke="#172e3b" stroke-width="1.6"/>';
+ else g+=dotAt(x(c),y(u0),deep,4.7)+dotAt(x(c),y(u1),clay,4.7);
+ const svg=byId('scanplot');
+ svg.innerHTML=g;
+ byId('atC').textContent=limit?(en?'LIMIT  ·  c → ∞':'极限　c → ∞'):'c = '+label;
+ const exact={1:'13/16',2:'157/216',4:'5/8'}[c];
+ const a=exact||(limit?'0':u0.toFixed(4)),b=exact||(limit?'21/64':u1.toFixed(4));
+ byId('cutRead').textContent=a;
+ byId('bypRead').textContent=b;
+ const comment=limit?(en?'The bypass retains 32.8% of its baseline signal.':'有旁路的网络保留了基线信号的 32.8%。'):exact?(en?'Exact agreement. Try a fourth setting at 8 or 16.':'读数完全相同。再测一次，试试 c = 8 或 16。'):(en?'A fourth exact reading separates this pair.':'测到第四个精确读数，就能区分这两个网络。');
+ byId('scantext').textContent=comment;
+ svg.setAttribute('aria-label',(en?'Normalized output at c = '+label+'. Cut '+a+', bypass '+b+'. ':'归一化输出，c = '+label+'。无旁路 '+a+'，有旁路 '+b+'。')+comment);
+ pressed('setting',label);
+}
+document.querySelectorAll('[data-why]').forEach(b=>b.onclick=()=>{hypothesis=Number(b.dataset.why);drawDose()});
+document.querySelectorAll('[data-axis]').forEach(b=>b.onclick=()=>{doseAxis=b.dataset.axis;drawDose()});
+document.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{selectedC=b.dataset.setting==='∞'?Infinity:Number(b.dataset.setting);drawScan()});
+
+// A deliberately serial illustration. No fitted learning curve.
+let speedFactor=100;
+function drawRate(){
+ const en=isEnglish(), speed=speedFactor;
+ const days=7+7/speed;
+ const weekly=(a,p)=>140*p/(7+7/a);
+ const x=v=>28+422*Math.log10(v)/3, y=u=>157-17*u;
+ let html='';
+ for(const v of [0,2,4,6,8])html+=lineAt(28,y(v),450,y(v),gridColor)+markText(16,y(v)+5,v,'end');
+ for(const a of [1,10,100,1000])html+=markText(x(a),180,a+'×','middle',a===speed?'#142f36':slate);
+ html+=lineAt(x(speed),12,x(speed),158,slate,'stroke-dasharray="3 4"');
+ for(const [p,col] of [[.1,clay],[.4,deep]]){
+    const points=Array.from({length:301},(_,i)=>{
+      const a=10**(i/100);
+      return x(a).toFixed(3)+' '+y(weekly(a,p)).toFixed(3);
+    });
+    html+=strokePath(points,col,p===.1)+dotAt(x(speed),y(weekly(speed,p)),col,5.3);
+ }
+ const lo=weekly(speed,.1).toFixed(2),hi=weekly(speed,.4).toFixed(2);
+ const tag=en?'At '+speed+'×, one round takes '+Number(days.toFixed(3))+' days.':'生成速度为原来的 '+speed+' 倍，每轮用时 '+Number(days.toFixed(3))+' 天。';
+ const plot=byId('rateplot');
+ plot.innerHTML=html;
+ plot.setAttribute('aria-label',tag+(en?' Weekly mean at 10% and 40% pass rates, '+lo+' and '+hi+'.':'达标率为 10% 和 40% 时，每周平均确认 '+lo+' 和 '+hi+' 个达标分子。'));
+ byId('rateLow').textContent=lo;
+ byId('rateHigh').textContent=hi;
+ byId('roundTime').textContent=tag;
+ pressed('speed',speed);
+}
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speedFactor=Number(b.dataset.speed);drawRate()});
+
+function language(en){
+ document.documentElement.lang=en?'en':'zh-CN';
+ byId("switch").textContent=en?'中文':'EN';
+ byId("switch").setAttribute("aria-label",en?'切换成中文':'Switch to English');
+ document.title=en?'Kinetic Control Bounds · What limits discovery as molecular design speeds up?':'Kinetic Control Bounds · 分子设计越来越快，什么还在限速？';
+ draw();compareExposure();drawDose();drawScan();drawRate();
+}
+byId('alpha').oninput=draw;
+byId('switch').onclick=()=>language(!isEnglish());
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{byId('alpha').value=b.dataset.v;draw()});
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+ const node=byId(b.dataset.copy),prev=b.innerHTML;
+ try{await navigator.clipboard.writeText(node.textContent);b.textContent=isEnglish()?'Copied':'已复制'}
+ catch(e){const range=document.createRange();range.selectNodeContents(node);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);b.textContent=isEnglish()?'Selected · copy manually':'已选中，请手动复制'}
+ setTimeout(()=>{b.innerHTML=prev},1800);
+});
+function reveal(){
+ const target=byId(location.hash.slice(1));
+ if(target?.tagName==='DETAILS'){target.open=true;target.scrollIntoView()}
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+ const target=byId(a.hash.slice(1));
+ if(target?.tagName==='DETAILS')target.open=true;
+}));
+window.addEventListener('hashchange',reveal);
+language(new URLSearchParams(location.search).get('lang')==='en');
+reveal();
+</script>
+</body></html>
