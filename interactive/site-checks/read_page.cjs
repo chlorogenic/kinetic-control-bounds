@@ -33,7 +33,10 @@ const assert = require("node:assert/strict");
       const st=(199-Number(document.querySelector('#chart path[stroke="#172e3b"]').getAttribute('d').slice(4,-4)))/185;
       profiles.push({a,r,ss,peak,tp,arrays,st,svg:[trace('#00695e'),trace('#aa461e')],exact,dots,labels:[...document.querySelectorAll('.legend b')].map(e=>Number(e.textContent))});
     }
-    return {profiles,raf:[...document.querySelectorAll('#raf tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent))};
+    const rows=[...document.querySelectorAll('#raf tbody tr')];
+    const raf=rows.map(row=>[...row.cells].map(cell=>cell.firstChild.textContent));
+    const brackets=rows.map(row=>[...row.querySelectorAll('.bracket')].map(x=>x.textContent));
+    return {profiles,raf,brackets};
   });
   numbers.ranges={};
   for(const lang of ['zh-CN','en']){
@@ -60,8 +63,8 @@ const assert = require("node:assert/strict");
    await page.waitForSelector('#geometry[open]',{timeout:2500});
    await page.evaluate(()=>document.querySelectorAll('details').forEach(e=>e.open=true));
    const pageText=await page.locator('main').innerText();
-   for(const word of ['η = 0.5','K3e','u₀ ≥ 1/γ','ρon = 1','K2b','K4c','TAK','kturn/kon','2.45'])assert.ok(pageText.includes(word),word);
-   for(const word of ['0.1–0.2','(0.9, 0.3)','5 类已证明'])assert.ok(!pageText.includes(word),word);
+   for(const word of ['η = 0.5','K3e','u₀ ≥ 1/γ','ρon = 1','K2b','K4c','TAK','kturn/kon','2.45','2.30'])assert.ok(pageText.includes(word),word);
+   for(const word of ['0.1–0.2','(0.9, 0.3)','5 类已证明','LOCAL PREVIEW'])assert.ok(!pageText.includes(word),word);
    for(const w of [1280,768,390,320]){
      await page.setViewportSize({width:w,height:850});
      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

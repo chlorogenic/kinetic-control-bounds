@@ -1,19 +1,19 @@
 # Kinetic Control Bounds
 
-[中文网页](https://chlorogenic.github.io/kinetic-control-bounds/) · [English site](https://chlorogenic.github.io/kinetic-control-bounds/?lang=en) · [Website checks](interactive/site-checks/) · [Previous edition](https://github.com/chlorogenic/kinetic-control-bounds/tree/web-v1)
+[中文网页](https://chlorogenic.github.io/kinetic-control-bounds/) · [English site](https://chlorogenic.github.io/kinetic-control-bounds/?lang=en) · [Website checks](interactive/site-checks/) · [Previous edition](https://github.com/chlorogenic/kinetic-control-bounds/tree/web-v2)
 
-**分子设计越来越快，什么还在限速？** 当候选分子的实验达标率也在提高，一轮能找到多少个好分子，和多久能知道下一步该改哪里，可能有不同的答案。新版交互图用假设数据比较这两个问题。
+**分子设计越来越快，什么还在限速？** 交互图比较每周达标数与每轮用时。即使读数准确，下一步该优化结合还是暴露也可能仍无定论。新版加入了清除扫描的误差对照和 RAF 两种读出的采样区间。
 
-**What limits discovery as molecular design improves?** The bilingual site separates the number of compounds meeting a criterion each week from the time needed to learn what to change next. The examples on generation speed and experimental turnaround are thought experiments. The AIDD study is a proposal.
+**What limits discovery as molecular design improves?** Compare expected hits per week with time per round, explore how exposure can mask changes in binding, and test whether a fourth reading separates two candidate networks at a given precision. The RAF example shows which concentrations bracket each estimated crossing. The AIDD section outlines a proposed study.
 
-## Working drafts · Web v2
+## Working drafts · Web v3
 
 | Manuscript | Files | Review status |
 | --- | --- | --- |
 | Note I v5 · How Many Steady Measurements Reveal a Bypass in an Open Markov Network? | [Letter](prl1_vertex_cuts/letter-v5/main.pdf) · [Supplement](prl1_vertex_cuts/letter-v5/supplemental.pdf) | Independent author verification pending |
 | Notes II and III · Identifiability of Biochemical Switches under Time-Dependent Exposure and Unknown Monotone Readouts | [Combined draft](prl_kinetics_merged/main.pdf) · [Supplement](prl_kinetics_merged/supplemental.pdf) | Provisional byline |
 
-Neither draft has been peer reviewed. The website tags `web-v1` and `web-v2` identify editions of the research site. The Python package version is unchanged.
+Neither draft has been peer reviewed. The website tags `web-v1`, `web-v2` and `web-v3` identify editions of the research site. The Python package version is unchanged.
 
 ## Earlier working notes and verification
 

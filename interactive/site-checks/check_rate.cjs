@@ -97,6 +97,33 @@ const [close,same]=[(a,b,eps=1e-12)=>assert.ok(Math.abs(a-b)<eps,a+' vs '+b),ass
        }
      }
    }
+   // Exact gaps for the plotted pair, including a fourth setting inside the scan window.
+   for(const [v,delta] of [['1',0],['2',0],['3',9/7904],['4',0],['8',49/2376],['16',1323/17680]]){
+     await button('setting',v);
+     const [a,d]=await p.evaluate(c=>networkReadings(c),Number(v));
+     close(Math.abs(a-d),delta);
+     if(v==='3'){
+       close(a,407/608);
+       close(d,139/208);
+       same(await p.locator('#cutRead').innerText(),(407/608).toFixed(4));
+       same(await p.locator('#bypRead').innerText(),(139/208).toFixed(4));
+     }
+     for(const ep of ['0','0.01','0.02','0.04']){
+       await button('eps',ep);
+       const expected=delta===0?'same':delta>2*Number(ep)?'separate':'overlap';
+       same(await p.locator('#precision').getAttribute('data-state'),expected);
+       if(delta){
+         const text=await p.locator('#precision').innerText();
+         assert.ok(text.includes((2*Number(ep)).toFixed(2)));
+         assert.ok(text.includes(expected==='separate'?'>':'≤'));
+       }
+     }
+   }
+   await button('setting','∞');
+   same(await p.locator('#precision').getAttribute('data-state'),'limit');
+   same(await p.locator('[data-eps]:disabled').count(),4);
+   await button('setting','8');await button('eps','0.02');
+   console.log(lang,'24 setting/error combinations, 6 absolute differences and limit state verified');
    for(const hash of ['budget-test','learning','usage','geometry','timing']){
      await p.locator('a[href="#'+hash+'"]').first().click();
      same(await p.locator('#'+hash).evaluate(el=>el.open),true);
@@ -108,7 +135,7 @@ const [close,same]=[(a,b,eps=1e-12)=>assert.ok(Math.abs(a-b)<eps,a+' vs '+b),ass
      assert.deepEqual(broken,[],lang+' '+w+': '+broken);
      same(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    }
-   console.log(lang,'6 exposure states, 6 clearance states, 7 exact CSV points, all SVG coordinates and 13 widths OK');
+   console.log(lang,'6 exposure states, 7 clearance states, 7 exact CSV points, all SVG coordinates and 13 widths OK');
  }
  await p.goto(pathToFileURL(file).href+'?lang=en#learning');
  same(await p.locator('html').getAttribute('lang'),'en');

@@ -1,4 +1,4 @@
-"""Cross-check a local copy of the preview with the repository API. Run without -O."""
+"""Cross-check the published page with the repository API. Run without -O."""
 import csv, json, subprocess, sys
 from pathlib import Path
 from fractions import Fraction as F
@@ -57,4 +57,22 @@ with (repo/'prl2_kinetic_bridge/results/karoulia_dual_readout_audit.tsv').open()
         if a and b:expected.append([row['drug'],a,b,f'{max(float(a)/float(b),float(b)/float(a)):.2f}×'])
 assert len(expected)==4 and page['raf']==expected
 print('RAF pairs',expected)
+
+# Bracketing concentrations in μM from the SK-MEL-2 data, also in Supplement S5.
+assert page['brackets']==[['0.3–1','0.3–1'],['1–3','1–3'],['0.1–0.3','0.3–1'],['1–3','1–3']]
+
+# TAK intensities at vehicle, 1 and 3 μM in Fit_Karoulia_UnifiedModel.ipynb
+# https://github.com/GMendiratta/RAF-PA/tree/main/Numerical_RAF_PA_Mechanisms
+def tak_crossing(channel):
+    total_mek = (27, 31, 32)
+    baseline, left, right = (F(y, total) for y, total in zip(channel, total_mek))
+    assert left > baseline > right
+    weight = (left - baseline) / (left - right)
+    return 3 ** float(weight), 1 + 2 * weight
+
+log_m, lin_m = tak_crossing((22, 41, 25))
+log_e, lin_e = tak_crossing((90, 110, 58))
+assert [f'{x:.4f}' for x in (log_m, log_e)] == page['raf'][1][1:3]
+assert f'{log_m/log_e:.2f}' == '2.45'
+assert f'{float(lin_m/lin_e):.2f}' == '2.30'
 print('All checks passed')

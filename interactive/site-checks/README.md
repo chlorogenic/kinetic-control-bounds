@@ -9,8 +9,8 @@ python3 interactive/site-checks/verify_page.py . index.html
 python3 interactive/site-checks/check_timing.py
 ```
 
-- The browser checks exercise the Chinese and English interfaces, 13 viewport widths, internal links, local PDFs and the coordinates of the generation, occupancy and bypass plots. The scan comparison uses seven rational reference values from Note I v5.
-- The Python comparison checks the rendered washout traces against the repository ODE solvers, the exposure intervals against rational arithmetic and the RAF table against the archived dataset.
+- The browser checks cover both languages, 13 viewport widths, internal links, local PDFs and the generation, occupancy and bypass plots. For the two example networks, the tests compare seven rational references from Note I v5 and check all 24 combinations of six finite settings and four absolute error bounds. The limit is a separate display state.
+- The Python comparison checks the rendered washout traces against the repository ODE solvers and the exposure intervals against rational arithmetic. It checks the RAF estimates against the archived dataset, verifies their sampling brackets and recalculates both TAK interpolations from the [source intensities](https://github.com/GMendiratta/RAF-PA/blob/main/Numerical_RAF_PA_Mechanisms/Fit_Karoulia_UnifiedModel.ipynb).
 - The timing check compares peaks under a shared cascade and under changed filter rates.
 
-These checks cover calculations and rendering. The generation times and pass rates are illustrative. No project throughput or model performance is inferred from them.
+These checks cover calculations and rendering. The generation times, pass rates and error bounds are illustrative.
